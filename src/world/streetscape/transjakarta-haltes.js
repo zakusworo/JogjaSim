@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DECK as PECENONGAN_DECK, FLOORS as PECENONGAN_FLOORS, PECENONGAN_HALTE_ID, doors as pecenonganDoors } from '../landmarks/pecenongan-halte-plan.js';
+import { IS_YOGYA } from '../../city.js';
 import { HI_HALTE, buildHiHalte } from './bundaran-hi-halte.js';
 import { SARINAH_HALTE, buildSarinahHalte } from './sarinah-halte.js';
 import { JUANDA_HALTE_ID } from '../landmarks/juanda-halte-plan.js';
@@ -95,9 +96,13 @@ const HALTE_META_BY_ID = {
 /* Halte layang CSW (+19.5m), struktur CSW utama, & 4 Halte Koridor Semanggi (own:true bespoke di semanggi-quadrant.js!) -> lewati shelter duplikat! */
 const SKIP_GROUND_HALTE = new Set(['w1225902150', 'r16738416', 'w1302415715', 'w1302415718', 'w1302415719', 'w1214084113', 'w1214084114', 'w1214088254']);
 
+/** Operator on the shelters; Trans Jogja buses share the street, so they get no lane stencil of their own. */
+const BRAND = IS_YOGYA ? 'Trans Jogja' : 'TransJakarta';
+
 function resolveHalteMeta(r) {
   if (r.id && HALTE_META_BY_ID[r.id]) return HALTE_META_BY_ID[r.id];
-  const raw = (r.n || 'TransJakarta').replace(/^Halte\s+(TransJakarta\s+)?/i, '').trim() || 'TransJakarta';
+  const raw = (r.n || BRAND).replace(/^Halte\s+(TransJakarta\s+)?/i, '').trim() || BRAND;
+  if (IS_YOGYA) return { name: raw.slice(0, 22), corr: ['Trans Jogja'], col: '#0f8a3c', arch: 'corridor' };
   if (/Bundaran HI/i.test(raw)) return { name: 'Bundaran HI ASTRA', corr: ['1', '6A'], col: '#D62828', arch: 'cruise_south' };
   if (/Tosari/i.test(raw)) return { name: 'Tosari', corr: ['1', '4C'], col: '#D62828', arch: 'cruise_north' };
   if (/Thamrin|Sarinah/i.test(raw)) return HALTE_META_BY_ID[SARINAH_HALTE];
@@ -231,7 +236,7 @@ function createHalteSignAtlas() {
 
       ctx.fillStyle = isEm ? '#9CD8FF' : '#D0ECFF';
       ctx.font = '700 15px "Helvetica Neue", Arial, sans-serif';
-      ctx.fillText('TRANSJAKARTA BRT  ·  KORIDOR ' + meta.corr.join(' · '), x0 + 264, y0 + 70, BW - 278);
+      ctx.fillText(IS_YOGYA ? 'ANGKUTAN PERKOTAAN DIY' : 'TRANSJAKARTA BRT  ·  KORIDOR ' + meta.corr.join(' · '), x0 + 264, y0 + 70, BW - 278);
       ctx.restore();
     }
 
@@ -314,7 +319,7 @@ function createHalteSignAtlas() {
     ctx.fillStyle = '#0D52AD'; ctx.fillRect(552, yA, 384, 54);
     ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "Helvetica Neue", Arial, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText('PETA RUTE TRANSJAKARTA', 572, yA + 28);
+    ctx.fillText(`PETA RUTE ${BRAND.toUpperCase()}`, 572, yA + 28);
     const lines = [
       ['#D62828', [[620, 260], [700, 220], [744, 160], [744, 84]]],
       ['#1B5E9E', [[744, 160], [820, 140], [900, 140]]],
@@ -504,7 +509,7 @@ function createHalteSignAtlas() {
   ca.font = '900 72px "Helvetica Neue", Arial, sans-serif';
   ca.fillText('BUSWAY', 1792, yB + 124);
   ca.font = '800 36px "Helvetica Neue", Arial, sans-serif';
-  ca.fillText('KHUSUS TRANSJAKARTA', 1792, yB + 196);
+  ca.fillText(`KHUSUS ${BRAND.toUpperCase()}`, 1792, yB + 196);
   ca.restore();
   const UV_BUSWAY = uvOf(1536, yB, 512, 296);
 
@@ -1014,7 +1019,7 @@ export function buildTransJakartaHaltes(ctx, deps) {
       }
       if (!done) continue;
     }
-    const meta = resolveHalteMeta({ n: st.n || 'TransJakarta' });
+    const meta = resolveHalteMeta({ n: st.n || BRAND });
     const uvSign = atlas.allocBanner(meta);
     box(HG, L, PH, 3.5, 0, PH * 0.5, 0, F, CON);
     box(HG, L - 0.3, 0.03, 0.35, 0, PH + 0.03, -1.52, F, YEL); // +1.5cm clear above deck
@@ -1085,7 +1090,7 @@ export function buildTransJakartaHaltes(ctx, deps) {
     if (ctx.WORLD_ANCHORS) {
       deckId = ctx.WORLD_ANCHORS.halteDecks.length;
       ctx.WORLD_ANCHORS.halteDecks.push({
-        kind: 'obb', id: 'brt:' + (st.n || deckId), name: st.n || 'Halte TransJakarta',
+        kind: 'obb', id: 'brt:' + (st.n || deckId), name: st.n || `Halte ${BRAND}`,
         cx: fx, cz: fz, tx, tz, nx, nz, hl: L / 2 - 1.3, hw: 1.10, y: y0 + PH,
         ...(stRampAccess ? { access: stRampAccess } : {}),
       });

@@ -4,8 +4,8 @@ import './styles/main.css';
 
 /* Runtime creator signature (0xNihilist) */
 export const JAKSIM_META = Object.freeze({
-  project: 'JakSim',
-  version: '2.0.0',
+  project: 'YogSim',
+  basedOn: 'JakSim 2.0.0',
   creator: '0xNihilist',
   handle: '0xnihilist',
   license: 'MIT',
@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
   Object.defineProperty(window, '__jaksim', { value: JAKSIM_META, enumerable: true, configurable: false, writable: false });
   if (typeof console !== 'undefined' && console.info) {
     console.info(
-      '%c JAKSIM %c Jakarta 3D Diorama · Created by 0xNihilist ',
+      '%c YOGSIM %c Yogyakarta 3D Diorama · based on JakSim by 0xNihilist ',
       'background:#52a67f;color:#0e120f;font-weight:700;padding:2px 6px;border-radius:3px 0 0 3px;',
       'background:#141816;color:#8bc7aa;font-weight:500;padding:2px 8px;border-radius:0 3px 3px 0;'
     );
@@ -37,6 +37,8 @@ import { createDistrictHydrator } from './world/landmarks/district-hydrator.js';
 import { createPredictiveWorldStreamer, SPATIAL_REGIONS } from './core/world-streamer.js';
 import { createBackgroundLoadingPipeline } from './core/background-loader.js';
 import { initDom } from './core/dom.js';
+import { dropJakartaMeshes } from './world/landmarks/yogya/drop-jakarta.js';
+import { IS_YOGYA } from './city.js';
 import { beginBoot, releaseBoot, resetBootGuard, createBootLog, readBootLog, BOOT_LOG_KEY, crashGuardApplies } from './core/boot-guard.js';
 import { initOsmData } from './data/osm-runtime.js';
 import { assetManager } from './core/asset-manager.js';
@@ -373,6 +375,7 @@ async function boot() {
   loaderPipeline.completeStage('atmosphere_sky_post');
 
   loaderPipeline.beginStage('scene_setup_cold');
+  if (IS_YOGYA) dropJakartaMeshes(ctx.scene);
   // Split city-spanning merged meshes into cullable cells while their vertex data is still on the CPU (`?nosplit` disables).
   if (!/[?&]nosplit/.test(location.search)) ctx.giantSplitter = createGiantMeshSplitter(ctx, { cell: 1680 });
   ctx.giantSplitter?.run();
@@ -578,8 +581,11 @@ async function boot() {
       return _origSceneAdd(...objs);
     };
   }
+  // The west and south bundles hold Jakarta districts. Yogyakarta mounts every landmark in stage 1.
+  const REGIONS = IS_YOGYA ? [] : SPATIAL_REGIONS;
+  const CENTRE = IS_YOGYA ? 'Yogyakarta' : 'Jakarta Pusat';
   const worldStreamer = createPredictiveWorldStreamer({
-    regions: SPATIAL_REGIONS,
+    regions: REGIONS,
     mobileLite: mLite,
     memLean: !!ctx.CFG?.memLean,
     idlePrefetch: !mLite && !ctx.CFG?.memLean,
@@ -621,7 +627,7 @@ async function boot() {
       await yieldSlice();
       ctx.emittingRegion = regionId;
       try {
-        const regMeta = SPATIAL_REGIONS.find(rg => rg.id === regionId);
+        const regMeta = REGIONS.find(rg => rg.id === regionId);
         const regBbox = regMeta?.bbox
           ? { x0: regMeta.bbox[0], z0: regMeta.bbox[1], x1: regMeta.bbox[2], z1: regMeta.bbox[3], id: regionId }
           : null;
@@ -683,7 +689,7 @@ async function boot() {
     const { x, z } = ctx.CAM.cur;
     const openR = Math.max(450, (ctx.U?.uCullR?.value || 900) + 120);
     let reqRegions = 0, resRegions = 0;
-    for (const region of SPATIAL_REGIONS) {
+    for (const region of REGIONS) {
       const bb = region.bbox;
       if (bb) {
         const dx = x < bb[0] ? bb[0] - x : x > bb[2] ? x - bb[2] : 0;
@@ -744,8 +750,7 @@ async function boot() {
 
   const tailStage1Tasks = [
     ['monasHIPlazas', () => initMonasHIPlazas(ctx)],
-    ['aplJpo', () => initAplJpo(ctx)],
-    ['ksTubunPublic', () => initTubunPublic(ctx)],
+    ...(IS_YOGYA ? [] : [['aplJpo', () => initAplJpo(ctx)], ['ksTubunPublic', () => initTubunPublic(ctx)]]),
     ['lmkFlushStage1', async () => {
       if (ctx.LMK?.bins?.size) {
         if (ctx.LMK.flushAsync) await ctx.LMK.flushAsync(yieldBoot, mLite ? 12 : 20);
@@ -791,15 +796,15 @@ async function boot() {
     }
 
     try {
-      loaderPipeline.beginStage('stage1_central', 'Mengunduh arsitektur Jakarta Pusat…');
+      loaderPipeline.beginStage('stage1_central', `Mengunduh arsitektur ${CENTRE}…`);
       // Speculative downloads only. The streamer owns retries and failure reporting.
-      void Promise.allSettled([import('./world/landmarks/stage1-west.js'), import('./world/landmarks/stage1-south.js')]);
-      const centralMod = await step('loadCentralChunk', () => import('./world/landmarks/stage1-central.js'));
-      loaderPipeline.updateStage('stage1_central', 0.12, 'Membangun arsitektur Jakarta Pusat…');
+      if (!IS_YOGYA) void Promise.allSettled([import('./world/landmarks/stage1-west.js'), import('./world/landmarks/stage1-south.js')]);
+      const centralMod = await step('loadCentralChunk', () => IS_YOGYA ? import('./world/landmarks/yogya/stage1-yogya.js') : import('./world/landmarks/stage1-central.js'));
+      loaderPipeline.updateStage('stage1_central', 0.12, `Membangun arsitektur ${CENTRE}…`);
       // On desktop, defer LMK flush into tailStage1Tasks' single `lmkFlushStage1` so Central + Monas/HI Plazas + APL/JPO + KS Tubun
       // merge into 1 unified spatial batch per 1024m cell (cuts ~650-900 duplicate draw calls across street & overview zooms!).
       await runLandmarkBatch('central', centralMod.getCentralLandmarkTasks(ctx), true, !mLite, (done, total) => {
-        loaderPipeline.updateStage('stage1_central', 0.12 + 0.88 * (done / Math.max(1, total)), `Membangun Jakarta Pusat (${done}/${total})…`);
+        loaderPipeline.updateStage('stage1_central', 0.12 + 0.88 * (done / Math.max(1, total)), `Membangun ${CENTRE} (${done}/${total})…`);
       });
       loaderPipeline.completeStage('stage1_central');
     } catch (e) {
@@ -807,7 +812,7 @@ async function boot() {
     }
 
     const _TAIL_LABELS = {
-      monasHIPlazas: 'Menata Monas & Bundaran HI…',
+      monasHIPlazas: IS_YOGYA ? 'Menata bagian bangunan…' : 'Menata Monas & Bundaran HI…',
       aplJpo: 'Menyiapkan JPO & koridor…',
       ksTubunPublic: 'Menata ruang publik…',
       lmkFlushStage1: 'Menggabungkan geometri arsitektur…',
@@ -852,6 +857,7 @@ async function boot() {
     }
     loaderPipeline.completeStage('stage1_world_life');
     loaderPipeline.beginStage('stage1_shaders', 'Mengindeks geometri & shader detail…');
+    if (IS_YOGYA) dropJakartaMeshes(ctx.scene);
     await yieldBoot();
     ctx.giantSplitter?.run();
     await yieldBoot();

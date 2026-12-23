@@ -140,12 +140,12 @@ test('a cold renderer cannot spend the whole fold on a single frame',()=>{
 test('HUD labels start in English across the header, compass, dock, and map', () => {
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.match(html, /<html lang="en"/);
-  assert.match(html, /id="here"><span>AREA<\/span><b id="hereT">Gambir<\/b>/);
+  assert.match(html, /id="here"><span>AREA<\/span><b id="hereT">Tugu<\/b>/);
   assert.match(html, /id="coords"><span>CURSOR<\/span>/);
   assert.match(html, /id="scale"><span class="lbl">Scale<\/span>/);
   assert.match(html, /id="compass" aria-label="Reset view to north"/);
   assert.match(html, /id="wx" role="group" aria-label="Weather"/);
-  assert.match(html, /id="schedBtn"[^>]*aria-label="Jakarta city schedule and events"/);
+  assert.match(html, /id="schedBtn"[^>]*aria-label="Yogyakarta city schedule and events"/);
   assert.match(html, /id="schedCurve"[^>]*role="listbox"/);
   assert.match(html, /id="dockMore"[\s\S]*id="dockCity"[\s\S]*id="disaster-panel"/);
   assert.match(html, /<span>Map<\/span><span>N ↑<\/span>/);

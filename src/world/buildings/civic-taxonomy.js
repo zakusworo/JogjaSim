@@ -5,6 +5,7 @@
  * `parcel-composer.js`, `jakarta-civic-kits.js`, `street-furniture.js`) so
  * build-time compilation and runtime rendering share ONE exact contract.
  */
+import { IS_YOGYA } from '../../city.js';
 
 export const CIVIC_KIND = Object.freeze({
   NONE: 0,
@@ -102,7 +103,19 @@ export const DISTRICT_CODE = Object.freeze(
   Object.fromEntries(DISTRICT_ID_LIST.map((name, i) => [name, i]))
 );
 
-export const DISTRICT_DISPLAY_NAME = Object.freeze({
+export const DISTRICT_DISPLAY_NAME = Object.freeze(IS_YOGYA ? {
+  general_urban: 'Yogyakarta',
+  cbd_core: 'Yogyakarta',
+  menteng_elite: 'Kotabaru',
+  kebayoran_senopati: 'Yogyakarta',
+  kebayoran_elite: 'Yogyakarta',
+  patra_kuningan: 'Yogyakarta',
+  cikini_sabang: 'Sudirman · Urip Sumoharjo',
+  pasar_baru_senen: 'Tugu · Malioboro · Titik Nol',
+  tanah_abang_kampung: 'Kraton · Pakualaman · Kampung Kota',
+  benhil_setiabudi: 'Yogyakarta',
+  tomang_kemanggisan: 'UGM · Jetis · Sagan',
+} : {
   general_urban: 'Jakarta Perkotaan',
   cbd_core: 'Koridor CBD (Thamrin · Sudirman · SCBD)',
   menteng_elite: 'Menteng · Gondangdia',

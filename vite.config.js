@@ -135,6 +135,8 @@ function collectLiveLogoIds(rootDir) {
     'brand-atlas-sheet',
     'tj-bus-albedo',
     'tj-bus-emissive',
+    'transjogja-bus-albedo',
+    'transjogja-bus-emissive',
     'fleet-livery-atlas',
     'rail-brand-atlas',
     'aviation-brand-atlas',
@@ -234,6 +236,10 @@ function buildStaticAssetPlan(rootDir) {
           }
         }
       }
+    }
+    // Yogyakarta world, the default city of this build (src/city.js)
+    for (const f of ['world', 'parcels', 'parcels-evidence', 'core-bakes', 'wind-8dir']) {
+      addAsset(`compiled/${f}-yogya${f === 'world' ? '.json.gz' : '.bin.gz'}`, path.join(compiledDir, `${f}-yogya${f === 'world' ? '.json.gz' : '.bin.gz'}`), 'compiled');
     }
     if (includeCanonical) {
       for (const f of ['world-canonical.json.gz', 'parcels-canonical.bin.gz', 'parcels-evidence-canonical.bin.gz', 'core-bakes-canonical.bin.gz', 'wind-8dir-canonical.bin.gz']) {
@@ -400,7 +406,7 @@ const jaksimContentAddressedAssetsPlugin = {
     const distCompiled = path.join(outDir, 'compiled');
     if (fs.existsSync(distCompiled)) {
       for (const f of fs.readdirSync(distCompiled)) {
-        if (f === 'manifest.json' || f === 'parcels-meta.json') continue;
+        if (/^(manifest|parcels-meta)(-yogya)?\.json$/.test(f)) continue;
         rmForce(path.join('compiled', f));
       }
     }
@@ -438,6 +444,7 @@ export default defineConfig({
         manualChunks(id, { getModuleInfo }) {
           if (/node_modules\/three\/build\/three\.(webgpu|tsl)\.js$/.test(id)) return 'vendor-webgpu';
           if (id.includes('node_modules/three')) return 'vendor-three';
+          if (id.endsWith('/src/city.js')) return 'city'; // read by every chunk while it loads
           if (id.includes('node_modules/martinez-polygon-clipping') || id.includes('node_modules/robust-predicates')) return 'landmarks-south';
           if (id.includes('/src/world-b/')) return 'world-b';
           if (id.includes('/src/ui/arch-debug-tools.js')) return 'arch-debug';

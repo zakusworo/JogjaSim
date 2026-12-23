@@ -1,4 +1,5 @@
 import { groundShells } from '../arch/compound-access.js';
+import { IS_YOGYA } from '../../city.js';
 import architectureRegions from './architecture-regions.json' with {type:'json'};
 import worldQuarantine from './world-quarantine.json' with {type:'json'};
 const QUARANTINE_SUPPRESS_IDS = new Set(worldQuarantine?.strictSuppressIds || []);
@@ -89,6 +90,7 @@ import { BANTENG_CURATION } from '../landmarks/banteng-plan.js?curation-only';
 import { RASUNA_CURATION } from '../landmarks/rasuna-epicentrum-plan.js?curation-only';
 import { SATRIO_MALLS_CURATION } from '../landmarks/satrio-malls-plan.js?curation-only';
 import { JAKARTA_NOTABLE_MALLS_CURATION } from '../landmarks/jakarta-notable-malls.js?curation-only';
+import { YOGYA_CURATION } from '../landmarks/yogya/yogya-plan.js';
 import { JAKSEL_LRT_STATIONS_CURATION } from '../streetscape/jaksel-env-details.js?curation-only';
 import { hydrateKyaiTapaCorridor } from './regional-grammars/kyai-tapa-grammar.js';
 import { hydrateSudirmanGatsuCorridor } from './regional-grammars/sudirman-gatsu-grammar.js';
@@ -339,6 +341,7 @@ export function createMobileBldgStreamer({ ctx, chunks, baseLoadR, maxLoadR, max
 }
 
 const NOTABLE_LANDMARK_CURATION = {
+  ...YOGYA_CURATION,
   w157567263: { n: 'GPIB Immanuel', t: 'church', h: 13, st: 3, own: true, note: 'Rotunda, dua serambi bertimpanon dan kubah sirap: Immanuel Gambir. Ukuran rekonstruksi foto; bukan hasil survei.' },
   ...MONAS_RING_CURATION,
   ...MONAS_MERDEKA_CORRIDOR_CURATION,
@@ -2716,6 +2719,8 @@ const LENGGANG_IDS = new Set(['w1160194171', 'w1160194172', 'w1160194174']);
       /* Kampung Bali, Kebon Kacang, Kebon Sirih and Menteng: old clay tile leads on satellite, dark concrete tile is the exception */
       const clayQuarter = o.cx > -1050 && o.cx < 900 && o.cz > -60 && o.cz < 1300;
       const rStyle = Number.isFinite(r.kmRoofStyle) ? r.kmRoofStyle
+        /* Yogyakarta: clay tile leads in kampung and on larger plots, old zinc and dark tile are the exception */
+        : IS_YOGYA ? (hs < 0.66 ? 6.00 : hs < 0.80 ? 6.26 : kp ? 6.3 : hs < 0.94 ? 6.10 : 6.80)
         : clayQuarter && !r.slum ? (hs < (kp ? 0.46 : 0.68) ? 6.00 : hs < 0.8 ? 6.26 : kp ? 6.3 : hs < 0.92 ? 6.10 : 6.80)
         : kp ? (r.slum ? 6.4 : 6.3)
         : isKmTdTrad ? (hs < 0.56 ? 6.00 : hs < 0.84 ? 6.26 : 6.10)

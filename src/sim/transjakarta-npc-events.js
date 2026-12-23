@@ -16,6 +16,7 @@
  *      `tap_exit_gate`), and descends the real exit ramp back onto the city walk graph!
  *   6. Responds to disasters via knockdown/emergency egress at exact live pose (zero teleports!).
  */
+import { IS_YOGYA } from '../city.js';
 import { stepDampedYaw, clamp } from './unified-agent-kernel.js';
 import {
   MAX_BUS_CAPACITY,
@@ -33,6 +34,8 @@ import {
   GOAL_EVACUATE,
   GOAL_SHELTER_RAIN,
 } from './citizen-ledger.js';
+
+const BRT_NAME = IS_YOGYA ? 'Trans Jogja' : 'TransJakarta';
 
 const _pathSample = { x: 0, y: 0, z: 0, dx: 0, dz: 0, slope: 0, done: false };
 const _hwTmp = { nextS: 0, speed: 0, slowed: false };
@@ -2120,7 +2123,7 @@ export function createTransJakartaNpcController(ctx, deps) {
     if (!p || !_isTjState(p.st)) return null;
     const deckId = Number.isFinite(p.deckId) ? p.deckId : -1;
     const isCurbStop = curbDecks.has(deckId);
-    const halteName = deckId >= 0 ? _deckName(deckId) : 'TransJakarta';
+    const halteName = deckId >= 0 ? _deckName(deckId) : BRT_NAME;
     const q = p.doorRef ? doorQueues.get(p.doorRef) : null;
     const queueLen = q ? q.length : 0;
     const qIdx = (q && p.id !== undefined) ? q.indexOf(p.id) : (Number.isFinite(p.tjQueueRank) ? p.tjQueueRank : -1);

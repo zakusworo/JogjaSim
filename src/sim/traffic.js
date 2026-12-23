@@ -1,3 +1,5 @@
+import { IS_YOGYA } from '../city.js';
+import { YOGYA_TRAFFIC_HOTSPOTS } from '../data/yogya-places.js';
 import { sugbkNoThroughTraffic } from '../world/landmarks/sugbk-loop.js';
 import { indexSpawnWeights as wsum, pickSpawnEdge, scanSpawnEdges } from './spawn-weights.js';
 import { inDprPrecinct } from '../world/landmarks/dpr-precinct-plan.js';
@@ -183,7 +185,7 @@ export async function initTraffic(ctx, {graphOnly=false}={}) {
   const ARTERY_SET = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 
   /* Magnet kepadatan kendaraan nyata se-Jakarta (Pusat + Barat + Selatan) */
-  const TRAFFIC_HOTSPOTS = [
+  const TRAFFIC_HOTSPOTS = IS_YOGYA ? YOGYA_TRAFFIC_HOTSPOTS : [
     { p: toXZ(106.82300, -6.19498), r: 480, m: 7.4, zone: 'hi' },    // Bundaran HI & Jl. M.H. Thamrin
     { p: toXZ(106.82714, -6.17539), r: 560, m: 5.6, zone: 'monas' }, // Lingkar Monas / Medan Merdeka / Stasiun Gambir / Patung Kuda
     { p: toXZ(106.81350, -6.18620), r: 520, m: 7.2, zone: 'ta' },    // Pasar & Stasiun Tanah Abang
@@ -3756,7 +3758,7 @@ export async function initTraffic(ctx, {graphOnly=false}={}) {
     return caps.map(([rg, cap]) => [rg, 1.0 * (cap / totCap)]);
   })();
   for (const t of BOOT_TYPES) {
-    const target = Math.ceil((CFG.traffic[t] || 60) * 1.0);
+    const target = Math.ceil((CFG.traffic[t] ?? 60) * 1.0);
     for (const [rg, frac] of REG_WEIGHTS) {
       const regTarget = Math.ceil(target * frac);
       let regMade = 0, tries = 0;
@@ -7523,7 +7525,7 @@ export async function initTraffic(ctx, {graphOnly=false}={}) {
     const maxPoolTarget = Math.floor(_trPool.cap * 0.96);
     if (sumWant > maxPoolTarget && sumWant > 0) {
       const scW = maxPoolTarget / sumWant;
-      for (let wi = 0; wi < wantKeys.length; wi++) _trWant[wantKeys[wi]] = Math.max(4, Math.floor(_trWant[wantKeys[wi]] * scW));
+      for (let wi = 0; wi < wantKeys.length; wi++) _trWant[wantKeys[wi]] = _trWant[wantKeys[wi]] && Math.max(4, Math.floor(_trWant[wantKeys[wi]] * scW));
     }
 
     const want = _trWant, have = _trHave;

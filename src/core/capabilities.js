@@ -9,6 +9,7 @@
  */
 
 import { resolveDpr } from './dpr.js';
+import { IS_YOGYA, YOGYA_FLEET_MIX } from '../city.js';
 
 const UA = navigator.userAgent || '';
 const PLAT = navigator.platform || '';
@@ -306,7 +307,7 @@ export function createConfig(gpu) {
 
   const isLowRamMobile = mobileLite || gpu.isIOS || gpu.isAndroid;
 
-  return {
+  const cfg = {
     T3,
     T4,
     fastMobile,
@@ -319,7 +320,7 @@ export function createConfig(gpu) {
     pitch: Math.atan(1 / Math.SQRT2),
     frustumH: 900,
     zoom: { min: 0.18, max: 36, start: 1.5 },
-    start: [106.82714, -6.17539],
+    start: IS_YOGYA ? [110.36706, -7.78330] : [106.82714, -6.17539],
     yaw: Math.PI / 4,
     hour: 8,
     shadow: mobileLite ? (mobileUltra ? 1024 : (gpu.isIPad ? 1536 : 1024)) : T4(1024, 1536, 2048, 3072),
@@ -389,4 +390,6 @@ export function createConfig(gpu) {
     tilt: { band: 0.145, maxPx: 17 },
     fpsCap: (gpu.isSoftware || mobileUltra) ? 30 : 60,
   };
+  if (IS_YOGYA) for (const t in YOGYA_FLEET_MIX) cfg.traffic[t] = Math.round(cfg.traffic[t] * YOGYA_FLEET_MIX[t]);
+  return cfg;
 }

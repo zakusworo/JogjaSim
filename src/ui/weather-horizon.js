@@ -30,6 +30,8 @@
  *  - ZERO `Math.random()`, ZERO `patch()` shader keys, ZERO radial fog gradients.
  */
 
+import { IS_YOGYA } from '../city.js';
+
 const STOP_FRACS = [0.125, 0.375, 0.625, 0.875];
 const DRAG_THRESHOLD_PX = 4;
 const CLICK_SUPPRESS_MS = 400;
@@ -115,6 +117,12 @@ for (let i = 0; i < FIN_N; i++) {
   if (i === 47) rows = 6;
   const dg = Math.abs(i - 52);
   if (dg <= 3) rows = Math.max(rows, 2 + (dg >= 2 ? 2 : 0));
+  if (IS_YOGYA) { // low kampung roofs, Merapi to the north, the Kraton's stepped roof and Tugu
+    rows = 1 + (detHash(i * 5.1) > 0.6 ? 1 : 0);
+    const merapi = Math.abs(i - 13); if (merapi <= 11) rows = Math.max(rows, 7 - Math.round(merapi * 0.58));
+    const joglo = Math.abs(i - 47); if (joglo <= 5) rows = Math.max(rows, joglo <= 1 ? 5 : joglo <= 2 ? 4 : 2);
+    const tugu = Math.abs(i - MONAS_COL); if (tugu <= 1) rows = tugu ? 3 : 8;
+  }
   SKY_ROWS[i] = rows;
   SKY_H[i] = rows * DOT_STEP;
 }

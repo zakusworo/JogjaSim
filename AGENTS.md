@@ -21,6 +21,8 @@ JakSim is an **agent-based, open-world urban simulation sandbox** of Jakarta, bu
 - **C**: context-constrained procedural (real footprint, frontage, regional priors incl. RDTR subzona; sim fill allowed, labeled).
 - **D**: conservative inference (massing only from sparse data).
 
+**This fork is YogSim:** the default city is Yogyakarta (`src/city.js`, `scripts/yogya/`, `src/world/landmarks/yogya/`, x >= 3500). Jakarta stays at `?city=jakarta` and in Node tests. Evidence: `docs/research/yogya-landmarks.md`.
+
 ## Mandatory Read-Before-Edit Router
 
 Keep this file strictly `<= 16 KB` so no agent harness silently truncates it (enforced by `tests/agents-constitution.test.mjs`). Before editing any area below, read its authoritative playbook first:

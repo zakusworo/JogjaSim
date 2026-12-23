@@ -1,3 +1,5 @@
+import { IS_YOGYA } from '../city.js';
+import { YOGYA_QUIPS } from '../data/yogya-places.js';
 import { detectHardware, probeWebGPU, createConfig, MOBILE, REDUCED } from './capabilities.js';
 
 export function initDockShape(ctx, $ = ctx.$) {
@@ -75,7 +77,7 @@ export function initDom(ctx) {
   }
 
   const LQUIP = (() => {
-    const L = [
+    const L = IS_YOGYA ? [...YOGYA_QUIPS] : [
       'Memuat kemacetan Jakarta…', 'Menyusun polusi Jakarta…', 'Menggali lubang galian yang sama, lagi…', 'Menyalakan klakson di lampu hijau…',
       'Mengecor jalan yang baru dicor kemarin…', 'Menyebar ojol ngetem di depan stasiun…', 'Memasang baliho di setiap tiang…', 'Menghitung motor lawan arah…',
       'Memanaskan aspal sampai 40°C…', 'Menyiapkan banjir kiriman dari Bogor…', 'Menunggu TransJakarta "5 menit lagi"…', 'Mengantre KRL jam lima sore…',
@@ -104,7 +106,7 @@ export function initDom(ctx) {
     return {
       end() {
         clearInterval(iv);
-        if (!hid) { hid = 1; swap('Jakarta siap. Macetnya juga.'); }
+        if (!hid) { hid = 1; swap(IS_YOGYA ? 'Yogyakarta siap. Alon-alon waton kelakon.' : 'Jakarta siap. Macetnya juga.'); }
       },
     };
   })();

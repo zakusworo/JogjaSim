@@ -1,3 +1,4 @@
+import { IS_YOGYA } from '../../city.js';
 import { GAMBIR_ROOF, gambirFrame, gambirSpans, gambirCanopy } from './gambir-station.js';
 import { registerScreens, attachmentBatch } from '../../disaster/attachments.js';
 import * as THREE from 'three';
@@ -325,7 +326,7 @@ export async function initTransitDecor(ctx) {
       [...toXZ(106.8105, -6.1716), -0.85, 0.52, 8.8, 4.8, 5.6, 27.6],   // Simpang Cideng / RSUD Tarakan (Jl. Kyai Caringin)
       [...toXZ(106.8195, -6.1756), -0.25, 0.97, 8.4, 4.8, 5.4, 29.4],   // Simpang Jl. Tanah Abang II / Abdul Muis
     ];
-    for (const [ax, az, fx, fz, w, h, ch, sd] of CURATED_VT) tryPlaceRoadVT(ax, az, fx, fz, w, h, ch, sd, 55);
+    for (const [ax, az, fx, fz, w, h, ch, sd] of IS_YOGYA ? [] : CURATED_VT) tryPlaceRoadVT(ax, az, fx, fz, w, h, ch, sd, 55);
 
     /* (b) Videotron jalan otomatis berfondasi hitam di simpang jalan primer/sekunder se-Jakarta Pusat & Barat (jarak ≥ 280 m) */
     { const NODE = new Map(), nk = (x, z) => Math.round(x / 3) + ',' + Math.round(z / 3);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { IS_YOGYA } from '../city.js';
 import { assetManager } from '../core/asset-manager.js';
 
 /**
@@ -25,7 +26,7 @@ import { assetManager } from '../core/asset-manager.js';
 
 const N_ROWS = 6;
 
-export const TJ_FLEET_PALETTE = [
+export const TJ_FLEET_PALETTE = IS_YOGYA ? Array.from({ length: N_ROWS }, () => new THREE.Color('#e3a91c')) : [
   new THREE.Color('#0E58BC'), // Row 0: Classic Royal Blue BRT
   new THREE.Color('#1168DB'), // Row 1: EV Bus Listrik Electric Blue
   new THREE.Color('#D94B9A'), // Row 2: Bus Pink Khusus Wanita
@@ -119,12 +120,12 @@ export function createTransJakartaLiverySystem(ctx, maxBuses, slabClip) {
   const SLAB_CLIP = slabClip || ctx.SLAB_CLIP;
   const loader = new THREE.TextureLoader();
   const maxAniso = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 8;
-  const albedoTex = loader.load(assetManager.resolveUrl('logos/tj-bus-albedo.png'));
+  const albedoTex = loader.load(assetManager.resolveUrl(IS_YOGYA ? 'logos/transjogja-bus-albedo.png' : 'logos/tj-bus-albedo.png'));
   albedoTex.colorSpace = THREE.SRGBColorSpace;
   albedoTex.anisotropy = maxAniso;
   albedoTex.needsUpdate = true;
 
-  const emissiveTex = loader.load(assetManager.resolveUrl('logos/tj-bus-emissive.png'));
+  const emissiveTex = loader.load(assetManager.resolveUrl(IS_YOGYA ? 'logos/transjogja-bus-emissive.png' : 'logos/tj-bus-emissive.png'));
   emissiveTex.anisotropy = Math.min(4, maxAniso);
   emissiveTex.needsUpdate = true;
 

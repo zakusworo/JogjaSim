@@ -10,7 +10,7 @@ const ids = [...halte.matchAll(/^  (w\d+):\s*\{ name:/gm)].map(m => m[1]).filter
 /* A second shell over a kit-built halte swallows its roof, name board and logo. */
 test('no landmark module builds a second shell over a TransJakarta halte', () => {
   assert.ok(ids.length > 30);
-  for (const f of readdirSync(new URL('landmarks/', root))) {
+  for (const f of readdirSync(new URL('landmarks/', root), { recursive: true }).filter(f => f.endsWith('.js'))) {
     const src = readFileSync(new URL('landmarks/' + f, root), 'utf8');
     for (const m of src.matchAll(/for \(const \w+ of \[([^\]]*)\]\) addDet\(|addDet\('(w\d+)'/g)) for (const id of (m[1] ?? m[2]).match(/w\d+/g) ?? []) assert.ok(!ids.includes(id), `${f} rebuilds halte ${id}`);
   }

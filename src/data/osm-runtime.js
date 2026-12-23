@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { fetchCachedArrayBuffer, pruneAssetCache } from '../core/asset-cache.js';
+import { worldVariant } from '../city.js';
 import { assetManager } from '../core/asset-manager.js';
 
 async function fetchOsmOffThread(url, skipWorkerClone = false, onMetric = null, cacheOpts = {}) {
@@ -75,9 +76,8 @@ export async function initOsmData(ctx) {
   await tick0();
 
   await assetManager.init(import.meta.env?.BASE_URL || '/');
-  const worldParams = new URLSearchParams(window.location.search);
-  const worldVariant = worldParams.get('fusion') === 'canonical' || worldParams.get('world') === 'canonical' ? 'canonical' : '';
-  const worldLogical = worldVariant === 'canonical' ? 'compiled/world-canonical.json.gz' : 'compiled/world.json.gz';
+  const variant = worldVariant();
+  const worldLogical = `compiled/world${variant ? '-' + variant : ''}.json.gz`;
   const worldEntry = assetManager.getEntry(worldLogical);
   const worldHash = worldEntry?.sha256 || '';
   const dataUrl = new URL(assetManager.resolveUrl(worldLogical), window.location.href).href;

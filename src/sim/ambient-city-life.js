@@ -5,6 +5,7 @@
  *
  * Strictly zero human pedestrian spawning, deterministic seeded PRNG, zero new patch() keys.
  */
+import { IS_YOGYA } from '../city.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clamp } from './unified-agent-kernel.js';
@@ -298,7 +299,8 @@ export function initAmbientCityLife(ctx, deps) {
   scene.add(leashMesh);
 
   const GBK_C = toXZ(106.80250, -6.21860);
-  const BC = new THREE.Vector3(ctx.state.MONAS ? ctx.state.MONAS.c[0] : -42, 100, ctx.state.MONAS ? ctx.state.MONAS.c[1] : -910);
+  const BC = IS_YOGYA ? new THREE.Vector3(5150, 100, 2340) // Alun-Alun Utara
+    : new THREE.Vector3(ctx.state.MONAS ? ctx.state.MONAS.c[0] : -42, 100, ctx.state.MONAS ? ctx.state.MONAS.c[1] : -910);
   const GBK_BIRD_C = new THREE.Vector3(GBK_C[0], 95, GBK_C[1]);
   const BLOKM_BIRD_C = (() => { const p = toXZ(106.7985, -6.2430); return new THREE.Vector3(p[0], 90, p[1]); })();
   const BIRD_HUBS = [BC, GBK_BIRD_C, BLOKM_BIRD_C];

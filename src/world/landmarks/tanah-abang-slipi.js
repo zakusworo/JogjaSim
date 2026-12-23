@@ -84,12 +84,12 @@ function* emitTanahAbangSlipi(ctx) {
      1. PASAR TANAH ABANG SUPER-COMPLEX (BLOK A, BLOK B, BLOK C, BLOK F, PGMTA,
         MASJID AL-MA'MUR, SKYBRIDGES, UNDERPASS TANAH ABANG & DISTRICT CONTEXT)
      ============================================================================ */
-  yield* initTanahAbangCore(ctx, {
+  initTanahAbangCore(ctx, {
     matTaCream, matTaOrange, matTaDarkBronze, matRusunCoral, matBlackMarble,
     matAluSilver, matHarkitTeal, matPeninPeach, matCemLawn, matWaterBasin,
     makeLabelSign, longestEdges, pushOccRect,
   });
-  yield* initTanahAbangDistrict(ctx, {
+  initTanahAbangDistrict(ctx, {
     matTaCream, matTaLime, matTaOrange, matTaDarkBronze, matRusunCoral,
     matRusunMint, matRusunBlue, matBlackMarble, matAluSilver,
     matHarkitTeal, matPeninPeach, matCemLawn, matWaterBasin, matCourtBlue,

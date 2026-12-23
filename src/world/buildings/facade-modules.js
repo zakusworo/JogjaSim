@@ -1,3 +1,4 @@
+import { IS_YOGYA } from '../../city.js';
 import { assetManager } from '../../core/asset-manager.js';
 import { fetchCachedArrayBuffer, gunzipArrayBuffer } from '../../core/asset-cache.js';
 import { createPlaceCellCache } from '../../core/place-cell-cache.js';
@@ -143,7 +144,8 @@ export function initFacadeModules(ctx) {
     const outputs = parcelAssets?.meta?.outputs;
     const isCanonical = Boolean(outputs?.['public/compiled/parcels-canonical.bin.gz']);
     const opts = new URLSearchParams(location.search);
-    const useSites = parcelStore && opts.get('cohorts') !== '0';
+    // Site cohorts are compiled for Jakarta only; Yogyakarta parcels are composed at runtime.
+    const useSites = parcelStore && !IS_YOGYA && opts.get('cohorts') !== '0';
     // Vite serves JSON as JS modules. Only native Node imports need a JSON attribute.
     let cohort = null;
     if (useSites) {
@@ -782,7 +784,7 @@ export function initFacadeModules(ctx) {
       return p;
     } : null;
     const parcelOut = ctx.PARCEL_ASSETS?.meta?.outputs;
-    const worldRev = parcelOut?.['public/compiled/world-canonical.json.gz'] || parcelOut?.['public/compiled/world.json.gz'] || assetManager.manifest?.manifestHash || 'v1';
+    const worldRev = parcelOut?.['public/compiled/world-yogya.json.gz'] || parcelOut?.['public/compiled/world-canonical.json.gz'] || parcelOut?.['public/compiled/world.json.gz'] || assetManager.manifest?.manifestHash || 'v1';
     const placeCellCache = !ctx.CFG?.mobileUltra
       ? createPlaceCellCache(`${worldRev}_${useSites ? Object.keys(cohort?.pages || {}).length : 0}`)
       : null;

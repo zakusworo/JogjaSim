@@ -95,7 +95,7 @@ export async function initTrainsPedsLife(ctx) {
     }
   }
   {
-    const OPEN_CODES = new Set(['pk', 'pv', 'pi', 'pl', 'rg', 'gd', 'gr']);
+    const OPEN_CODES = new Set(['pk', 'sq', 'pv', 'pi', 'pl', 'rg', 'gd', 'gr']);
     const areaRecs = [];
     const rawAreas = REC?.a || [];
     for (let i = 0; i < rawAreas.length; i++) {

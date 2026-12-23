@@ -17,6 +17,7 @@
  *    adaptive-reuse Starbucks, Gonjong RM Padang crowns, flood steps, estate guard booths)
  *    for parcels without literal photo elevation specs.
  */
+import { isYogyaX } from '../../../city.js';
 
 /**
  * Resolve real Jakarta neighborhood district ID from world coordinates `(cx, cz)`.
@@ -24,7 +25,20 @@
  * including the Thamrin-Sudirman-SCBD-Rasuna Said CBD spine, Pakubuwono/Hang Lekir,
  * Petojo/Cideng, and Mampang/Tegal Parang/Bangka/Pancoran Barat.
  */
+/**
+ * Yogyakarta reuses the district grammars whose building stock is closest to its own:
+ * garden-city villas for Kotabaru, shophouse rows for Malioboro, campus belt for UGM.
+ */
+function resolveYogyaDistrict(x, z) {
+  if (x >= 5640 && x <= 6480 && z >= 60 && z <= 930) return 'menteng_elite'; // Kotabaru
+  if (x >= 4950 && x <= 5760 && z >= 60 && z <= 2260) return 'pasar_baru_senen'; // Tugu, Malioboro, Titik Nol
+  if (x > 5760 && z >= -260 && z < 420) return 'cikini_sabang'; // Jalan Jenderal Sudirman and Jalan Urip Sumoharjo
+  if (z < -260) return 'tomang_kemanggisan'; // UGM, UNY, Jetis, Sagan, Seturan
+  return 'tanah_abang_kampung'; // Kraton, Kauman, Pakualaman, Prawirotaman and the river kampungs
+}
+
 export function resolveJakartaDistrict(cx, cz, zone = 'mixed', opts = null) {
+  if (isYogyaX(cx)) return resolveYogyaDistrict(cx, cz);
   const isHighRise = !!(opts && opts.isHighRise);
   // 0) Explicit Jakarta CBD Protocol Spines (Thamrin-HI, Sudirman-Semanggi-SCBD, Rasuna Said-Mega Kuningan)
   const inThamrinCbd = cx >= -820 && cx <= -355 && cz >= -180 && cz <= 2160;

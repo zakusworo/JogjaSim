@@ -1,3 +1,4 @@
+import { worldVariant } from '../../city.js';
 import {
   INFERRED_TYP_NAME,
   INFERRED_LU_NAME,
@@ -246,16 +247,9 @@ export class ParcelStore {
   }
 }
 
-function parcelAssetVariant(opts) {
-  if (opts.variant === 'canonical') return 'canonical';
-  if (typeof window === 'undefined') return '';
-  const params = new URLSearchParams(window.location.search);
-  return params.get('fusion') === 'canonical' || params.get('world') === 'canonical' ? 'canonical' : '';
-}
-
 export async function loadParcelAssets(baseUrl = './', pool = null, opts = {}) {
   const base = baseUrl.replace(/\/?$/, '/');
-  const variant = parcelAssetVariant(opts);
+  const variant = worldVariant(opts);
   const suffix = variant ? '-' + variant : '';
   try {
     await assetManager.init(base);

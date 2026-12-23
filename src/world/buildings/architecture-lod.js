@@ -5,7 +5,7 @@ export function createArchitectureLOD(ctx) {
   const cells = new Map(), frustum = new Frustum(), projection = new Matrix4(), bounds = new Box3();
   const published = new Set();
   const outputs = ctx.PARCEL_ASSETS?.meta?.outputs;
-  const revision = outputs?.['public/compiled/world-canonical.json.gz'] || outputs?.['public/compiled/world.json.gz'];
+  const revision = outputs?.['public/compiled/world-yogya.json.gz'] || outputs?.['public/compiled/world-canonical.json.gz'] || outputs?.['public/compiled/world.json.gz'];
   let gaps = 0, duplicate = 0, premature = 0;
   let pending = 0, swaps = 0, heldFrames = 0;
   function register(key, kind, mesh) {

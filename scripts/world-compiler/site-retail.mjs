@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { difference, intersection } from 'polyclip-ts';
 import { STREET_LOTS } from '../../src/data/street-lots.js';
@@ -105,11 +105,20 @@ function reserveApron(b,index,street) {
   return 0;
 }
 
-export function compileRetail(raw,parsed,index,pip) {
+/** Yogyakarta: OSM shops and food places, plus Overture places once scripts/yogya/fetch-places.py has run. */
+export const yogyaRetailInputs=['sites/yogya/osm-pois.json.gz','sites/yogya/overture-places.json.gz'];
+function retailSources(raw,yogya) {
+  if (yogya) {
+    const [poiFile,placesFile]=yogyaRetailInputs, osm=load(poiFile);
+    return {dir:{branches:[],directory:[]},ov:existsSync(placesFile)?load(placesFile):{places:[]},points:osm.d,q:osm.q,ts:osm.ts};
+  }
   const [directoryFile,placesFile,canonicalFile]=retailInputs;
-  const dir=JSON.parse(readFileSync(directoryFile)), ov=load(placesFile);
   const osm=raw[0].canonical ? raw : load(canonicalFile);
-  const points=osm.find(r=>r.k==='poi').d, q=osm[0].q;
+  return {dir:JSON.parse(readFileSync(directoryFile)),ov:load(placesFile),points:osm.find(r=>r.k==='poi').d,q:osm[0].q,ts:osm[0].ts};
+}
+
+export function compileRetail(raw,parsed,index,pip,{yogya=false}={}) {
+  const {dir,ov,points,q,ts}=retailSources(raw,yogya);
   const [lon0,lat0,kx,kz]=raw[0].o;
   const hosts=new Map(), records=[], zones={}, formats={};
   for (const b of parsed) hosts.set(b.r.id,hosts.has(b.r.id)?null:b);
@@ -251,6 +260,6 @@ export function compileRetail(raw,parsed,index,pip) {
       row.road=street.roadId;
     }
   }
-  return {release:ov.release,osmTimestamp:osm[0].ts,osmPoints:points.length,overturePoints:ov.places.length,
+  return {release:ov.release,osmTimestamp:ts,osmPoints:points.length,overturePoints:ov.places.length,
     bound:records.filter(row=>row.host).length,zones,formats,records};
 }

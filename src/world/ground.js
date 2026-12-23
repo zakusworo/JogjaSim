@@ -1,3 +1,4 @@
+import { IS_YOGYA } from '../city.js';
 import { isBantengLot } from './landmarks/banteng-perwira-parcels.js';
 import { PEMUDA_POOL, PEMUDA_WATER_Y } from './pemuda-island-plan.js';
 import { IRTI_PARKING } from './landmarks/irti-site-plan.js';
@@ -674,6 +675,10 @@ const GROUND_FRAG = {
       c *= mix(1.0, 0.88, tireWear * 0.45);
       float st = (1.0 - smoothstep(0.0, 0.05 + pkFw * 0.4, abs(fract(vWPos.x/2.6) - 0.5) - 0.45)) * pkFade; c = mix(c, srgb(vec3(0.85)), st*0.5*step(0.5, fract(vWPos.z/11.0)+0.3));
       bh = pkAgg * 0.4 * pkFade; bk = 0.45 * pkFade; rv = 0.08 * (pkAgg - 0.5) * pkFade; wetMask = 1.0; isRoadF = 1.0;`,
+  13: `float sdN = fbm(vWPos.xz * 0.06 + 5.1), sdF = vnoise(vWPos.xz * 2.3);
+      vec3 c = srgb(mix(vec3(0.60,0.53,0.42), vec3(0.72,0.65,0.53), sdN)) * (0.94 + 0.10 * sdF);
+      c = mix(c, srgb(vec3(0.44,0.48,0.27)), smoothstep(0.66, 0.84, fbm(vWPos.xz * 0.045 + 11.0)) * 0.45);
+      bh = sdF * 0.5; bk = 0.4; wetMask = 0.55; isOrg = 0.35;`, // open sand square (alun-alun)
   12: `if (vWPos.x > -785.0 && vWPos.x < -668.0 && vWPos.z > -1822.0 && vWPos.z < -1718.0) discard;
       float cFw = fwidth(vUvW.x), cFade = 1.0 - smoothstep(0.14, 0.48, cFw);
       vec3 c = srgb(mix(vec3(0.62,0.61,0.58), vec3(0.72,0.71,0.68), vnoise(vWPos.xz*1.7)));
@@ -689,7 +694,7 @@ const GROUND_FRAG = {
 };
 /* PENTING: tangga polygonOffset pure-units (factor=0 -> 0.0m slope-scaled depth inversion di semua zoom & kemiringan!):
    slab6 (+16) < base0 (+12) < park1 (+6) < area7/8/9 (+4) < water (+2) < sidewalk3/5 (-2) < kerb12/roadDisk (-4) < road2 (-6) < rail4 (-8) < zebra10/11 (-10) */
-const GND_POFF = { 6: [0, 16], 0: [0, 12], 1: [0, 6], 7: [0, 4], 8: [0, 4], 9: [0, 4], 3: [0, -2], 5: [0, -2], 12: [0, -4], 2: [0, -6], 4: [0, -8], 10: [0, -10], 11: [0, -10] };
+const GND_POFF = { 6: [0, 16], 0: [0, 12], 1: [0, 6], 7: [0, 4], 8: [0, 4], 9: [0, 4], 13: [0, 4], 3: [0, -2], 5: [0, -2], 12: [0, -4], 2: [0, -6], 4: [0, -8], 10: [0, -10], 11: [0, -10] };
 /* ================= [GROUND v2] MATERIAL TANAH BERTEKSTUR (CC0 ambientCG, assets/ground) =================
    4 lapis 512² dalam texture array: 0 rumput A, 1 rumput B, 2 rumput aus/belang, 3 tanah. ground_data = (tinggi, roughness, AO).
    RATIO DETAIL: warna akhir = warna desain × (tekstur / rata-rata teksturnya [mip 1×1]) -> palet hasil tuning tetap sama secara rata-rata,
@@ -780,7 +785,7 @@ const GROUND_TEX = ctx.CFG?.mobileShader ? {} : {
 };
 /* Split heavy textured ground shaders (0, 1, 2, 3, 9) so Metal/ANGLE compiles fast, while unifying 8 tiny procedural kinds into 1 lightweight gndLite program! */
 const _GND_DEDICATED = new Set([0, 1, 2, 3, 9]);
-const _GND_LITE_KINDS = [4, 5, 6, 7, 8, 10, 11, 12];
+const _GND_LITE_KINDS = [4, 5, 6, 7, 8, 10, 11, 12, 13];
 const _GND_LITE_BRANCHES = _GND_LITE_KINDS.map((k, idx) => {
   const frag = (GROUND_FRAG[k] || '').replace(/\bvec3\s+c\s*=/, 'c =');
   const cond = idx === 0 ? `if (uGndKind < ${k + 0.5})` : (idx === _GND_LITE_KINDS.length - 1 ? 'else' : `else if (uGndKind < ${k + 0.5})`);
@@ -1113,7 +1118,7 @@ const slabDepth = 26;
   const taUpHoleNorth = mkTrenchHole(-1316.7, 320.0,  0.0290, 0.9996, 34.0, 7.35);
   const taUpHoleMid   = mkTrenchHole(-1324.0, 448.0, -0.1025, 0.9947, 50.0, 7.35);
   const taUpHoleSouth = mkTrenchHole(-1339.58, 572.0, -0.1533, 0.9882, 34.0, 7.38);
-  const underpassHoles = [upHoleEast, upHoleWest, scbdUpHoleWest, scbdUpHoleEast, taUpHoleNorth, taUpHoleMid, taUpHoleSouth];
+  const underpassHoles = IS_YOGYA ? [] : [upHoleEast, upHoleWest, scbdUpHoleWest, scbdUpHoleEast, taUpHoleNorth, taUpHoleMid, taUpHoleSouth];
   // Only cut an opening if all three connected footway records are present.
   const idxOpening = idxPortal(REC.r, Qd);
   if (idxOpening) {
@@ -1175,8 +1180,8 @@ const slabDepth = 26;
 
 /* ---------- area (taman, rumput, hutan kota, lapangan, parkir, paving, air) ---------- */
 loaderSet('Area hijau dan air…', 0.18); await tick0();
-const AREA_KIND = { pk: [1, 0.12], gd: [1, 0.12], gr: [1, 0.11], rg: [1, 0.12], fo: [9, 0.13], sc: [9, 0.13], pi: [7, 0.13], pa: [8, 0.1], pv: [3, 0.1], pf: [3, 0.9] };
-const AREA_LBL = { pk: 'Taman', gd: 'Taman', gr: 'Rumput', rg: 'Ruang rekreasi', fo: 'Hutan kota', sc: 'Semak', pi: 'Lapangan olahraga', pa: 'Parkir', pv: 'Area pejalan kaki', pf: 'Peron', wa: 'Badan air' };
+const AREA_KIND = { pk: [1, 0.12], gd: [1, 0.12], gr: [1, 0.11], rg: [1, 0.12], fo: [9, 0.13], sc: [9, 0.13], pi: [7, 0.13], pa: [8, 0.1], pv: [3, 0.1], pf: [3, 0.9], sq: [13, 0.13] };
+const AREA_LBL = { pk: 'Taman', gd: 'Taman', gr: 'Rumput', rg: 'Ruang rekreasi', fo: 'Hutan kota', sc: 'Semak', pi: 'Lapangan olahraga', pa: 'Parkir', pv: 'Area pejalan kaki', pf: 'Peron', sq: 'Alun-alun', wa: 'Badan air' };
 const GREEN = [], NON_GREEN = [], WATERP = [];
 ctx.waterSurfaces = [];
 ctx.fountainBasins = [];
@@ -1410,7 +1415,7 @@ const waterMat = patch(_waterRawMat, 'water4', sh => {
   const AL = REC.a.filter(r => r.t !== 'wa').map(r => { const ring = orient(r.r.map(pts2))[0]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     let c = centroid(ring); if (!inRing(c[0], c[1], ring)) { for (let k = 0; k < ring.length; k++) { const a = ring[k], b = ring[(k + 2) % ring.length], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (inRing(m[0], m[1], ring)) { c = m; break; } } }
     return { r, ring, A: Math.abs(areaR(ring)), c, x0, x1, z0, z1 }; });
-  const ADEPTH = new Map(), ADLV = new Map(), KRANK = { pk: 0, gd: 1, rg: 1, gr: 2, fo: 3, sc: 3, pi: 4, pa: 4, pv: 4, pf: 4 };
+  const ADEPTH = new Map(), ADLV = new Map(), KRANK = { pk: 0, gd: 1, rg: 1, gr: 2, fo: 3, sc: 3, pi: 4, pa: 4, pv: 4, pf: 4, sq: 4 };
   /* jaga seluruh poligon taman/lahan ketat di 0,036–0,128 m (bebas Bbank 0,136 m & seluruh air 0,146–0,194 m -> NOL Z-fighting tepi air!) */
   for (const q of AL) { let d = 0; for (const o of AL) if (o !== q && o.A > q.A && q.c[0] > o.x0 && q.c[0] < o.x1 && q.c[1] > o.z0 && q.c[1] < o.z1 && inRing(q.c[0], q.c[1], o.ring)) d++;
     const aSeed = parseInt((q.r.id || '0').slice(1)) || 0;
@@ -1481,12 +1486,12 @@ const waterMat = patch(_waterRawMat, 'water4', sh => {
     if (r.t === 'pf') { const c0 = centroid(rings[0]); let nearRail = false; for (const l of REC.l) { if (l.tn || (l.y || 0) < -0.5) continue; const P = l.p; for (let i = 0; i + 1 < P.length && !nearRail; i += 2) if (Math.hypot(P[i] * Qd - c0[0], P[i + 1] * Qd - c0[1]) < 25 + Math.sqrt(Math.abs(areaR(rings[0]))) / 2) nearRail = true; if (nearRail) break; } if (!nearRail) { k = 3; r.t = 'pv'; } else y = 0.9; }
     if (r.t === 'pf') { const gb = new GB(); gb.meta = [id, 0, -1, 0]; gb.prism(rings, 0.2, y, 3, 1, 3); (B.pfw ||= new Buckets()).add('x', gb.build()); }
     let touchesRiver = false;
-    if (terrain.mode !== 'flat' && k !== 1 && k !== 9 && k !== 7) {
+    if (terrain.mode !== 'flat' && k !== 1 && k !== 9 && k !== 7 && k !== 13) {
       let ax0 = 1e9, ax1 = -1e9, az0 = 1e9, az1 = -1e9;
       for (const [px, pz] of rings[0]) { if (px < ax0) ax0 = px; if (px > ax1) ax1 = px; if (pz < az0) az0 = pz; if (pz > az1) az1 = pz; }
       touchesRiver = !!terrain.hasRiverInBox?.(ax0, az0, ax1, az1);
     }
-    const areaGeo = (terrain.mode !== 'flat' && (k === 1 || k === 9 || k === 7 || touchesRiver))
+    const areaGeo = (terrain.mode !== 'flat' && (k === 1 || k === 9 || k === 7 || k === 13 || touchesRiver))
       ? subdividedFlatPoly(rings, y, id)
       : flatPoly(rings, y, id);
     const areaChunkKey = gndLiteChunkKey(...rings[0][0]);
@@ -1511,6 +1516,7 @@ const waterMat = patch(_waterRawMat, 'water4', sh => {
     (B.pfw ||= new Buckets()).add('x', gb.build());
     NON_GREEN.push(rings);
   }
+  if (!IS_YOGYA) { // lawns and yards drawn at Jakarta coordinates
   /* hamparan rumput hijau terawat Kompleks Istana Kepresidenan (6,8 ha) + Kompleks Mahkamah Agung RI di timurnya */
   { const ir = orient([ISTANA_BOUND]); (B[1] ||= new Buckets()).add(gndLiteChunkKey(-367, -1550), subdividedFlatPoly(ir, 0.040, -1)); GREEN.push(ir); }
   { const mr = orient([MA_BOUND]); (B[1] ||= new Buckets()).add(gndLiteChunkKey(-116, -1490), subdividedFlatPoly(mr, 0.040, -1)); GREEN.push(mr); }
@@ -1592,6 +1598,7 @@ const waterMat = patch(_waterRawMat, 'water4', sh => {
     putUrbanPad([[-3348, -68], [-2905, -68], [-2905, 448], [-3348, 448]]); // Kompleks RSAB Harapan Kita, RSJPD Harapan Kita, RS Kanker Dharmais, Panin Life, Amaris, Kota Bambu Selatan
     putUrbanPad([[-3348, 448], [-2905, 448], [-2905, 938], [-3348, 938]]); // Koridor Skyline Slipi (Wisma 81 TOTO, Bukopin, Wisma Asia BCA, Menara Peninsula, Wisma 77/76, SDN 07 & SMKN 17)
     urbanLotB.flush(matUrbanLot, { keepForPicking: false });
+  }
   }
   /* lapisan sarang dipisah tegas dalam pita polygonOffset [+10.5 .. +3.0]:
      base0 (+12) > park1 (+10..+6) > forest9 (+7.5..+4.5) > pitch/parking7/8 (+5.5..+3.5) > plaza/pv3 (+4.0..+2.8) > water (+2) > sidewalk (-2) > kerb (-4) > road (-6)! */

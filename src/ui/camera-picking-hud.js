@@ -1,3 +1,5 @@
+import { IS_YOGYA } from '../city.js';
+import { YOGYA_AREA_LABELS, YOGYA_MACRO_AREAS } from '../data/yogya-places.js';
 import {
   queryRestrictedCompound,
   REGIONAL_SUPPRESS_MANIFEST,
@@ -60,7 +62,7 @@ const _ARCH_LABELS = [
   'Jogger', 'Nightlife', 'Vendor', 'Staff',
 ];
 const _LOC_MODE_LABELS = [
-  'Indoors', 'Walking', 'TransJakarta', 'Rail', 'Ride-hail',
+  'Indoors', 'Walking', IS_YOGYA ? 'Trans Jogja' : 'TransJakarta', 'Rail', 'Ride-hail',
   'Evacuating', 'Sheltering', 'Private vehicle', 'Mikrotrans',
 ];
 const _HEALTH_LABELS = ['', 'Injured', 'Incapacitated', 'Casualty'];
@@ -214,7 +216,7 @@ const _VEH_TYPE_LABELS = {
   container: 'Container truck',
   semiCab: 'Container truck',
   bus: 'Bus',
-  transjakarta: 'TransJakarta',
+  transjakarta: IS_YOGYA ? 'Trans Jogja' : 'TransJakarta',
   ambulance: 'Ambulance',
   patwal: 'Patwal',
 };
@@ -639,7 +641,7 @@ export function buildCitizenInspectorModel(ctx, { cid = -1, pedId = -1, ped = nu
   const tripRows = [];
   const modeRaw = causal?.mode ?? causal?.tripMode ?? p?.tripMode;
   const modeText = typeof modeRaw === 'string' && modeRaw && modeRaw !== 'indoor'
-    ? ({ transit_tj: 'TransJakarta', transit_rail: 'Rail', walk: 'Walking', private_veh: 'Private vehicle', ride_hail: 'Ride-hail', mikro: 'Mikrotrans' }[modeRaw] || _humanizeToken(modeRaw))
+    ? ({ transit_tj: IS_YOGYA ? 'Trans Jogja' : 'TransJakarta', transit_rail: 'Rail', walk: 'Walking', private_veh: 'Private vehicle', ride_hail: 'Ride-hail', mikro: 'Mikrotrans' }[modeRaw] || _humanizeToken(modeRaw))
     : (Number.isFinite(locMode) && locMode > 0 ? (_LOC_MODE_LABELS[locMode] || '') : '');
   if (modeText) tripRows.push(['Mode', modeText]);
 
@@ -1696,7 +1698,7 @@ function renderTipDOM(container, fi) {
   if (F.kind === 'b') {
     const pr = ctx.PARCEL_STORE && r.id ? ctx.PARCEL_STORE.readInto(r.id, _tmpTipParcel) : null;
     const distKey = r.district || (pr && DISTRICT_ID_LIST[pr.districtId]) || resolveJakartaDistrict(F.c[0], F.c[1], r.zone || 'mixed');
-    const distLabel = DISTRICT_DISPLAY_NAME[distKey] || 'Jakarta Perkotaan';
+    const distLabel = DISTRICT_DISPLAY_NAME[distKey] || DISTRICT_DISPLAY_NAME.general_urban;
     cls = titleCase(BTYPE[r.t]
       || (r.t && r.t !== 'yes' ? r.t.replace(/_/g, ' ') : (pr && pr.inferredTyp > 0 ? INFERRED_TYP_LABEL[pr.inferredTyp] : null))
       || ({ kampung: 'Rumah kampung', rumah: 'Rumah hunian', ruko: 'Ruko', kantor: 'Perkantoran', apartemen: 'Apartemen', hotel: 'Hotel', komersial: 'Komersial', institusi: 'Institusi', stasiun: 'Stasiun' }[r.typ] || 'Bangunan'));
@@ -2187,7 +2189,7 @@ function unpin(keepTiltLock = false) {
    Zoom jauh (viewH ≳ 1,0 km, z < 0.95): nama KAWASAN MAKRO, teks peta rata tanpa wadah/kotak.
    Zoom dekat (z >= 0.95): bersih tanpa tooltip regional mengambang, orientasi dipegang breadcrumb #here di header.
    Rentang zoom 0.18 – 36, viewH = frustumH / zoom (900 m @ zoom 1). */
-const MACRO_AREAS = [
+const MACRO_AREAS = IS_YOGYA ? YOGYA_MACRO_AREAS : [
   /* key, nama, lon, lat, prioritas */
   ['gambir', 'Gambir', 106.82720, -6.17540, 5],
   ['pasarbaru', 'Pasar Baru', 106.83100, -6.16860, 3],
@@ -2202,7 +2204,7 @@ const MACRO_AREAS = [
   ['blokm', 'Blok M', 106.79860, -6.24180, 3],
 ];
 /* Sub-kawasan: judul, subjudul, lon, lat, tinggi jangkar (m), kawasan makro induk, prioritas */
-const AREA_LABELS = [
+const AREA_LABELS = IS_YOGYA ? YOGYA_AREA_LABELS : [
   ['Monas · Gambir', 'Medan Merdeka', 106.82715, -6.17539, 138, 'gambir', 3],
   ['Petojo Selatan', 'Petojo Melintang', 106.81680, -6.17220, 28, 'cideng', 1],
   ['Tanah Abang', 'Tanah Abang I–III', 106.81780, -6.17650, 24, 'tanahabang', 2],
@@ -2271,7 +2273,7 @@ function updateHere(status) {
     const dk = resolveJakartaDistrict(c.x, c.z, ctx.state.ZONEAT ? ctx.state.ZONEAT(c.x, c.z) : 'mixed');
     const dl = DISTRICT_DISPLAY_NAME[dk];
     if (dl && dk !== 'general_urban') txt = dl;
-    else { let bm = null, bmd = Infinity; for (const M of MACROS) { const d = (M.cx - c.x) ** 2 + (M.cz - c.z) ** 2; if (d < bmd) { bmd = d; bm = M; } } txt = bm ? bm.name : 'Jakarta'; }
+    else { let bm = null, bmd = Infinity; for (const M of MACROS) { const d = (M.cx - c.x) ** 2 + (M.cz - c.z) ** 2; if (d < bmd) { bmd = d; bm = M; } } txt = bm ? bm.name : IS_YOGYA ? 'Yogyakarta' : 'Jakarta'; }
   }
   if (status === 'failed') txt += ' · Load failed';
   else if (status && status !== 'resident') txt += ' · Loading…';
@@ -2499,7 +2501,7 @@ const phaseCondOf = h => {
   if (ev === 'ramadan' && h >= 19.5 && h < 21.2) return { key: 'jumat', title: 'Tarawih' };
   if (ev === 'lebaran' && h >= 6.0 && h < 8.8) return { key: 'jumat', title: 'Shalat Idul Fitri' };
   if (ev === 'gbk_match' && ((h >= 6.0 && h < 12.0) || (h >= 16.5 && h < 23.0))) return { key: 'rush', title: 'GBK Event Surge' };
-  if (ev === 'sat_nightlife' && (h >= 19.5 || h < 2.5)) return { key: 'rush', title: 'Jakarta Nightlife' };
+  if (ev === 'sat_nightlife' && (h >= 19.5 || h < 2.5)) return { key: 'rush', title: IS_YOGYA ? 'Yogyakarta Nightlife' : 'Jakarta Nightlife' };
   if (CITY_SCHED.dayMode === 2 && h >= 6.0 && h < 10.0) return { key: 'cfd', title: 'Car Free Day (CFD)' };
   if (wd && h >= 7.0 && h < 9.25) return { key: 'rush', title: 'Morning rush hour' };
   if (CITY_SCHED.dayMode === 1 && h >= 11.2 && h < 13.4) return { key: 'jumat', title: 'Friday prayers' };

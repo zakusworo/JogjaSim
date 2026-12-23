@@ -1,0 +1,10 @@
+{
+  "city": "Yogyakarta",
+  "note": "Local metres around Tugu Yogyakarta. The 5450 m false easting keeps the slab east of every hard-coded Jakarta coordinate (x <= 1185), so Jakarta-only rules can never match here.",
+  "tugu": [110.36706, -7.78288],
+  "falseEasting": 5450,
+  "kx": 110290.0,
+  "kz": 110594.0,
+  "q": 0.5,
+  "slab": [3500, -2200, 8400, 5000]
+}

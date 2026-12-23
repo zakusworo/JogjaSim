@@ -1,3 +1,4 @@
+import { worldVariant } from '../city.js';
 import { decodeJKBK } from './jkbk-format.js';
 import { fetchCachedArrayBuffer, gunzipArrayBuffer, pruneAssetCache } from './asset-cache.js';
 import { assetManager } from './asset-manager.js';
@@ -193,16 +194,9 @@ export function downsampleBakeEntry(entry, stride = 1, kind = 'rgba8') {
   return { ...entry, w: dw, h: dh, data: dst };
 }
 
-function compiledAssetVariant(opts) {
-  if (opts.variant === 'canonical') return 'canonical';
-  if (typeof window === 'undefined') return '';
-  const params = new URLSearchParams(window.location.search);
-  return params.get('fusion') === 'canonical' || params.get('world') === 'canonical' ? 'canonical' : '';
-}
-
 export async function loadPrebakedAssets(baseUrl = './', pool = null, opts = {}) {
   const base = baseUrl.replace(/\/?$/, '/');
-  const variant = compiledAssetVariant(opts);
+  const variant = worldVariant(opts);
   const suffix = variant ? '-' + variant : '';
   const mobileLite = !!opts.mobileLite;
   const mobileShader = !!opts.mobileShader;

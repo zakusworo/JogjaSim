@@ -697,7 +697,7 @@ export function compileCityBakes(RAW, outDir, opts = {}) {
     // 4c. Real-World Copernicus Bare-Earth DEM + Hydro-Carved Channel Field (`terrainDem`: R=demNorm, G=slope, B=carveNorm, A=valleyMoisture)
     {
       let demJson = null;
-      const demPath = path.resolve('public/data/jakarta-dem.json');
+      const demPath = path.resolve(opts.demFile || 'public/data/jakarta-dem.json');
       if (fs.existsSync(demPath)) {
         try { demJson = JSON.parse(fs.readFileSync(demPath, 'utf8')); } catch (_) {}
       }

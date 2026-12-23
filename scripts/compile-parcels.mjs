@@ -31,7 +31,7 @@ import {
 } from '../src/world/buildings/civic-taxonomy.js';
 import { buildOwnershipIndex } from './lib/ownership-index.mjs';
 import { applySiteRoles, buildSiteIndex, resolveSiteOwnership, roadBetween } from './world-compiler/site-ownership.mjs';
-import { compileRetail, retailInputs } from './world-compiler/site-retail.mjs';
+import { compileRetail, retailInputs, yogyaRetailInputs } from './world-compiler/site-retail.mjs';
 import { PLACE_PINS } from '../src/data/place-pins.js';
 import {
   resolveJakartaDistrict,
@@ -59,14 +59,16 @@ import {
 
 const EXPANDED = process.argv.includes('--expanded');
 const CANONICAL = process.argv.includes('--canonical');
-const DATA_PATH = CANONICAL ? 'public/data/jakpus-canonical.json.gz' : EXPANDED ? 'public/data/jakpus-expanded.json.gz' : 'public/data/jakpus.json.gz';
-const ENRICH_PATH = 'public/data/overture-enrichment.json.gz';
-const GAPFILL_PATH = 'public/data/overture-gapfill.json.gz';
-const RDTR_PATH = 'data/rdtr/rdtr-zoning.json.gz';
+const YOGYA = process.argv.includes('--yogya');
+const DATA_PATH = YOGYA ? 'public/data/yogya.json.gz' : CANONICAL ? 'public/data/jakpus-canonical.json.gz' : EXPANDED ? 'public/data/jakpus-expanded.json.gz' : 'public/data/jakpus.json.gz';
+const ENRICH_PATH = YOGYA ? 'public/data/yogya-overture-enrichment.json.gz' : 'public/data/overture-enrichment.json.gz';
+// Yogyakarta's OSM footprints are complete enough to need no gap-fill.
+const GAPFILL_PATH = YOGYA ? '' : 'public/data/overture-gapfill.json.gz';
+const RDTR_PATH = YOGYA ? '' : 'data/rdtr/rdtr-zoning.json.gz'; // DKI Jakarta zoning only
 const OWNERSHIP_LIB_PATH = 'scripts/lib/ownership-index.mjs';
 const SCRIPT_PATH = 'scripts/compile-parcels.mjs';
 const OUT_DIR = 'public/compiled';
-const VARIANT = CANONICAL ? 'canonical' : EXPANDED ? 'expanded' : 'core';
+const VARIANT = YOGYA ? 'yogya' : CANONICAL ? 'canonical' : EXPANDED ? 'expanded' : 'core';
 const variantFile = (base, ext) => VARIANT === 'core' ? `${base}.${ext}` : `${base}-${VARIANT}.${ext}`;
 const META_PATH = path.join(OUT_DIR, variantFile('parcels-meta', 'json'));
 const PARCELS_PATH = path.join(OUT_DIR, variantFile('parcels', 'bin.gz'));
@@ -84,8 +86,10 @@ const hasEnrichFile = fs.existsSync(ENRICH_PATH);
 const hasGapfillFile = fs.existsSync(GAPFILL_PATH);
 const hasRdtrFile = fs.existsSync(RDTR_PATH);
 // RDTR is a tracked input: compiling without it yields a different world, which surfaces later as stale site cohorts.
-if (!hasRdtrFile) throw new Error(`compile-parcels: missing ${RDTR_PATH}; check .vercelignore or the checkout`);
+if (!hasRdtrFile && !YOGYA) throw new Error(`compile-parcels: missing ${RDTR_PATH}; check .vercelignore or the checkout`);
 const ifStale = process.argv.includes('--if-stale');
+// Grid cells lie within +-2048, so a small integer names a cell without building a string per lookup.
+const cellKey = (gx, gz) => (gx + 2048) * 4096 + gz + 2048;
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 // Output artifacts are recompressed on every build machine; gzip bytes vary across Node/zlib versions, so artifact identity must hash the decompressed payload.
 const digestData = file => crypto.createHash('sha256').update(zlib.gunzipSync(fs.readFileSync(file))).digest('hex');
@@ -118,7 +122,7 @@ for (const depFile of [
   OWNERSHIP_LIB_PATH,
   'scripts/world-compiler/site-ownership.mjs',
   'scripts/world-compiler/site-retail.mjs',
-  ...retailInputs,
+  ...(YOGYA ? yogyaRetailInputs.filter(f => fs.existsSync(f)) : retailInputs),
 ]) {
   if (fs.existsSync(depFile)) hash.update(depFile).update(digest(depFile));
 }
@@ -463,7 +467,7 @@ function compileParcels(RAW) {
       const gz1 = Math.floor((Math.max(az, bz) + hw) / RCS);
       for (let gx = gx0; gx <= gx1; gx++) {
         for (let gz = gz0; gz <= gz1; gz++) {
-          const k = gx + ',' + gz;
+          const k = cellKey(gx, gz);
           let arr = RG.get(k);
           if (!arr) { arr = []; RG.set(k, arr); }
           arr.push(seg);
@@ -508,7 +512,7 @@ function compileParcels(RAW) {
     let bestD = 999, bestCls = 0, bestTx = 1, bestTz = 0, bestRn = 0, bestAcc = FRONT_ACCESS.NONE, bestSw = 0, bestDeadEnd = 0;
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gz = gz0; gz <= gz1; gz++) {
-        const arr = RG.get(gx + ',' + gz);
+        const arr = RG.get(cellKey(gx, gz));
         if (!arr) continue;
         for (let i = 0; i < arr.length; i++) {
           const s = arr[i];
@@ -682,7 +686,7 @@ function compileParcels(RAW) {
     const gz0 = Math.floor((z0 - 2) / BCS), gz1 = Math.floor((z1 + 2) / BCS);
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gz = gz0; gz <= gz1; gz++) {
-        const k = gx + ',' + gz;
+        const k = cellKey(gx, gz);
         let arr = BG.get(k);
         if (!arr) { arr = []; BG.set(k, arr); }
         arr.push(entry);
@@ -749,7 +753,7 @@ function compileParcels(RAW) {
     let best = maxS;
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gz = gz0; gz <= gz1; gz++) {
-        const arr = BG.get(gx + ',' + gz);
+        const arr = BG.get(cellKey(gx, gz));
         if (!arr) continue;
         for (let i = 0; i < arr.length; i++) {
           const o = arr[i];
@@ -895,7 +899,7 @@ function compileParcels(RAW) {
       let bestNamedD = 38;
       for (let gx = gx0; gx <= gx1; gx++) {
         for (let gz = gz0; gz <= gz1; gz++) {
-          const arr = RG.get(gx + ',' + gz);
+          const arr = RG.get(cellKey(gx, gz));
           if (!arr) continue;
           for (let si = 0; si < arr.length; si++) {
             const s = arr[si];
@@ -1043,7 +1047,7 @@ function compileParcels(RAW) {
 
   // Resolve identities before grouping. A standalone outlet must not join
   // a house row or lend its frontage to an adjoining strip.
-  const retail = compileRetail(RAW, parsed, siteIndex, pip);
+  const retail = compileRetail(RAW, parsed, siteIndex, pip, { yogya: YOGYA });
   const independent = b => b.r.siteRole || b.mall || b.r.retail?.format === 'standalone' ||
     b.r.retail?.format === 'street-lot';
 
@@ -1093,7 +1097,7 @@ function compileParcels(RAW) {
     const gz0 = Math.floor((a.z0 - 16) / BCS), gz1 = Math.floor((a.z1 + 16) / BCS);
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gz = gz0; gz <= gz1; gz++) {
-        const arr = BG.get(gx + ',' + gz);
+        const arr = BG.get(cellKey(gx, gz));
         if (!arr) continue;
         for (let j = 0; j < arr.length; j++) {
           const b = arr[j];
@@ -1151,7 +1155,7 @@ function compileParcels(RAW) {
     const gz0 = Math.floor((a.z0 - 2) / BCS), gz1 = Math.floor((a.z1 + 2) / BCS);
     for (let gx = gx0; gx <= gx1; gx++) {
       for (let gz = gz0; gz <= gz1; gz++) {
-        const arr = BG.get(gx + ',' + gz);
+        const arr = BG.get(cellKey(gx, gz));
         if (!arr) continue;
         for (let j = 0; j < arr.length; j++) {
           const b = arr[j];
@@ -1443,7 +1447,7 @@ function compileParcels(RAW) {
       const gz0 = Math.floor((b.cz - 28) / BCS), gz1 = Math.floor((b.cz + 28) / BCS);
       for (let gx = gx0; gx <= gx1; gx++) {
         for (let gz = gz0; gz <= gz1; gz++) {
-          const arr = BG.get(gx + ',' + gz);
+          const arr = BG.get(cellKey(gx, gz));
           if (!arr) continue;
           for (let j = 0; j < arr.length; j++) {
             const o = arr[j];
