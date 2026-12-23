@@ -17,35 +17,36 @@ On a laptop with integrated graphics, use the light mode in its own Chrome windo
 ```bash
 npm run play               # light mode
 npm run play -- --sharp    # light mode at full resolution
+npm run play -- --kotagede # light mode for Kotagede instead of the heritage core
 npm run play -- --full     # whole map, full quality
 npm run play -- --build    # rebuild first, after changing the code
 ```
 
-Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. UGM, Kotabaru and Pakualaman are left out. Measured on a Ryzen 5 2500U with Vega 8 graphics:
+Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. `?lite=kotagede` loads Kotagede instead, about 7,500 buildings. UGM, Kotabaru and Pakualaman are in neither. Measured in the launcher on a Ryzen 5 2500U with Vega 8 graphics, repeat visits:
 
-| | Full, in a normal tab | Light, `npm run play` |
-|---|---|---|
-| Load, repeat visit | 143 s | about 30 s |
-| Frame rate at the opening view | about 2 fps | about 7 fps |
-| JavaScript memory | 1,320 MB | about 460 MB |
+| | Full | Light | Light, Kotagede |
+|---|---|---|---|
+| Load | about 190 s (one run) | about 32 s | about 26 s |
+| Frame rate at the opening view | about 2 fps | about 7 fps | 6 to 7 fps |
+| JavaScript memory | about 1,900 MB | about 500 MB | about 310 MB |
 
-The first light visit takes about 75 s, because Chrome has to compile the shaders once. The launcher gives Chrome a larger shader cache; with the default 6 MB cache it compiles them again on every visit.
+The first light visit takes 70 to 100 s, because Chrome has to compile the shaders once. The launcher gives Chrome a larger shader cache; with the default 6 MB cache it compiles them again on every visit.
 
-The first run compiles the map, which takes a few minutes. Add `?city=jakarta` to the address to open the original Jakarta world. That world is much heavier: on a laptop with integrated graphics it drew its first view after 2.6 minutes and had not finished loading after 8. Yogyakarta takes 2 to 3 minutes on the same laptop.
+The first run compiles the map, which takes a few minutes. Add `?city=jakarta` to the address to open the original Jakarta world. That world is much heavier: on a laptop with integrated graphics it drew its first view after 2.6 minutes and had not finished loading after 8. Yogyakarta takes about 3 minutes on the same laptop.
 
 ## What is on the map
 
 | | |
 |---|---|
-| Area | 4.9 x 7.2 km of the city core |
-| Buildings | 126,449 footprints from OpenStreetMap |
-| Roads | 10,841 segments |
-| Named places | 1,764 from OpenStreetMap, about 10,000 from Overture Maps |
-| Terrain | Copernicus DEM, 80 to 149 m |
+| Area | 5.75 x 7.8 km: the city core and Kotagede |
+| Buildings | 157,908 footprints from OpenStreetMap |
+| Roads | 13,755 segments |
+| Named places | 1,898 from OpenStreetMap, about 10,000 from Overture Maps |
+| Terrain | Copernicus DEM, 76 to 149 m |
 
-Hand-built landmarks: Tugu Pal Putih, the Kraton halls and its city wall, Plengkung Nirbaya and Tarunasura, Masjid Gedhe Kauman, Gedung Agung, Fort Vredeburg, the Taman Sari pools and Pulo Kenanga, BNI 1946, the central post office, De Javasche Bank, and UGM's Balairung. Every other building uses its real footprint with a generated facade.
+Hand-built landmarks: Tugu Pal Putih, the Kraton halls and its city wall, Plengkung Nirbaya and Tarunasura, Masjid Gedhe Kauman, Gedung Agung, Fort Vredeburg, the Taman Sari pools and Pulo Kenanga, BNI 1946, the central post office, De Javasche Bank, and UGM's Balairung. In Kotagede: Masjid Gedhe Mataram with its moat, the walled royal cemetery and its four tiered gates, the Sendang Seliran pool, Pasar Legi and the ANIEM power house. Every other building uses its real footprint with a generated facade.
 
-Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed. Prambanan, Merapi, Kotagede and Parangtritis are outside the map.
+Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed. Prambanan, Merapi and Parangtritis are outside the map.
 
 ## Rebuild the data
 
@@ -55,6 +56,7 @@ python3 scripts/yogya/compile-osm.py        # public/data/yogya.json.gz
 node scripts/yogya/fetch-dem.mjs            # terrain
 python3 scripts/yogya/compile-pois.py       # named places
 python3 scripts/yogya/compile-heritage.py   # walls and pools
+python3 scripts/yogya/compile-kotagede.py   # Kotagede courts, gates and graves
 python3 scripts/yogya/fetch-places.py       # Overture Maps, needs duckdb
 npm run compile:yogya
 ```

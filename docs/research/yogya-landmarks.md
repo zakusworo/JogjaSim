@@ -25,6 +25,11 @@ Status tags follow `_TEMPLATE.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`
 | 12 | Wikimedia Commons | street | not dated in caption | `File:Armada 10 Trans Jogja.jpg` (CC BY-SA 4.0) | `OBSERVED` | Bus colours and layout of the livery |
 | 13 | Kompas TV | text | March 2026 | [Rute Trans Jogja terbaru 2026](https://www.kompas.tv/info-publik/654812/rute-trans-jogja-terbaru-2026-lengkap-semua-jalur) | `VERIFIED` for 1A, 2A, 3A | Route names on the buses; routes 8, 10 and 11 come from older lists and may have changed |
 | 14 | Wikimedia Commons | street | not dated in caption | `File:Balairung Universitas Gadjah Mada.jpg` (CC BY 4.0) | `OBSERVED` | Balairung front |
+| 15 | KITLV / Yogyakarta court scribe, via Commons | plan | 1890 | `File:Plattegrond der Vorstelijke Begraafplaatsen te Koetogede.jpg` (public domain) | `OBSERVED` | Kotagede: courts, gate openings, screen walls, moat, three-step mosque roof, pavilions, bathing pools |
+| 16 | Wikimedia Commons | street | 2018 | `File:Masjid Agung Kotagede.jpg` (CC BY-SA 4.0) | `OBSERVED` | Porch front, green gable dated 1856 and 1926, pierced balustrade, tile colour, paving |
+| 17 | Wikimedia Commons | street | 2021 | `File:Masjid Gedhe Mataram Kotagede.jpg` (CC BY-SA 4.0) | `OBSERVED` | Moat, balustrade, timber porch, plank bridge |
+| 18 | Wikimedia Commons | street | 2016, 2025 | `File:Old Gate.jpg`, `File:Gapura Masjid Gedhe Mataram.jpg`, `File:Pelataran Masjid Mataram.jpg` (CC BY-SA 4.0) | `OBSERVED` | Tiered gate, brick walls, finials, screen wall |
+| 19 | Wikimedia Commons | street | 2021, 2025 | `File:Makam Raja Mataram Kotagede.jpg`, `File:Pelataran Makam di Kota Gede.jpg` (CC BY-SA 4.0) | `OBSERVED` | Cemetery gate, paired pavilions, paving |
 
 Photographs were used for proportions only. None is copied into the repository or used as a texture.
 
@@ -52,6 +57,15 @@ Photographs were used for proportions only. None is copied into the repository o
 | De Javasche Bank | w283720504 | `VERIFIED` | 23 m `INFERRED` | Domed towers `OBSERVED` | Street front partly hidden in the photograph |
 | Balairung UGM | r2617237 | `VERIFIED` | 18 m `INFERRED` | Portico, arcade, galleries, roof `OBSERVED` | Court elevations `UNKNOWN` |
 | Pulo Kenanga | w610990852 | `VERIFIED` | 10.5 m `INFERRED` | `INFERRED` | No photograph used yet |
+| Masjid Gedhe Mataram, hall and porch | w594073322, w594073321 | `VERIFIED` | 12.5 and 7.6 m `INFERRED` | Porch, gable, balustrade and moat `OBSERVED`; three-step hall roof from source 15 | Which mapped building is hall and which is porch is `INFERRED` from source 15; moat width `INFERRED` |
+| Royal cemetery walls | w216214440 | Outline `VERIFIED`; inner walls `INFERRED` by fitting source 15 | 2.8 m `INFERRED` | Brick, coping, finials `OBSERVED` | Walls are left out where a mapped path or house stands on them |
+| Four tiered gates and three screen walls | not mapped | `INFERRED` from source 15 | 6.4 m `INFERRED` | `OBSERVED` on two gates, repeated on the others | Carving; whether every gate has the same form |
+| Bangsal Pengapit (2), Bangsal Duduk, mosque pendopo | w610679526, w610679764, w610679766, w610679528 | `VERIFIED` | `INFERRED` | Tile roofs and verandas `OBSERVED` on the pair | Names matched to footprints by position on source 15 |
+| Tomb hall | w610679545 | `VERIFIED` | 8.5 m `INFERRED` | `UNKNOWN`, generic | Photography is restricted inside |
+| Graves | not mapped | Rows `INFERRED`; source 15 shows several hundred | - | `INFERRED` | Real positions |
+| Sendang Seliran | not mapped | `INFERRED` from source 15 | - | `UNKNOWN` | Only the northern pool is built |
+| Pasar Legi Kotagede | w216214439 | `VERIFIED`; one storey, brick, tile roof tagged in OSM | 7.2 m `INFERRED` | `UNKNOWN`: roof rows, openings and entrance are a guess | No usable photograph found |
+| Babon ANIEM | w1532158662 | `VERIFIED` | 7 m `INFERRED` | `UNKNOWN`, generic | All |
 | Alun-Alun Utara | w120382997 | `VERIFIED`, tagged `surface=sand` | - | Sand ground, colour `INFERRED` | Alun-Alun Kidul is tagged as a park and stays grass |
 | Ringin kurung (4 banyans) | n6895676227, n6895665972, n11911385559, n5318155228 | `VERIFIED` | - | Square walls `INFERRED` | Wall height |
 
@@ -59,11 +73,12 @@ City-wide rules that are guesses, not evidence:
 
 - Buildings without a height or level tag use low-rise defaults (6.2, 7 or 9 m by plot size) in `scripts/yogya/compile-osm.py`.
 - Clay tile leads on generated roofs, in `src/world/buildings/osm-buildings.js`.
+- Sawo trees in Kotagede use the engine's mahogany model; it has no sawo species.
 - Buses, coaches and container trucks are fewer than in Jakarta, motorbikes are more, and there are no bajaj (`src/city.js`).
 
 Walls are opened automatically where a mapped road crosses them (`scripts/yogya/compile-heritage.py`).
 
 ## Outside The Current Map
 
-Prambanan, Merapi, Borobudur, Imogiri, Parangtritis and Kotagede lie outside the 4.9 x 7.2 km slab.
-The map covers the city core only, not the whole of Daerah Istimewa Yogyakarta.
+Prambanan, Merapi, Borobudur, Imogiri and Parangtritis lie outside the 5.75 x 7.8 km slab.
+The map covers the city core and Kotagede only, not the whole of Daerah Istimewa Yogyakarta.

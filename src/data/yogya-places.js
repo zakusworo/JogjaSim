@@ -14,6 +14,7 @@ export const YOGYA_MACRO_AREAS = [
   ['pakualaman', 'Pakualaman', ...ll(6363, 2011), 3],
   ['prawirotaman', 'Prawirotaman', ...ll(5700, 4050), 3],
   ['mandalakrida', 'Umbulharjo', ...ll(7340, 1500), 2],
+  ['kotagede', 'Kotagede', ...ll(8960, 5100), 5],
   ['wirobrajan', 'Wirobrajan · Ngampilan', ...ll(4100, 1950), 2],
 ];
 
@@ -37,6 +38,9 @@ export const YOGYA_AREA_LABELS = [
   ['Puro Pakualaman', 'Jalan Sultan Agung', ...ll(6363, 2011), 10, 'pakualaman', 2],
   ['Prawirotaman', 'Pasar Prawirotaman', ...ll(5700, 4080), 10, 'prawirotaman', 2],
   ['Stadion Mandala Krida', 'Semaki', ...ll(7340, 1456), 18, 'mandalakrida', 2],
+  ['Masjid Gedhe Mataram', 'Kotagede', ...ll(8885, 5140), 13, 'kotagede', 3],
+  ['Makam Raja-Raja Mataram', 'Pasarean Kotagede', ...ll(8830, 5150), 9, 'kotagede', 3],
+  ['Pasar Legi Kotagede', 'Jalan Mondorakan', ...ll(9060, 5025), 9, 'kotagede', 2],
   ['Jogja National Museum', 'Wirobrajan', ...ll(3926, 1900), 12, 'wirobrajan', 2],
 ];
 
@@ -49,6 +53,7 @@ export const YOGYA_TRAFFIC_HOTSPOTS = [
   { p: [6443, -760], r: 420, m: 6.0, zone: 'hi' }, // Bundaran UGM, Jalan Colombo
   { p: [6342, 850], r: 380, m: 5.4, zone: 'ta' }, // Stasiun Lempuyangan
   { p: [7600, 60], r: 520, m: 6.4, zone: 'hi' }, // Jalan Urip Sumoharjo
+  { p: [9075, 4970], r: 300, m: 5.4, zone: 'ta' }, // Pasar Kotagede, Jalan Mondorakan, Jalan Kemasan
   { p: [5620, 3500], r: 380, m: 5.2, zone: 'monas' }, // Pojok Beteng Wetan
 ];
 

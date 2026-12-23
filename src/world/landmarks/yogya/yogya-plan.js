@@ -5,6 +5,7 @@
  * Evidence and open questions: docs/research/yogya-landmarks.md
  */
 import { YOGYA_KOTA } from './kota.js';
+import { YOGYA_KOTAGEDE } from './kotagede.js';
 
 const EST = 'Tinggi perkiraan dari proporsi foto.';
 const own = (n, h, t, note, extra = {}) => ({ n, h, st: 6, t, own: true, hs: 2, heightSource: 'curated_bespoke_estimate', note, ...extra });
@@ -48,7 +49,7 @@ export const YOGYA_GATES = {
 };
 
 export const YOGYA_CURATION = Object.fromEntries([
-  ...Object.entries(YOGYA_KOTA).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),
+  ...Object.entries({ ...YOGYA_KOTA, ...YOGYA_KOTAGEDE }).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),
   ...Object.entries(YOGYA_HALLS).map(([id, p]) => [id, own(p.n || 'Bangunan Kompleks Kraton Yogyakarta', p.h, p.t || 'palace', `${p.n || 'Fungsi bangunan belum dipastikan'}. ${EST}`)]),
   ...Object.entries(YOGYA_GATES).map(([id, p]) => [id, own(p.n, 8, 'city_gate', `${p.n}. ${EST}`)]),
   ...Object.entries(YOGYA_COLONIAL).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),

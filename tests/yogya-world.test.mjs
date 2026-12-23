@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { CITY, inLiteCore, isYogyaX, LITE, worldVariant } from '../src/city.js';
+import { CITY, inLiteCore, isYogyaX, LITE, LITE_AREAS, worldVariant } from '../src/city.js';
 import { YOGYA_AREA_LABELS, YOGYA_MACRO_AREAS, YOGYA_TRAFFIC_HOTSPOTS } from '../src/data/yogya-places.js';
 import { resolveJakartaDistrict } from '../src/world/buildings/regional-grammars/jakarta-districts.js';
 import { HERITAGE_WALLS, TAMAN_SARI_POOLS } from '../src/world/landmarks/yogya/heritage-data.js';
+import { KG_GATES, KG_GRAVES, KG_POOL, KG_SCREENS, KG_WALLS } from '../src/world/landmarks/yogya/kotagede-data.js';
+import { YOGYA_KOTAGEDE } from '../src/world/landmarks/yogya/kotagede.js';
 import { TUGU_AT, YOGYA_CURATION } from '../src/world/landmarks/yogya/yogya-plan.js';
 
 const read = f => JSON.parse(gunzipSync(fs.readFileSync(new URL('../' + f, import.meta.url))));
@@ -75,4 +77,20 @@ test('light mode keeps the heritage core and stays off unless asked for', () => 
   assert.ok(inLiteCore([5110, 2750]) && inLiteCore([4650, 2920])); // Kraton, Taman Sari
   assert.ok(!inLiteCore([6715, -1650])); // UGM
   assert.ok(inLiteCore([3600, 1000, 8000, 1000])); // a road crossing the core
+});
+
+test('Kotagede: gates stand in wall openings, walls and graves keep clear of buildings, light mode covers it', () => {
+  const q = world[0].q, area = LITE_AREAS.kotagede;
+  const rings = world.filter(r => r.k === 'b').map(r => { const o = []; for (let i = 0; i < r.r[0].length; i += 2) o.push([r.r[0][i] * q, r.r[0][i + 1] * q]); return o; })
+    .filter(r => r[0][0] > 8740 && r[0][0] < 9000 && r[0][1] > 5060 && r[0][1] < 5260);
+  const within = (x, z) => rings.some(r => { let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) hit = !hit; return hit; });
+  assert.ok(rings.length > 80 && KG_WALLS.length > 15 && KG_GRAVES.length > 50 && KG_GATES.length === 4);
+  for (const [ax, az, bx, bz] of [...KG_WALLS, ...KG_SCREENS]) for (let t = 0; t <= 1; t += 0.05) assert.ok(!within(ax + (bx - ax) * t, az + (bz - az) * t), `wall at ${ax},${az} runs through a building`);
+  for (const g of [...KG_GRAVES, ...KG_POOL]) assert.ok(inside(...g) && !within(...g));
+  for (const { p, n } of KG_GATES) {
+    const near = Math.min(...KG_WALLS.map(([ax, az, bx, bz]) => { const L = (bx - ax) ** 2 + (bz - az) ** 2, t = Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - az) * (bz - az)) / L)); return Math.hypot(p[0] - ax - t * (bx - ax), p[1] - az - t * (bz - az)); }));
+    assert.ok(near > 1.6 && near < 4, `${n}: nearest wall ${near.toFixed(1)} m away`);
+  }
+  for (const id of Object.keys(YOGYA_KOTAGEDE)) assert.ok(inLiteCore(world.find(r => r.id === id).r[0], q, area), id);
+  assert.ok(!inLiteCore(TUGU_AT, 1, area));
 });

@@ -6,7 +6,7 @@ import fs from 'node:fs';
  * format's name for the city datum; here it is the elevation at Tugu Yogyakarta.
  */
 const A = JSON.parse(fs.readFileSync(new URL('./area.json', import.meta.url)));
-const [X0, Z0, X1, Z1] = A.slab, GW = 27, GH = 36, BATCH = 100;
+const [X0, Z0, X1, Z1] = A.slab, GW = 32, GH = 39, BATCH = 100;
 const lon = x => A.tugu[0] + (x - A.falseEasting) / A.kx, lat = z => A.tugu[1] - z / A.kz;
 const pts = [];
 for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++)

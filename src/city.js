@@ -8,23 +8,25 @@ export const CITY = params && params.get('city') !== 'jakarta' && !params.has('f
 export const IS_YOGYA = CITY === 'yogya';
 
 /**
- * Light mode, `?lite=1`: for laptops with integrated graphics. It loads only the heritage core (Tugu to the
- * southern city wall), uses the engine's lightest phone profile
+ * Light mode, `?lite=1`: for laptops with integrated graphics. It loads one part of the map, the heritage core
+ * (Tugu to the southern city wall) or Kotagede with `?lite=kotagede`, uses the engine's lightest phone profile
  * at a higher resolution, and runs a small fleet. Map bounds stay the
  * same, because the baked ground textures are laid out over them.
  */
-export const LITE = IS_YOGYA && params.get('lite') === '1';
-export const LITE_CORE = [4300, -500, 6100, 3500]; // x0, z0, x1, z1 in metres
+export const LITE_AREAS = { 1: [4300, -500, 6100, 3500], kotagede: [8050, 4300, 9250, 5600] }; // x0, z0, x1, z1 in metres
+export const LITE = IS_YOGYA && Object.hasOwn(LITE_AREAS, params.get('lite') ?? '');
+export const LITE_CORE = LITE_AREAS[LITE ? params.get('lite') : 1];
+export const LITE_KOTAGEDE = LITE && params.get('lite') === 'kotagede';
 export const LITE_FLEET = 0.3;
 
-/** Whether a flat [x, z, x, z, ...] ring in `q` metre steps touches the light-mode core. */
-export function inLiteCore(flat, q = 1) {
+/** Whether a flat [x, z, x, z, ...] ring in `q` metre steps touches a light-mode area, by default the loaded one. */
+export function inLiteCore(flat, q = 1, core = LITE_CORE) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (let i = 0; i < flat.length; i += 2) {
     const x = flat[i] * q, z = flat[i + 1] * q;
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
   }
-  return x1 > LITE_CORE[0] && x0 < LITE_CORE[2] && z1 > LITE_CORE[1] && z0 < LITE_CORE[3];
+  return x1 > core[0] && x0 < core[2] && z1 > core[1] && z0 < core[3];
 }
 
 /** Suffix of the compiled world pack: `world-yogya.json.gz`, `parcels-yogya.bin.gz`, ... */
