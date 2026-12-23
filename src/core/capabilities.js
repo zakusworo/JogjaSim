@@ -9,7 +9,7 @@
  */
 
 import { resolveDpr } from './dpr.js';
-import { IS_YOGYA, YOGYA_FLEET_MIX } from '../city.js';
+import { IS_YOGYA, LITE, LITE_FLEET, YOGYA_FLEET_MIX } from '../city.js';
 
 const UA = navigator.userAgent || '';
 const PLAT = navigator.platform || '';
@@ -175,7 +175,7 @@ export function detectHardware() {
     tier = Math.max(minTier, Math.min(capTier, baseTier + saved.adj));
   }
 
-  const qMobile = (_qs.get('mobile') || '').toLowerCase();
+  const qMobile = LITE ? 'lite' : (_qs.get('mobile') || '').toLowerCase();
   const isMobileSim = qMobile === '1' || qMobile === 'true' || qMobile === 'iphone' || qMobile === 'lite' || qMobile === 'ultra';
   const isMobileSimUltra = qMobile === 'lite' || qMobile === 'ultra';
 
@@ -291,8 +291,8 @@ export function createConfig(gpu) {
      - Desktop pxBudget capped at 1.65M so large/ultrawide windows keep consistent soft miniature density and fill-rate.
      - Anisotropic filtering: 8x desktop / 4x mobile (kills oblique isometric roof/road/facade texture shimmer at near-zero GPU cost). */
   const deskDprCap = T4(0.85, 0.88, 0.90, 0.90);
-  const dprCap = mobileUltra ? 0.80 : (mobileLite || MOBILE) ? 0.90 : deskDprCap;
-  const pxBudgetTier = mobileUltra ? 0.34e6 : (mobileLite || MOBILE) ? 0.42e6 : IS_TABLET ? 0.96e6 : T4(0.98e6, 1.08e6, 1.18e6, 1.25e6);
+  const dprCap = LITE ? 0.85 : mobileUltra ? 0.80 : (mobileLite || MOBILE) ? 0.90 : deskDprCap;
+  const pxBudgetTier = LITE ? 0.9e6 : mobileUltra ? 0.34e6 : (mobileLite || MOBILE) ? 0.42e6 : IS_TABLET ? 0.96e6 : T4(0.98e6, 1.08e6, 1.18e6, 1.25e6);
   const rtHalfFloat = !mobileUltra && gpu.colorBufferHalfFloat;
   const msaaMax = Math.max(0, Math.min(rtHalfFloat ? gpu.msaaHalfFloat : gpu.msaaRgba8, gpu.msaaDepth));
   const useTaa = !fastMobile && !_qs.has('notaa');
@@ -302,7 +302,7 @@ export function createConfig(gpu) {
   const qDpr = parseFloat(_qs.get('dpr') || '0');
   const dprMax = qDpr > 0 ? Math.min(4, qDpr) : dprCap; // up to 4 so tests can render a supersampled reference
   const pxBudget = qDpr > 0 ? Infinity : pxBudgetTier;
-  const dprFloor = mobileUltra ? 0.65 : mobileLite ? 0.72 : (MOBILE || IS_TABLET) ? 0.75 : 0.5;
+  const dprFloor = LITE ? 0.5 : mobileUltra ? 0.65 : mobileLite ? 0.72 : (MOBILE || IS_TABLET) ? 0.75 : 0.5;
   const qMsaa = _qs.has('msaa') ? Math.max(0, Math.min(4, parseInt(_qs.get('msaa'), 10) || 0)) : -1;
 
   const isLowRamMobile = mobileLite || gpu.isIOS || gpu.isAndroid;
@@ -391,5 +391,6 @@ export function createConfig(gpu) {
     fpsCap: (gpu.isSoftware || mobileUltra) ? 30 : 60,
   };
   if (IS_YOGYA) for (const t in YOGYA_FLEET_MIX) cfg.traffic[t] = Math.round(cfg.traffic[t] * YOGYA_FLEET_MIX[t]);
+  if (LITE) for (const t in cfg.traffic) cfg.traffic[t] = Math.round(cfg.traffic[t] * LITE_FLEET);
   return cfg;
 }

@@ -10,7 +10,7 @@ page.on('pageerror', e => console.log(at(), 'PAGEERROR', (e.stack || e.message).
 page.on('console', m => { if (/error|fail/i.test(m.type() + m.text())) console.log(at(), m.text().slice(0, 250)); });
 const cdp = await page.context().newCDPSession(page);
 await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 5000 }); await cdp.send('Profiler.start');
-page.goto(`${process.env.YOGSIM_URL || 'http://127.0.0.1:8098'}/?e2e=1&${query}`, { waitUntil: 'commit' }).catch(e => console.log(String(e)));
+page.goto(`${process.env.JOGJASIM_URL || 'http://127.0.0.1:8098'}/?e2e=1&${query}`, { waitUntil: 'commit' }).catch(e => console.log(String(e)));
 let ready = false;
 while (!ready && Date.now() - t0 < secs * 1000) {
   await new Promise(r => setTimeout(r, 5000));

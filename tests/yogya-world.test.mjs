@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { CITY, isYogyaX, worldVariant } from '../src/city.js';
+import { CITY, inLiteCore, isYogyaX, LITE, worldVariant } from '../src/city.js';
 import { YOGYA_AREA_LABELS, YOGYA_MACRO_AREAS, YOGYA_TRAFFIC_HOTSPOTS } from '../src/data/yogya-places.js';
 import { resolveJakartaDistrict } from '../src/world/buildings/regional-grammars/jakarta-districts.js';
 import { HERITAGE_WALLS, TAMAN_SARI_POOLS } from '../src/world/landmarks/yogya/heritage-data.js';
@@ -64,4 +64,15 @@ test('without a browser the original Jakarta world stays the default', () => {
   assert.equal(CITY, 'jakarta');
   assert.equal(worldVariant(), '');
   assert.equal(worldVariant({ variant: 'canonical' }), 'canonical');
+});
+
+test('light mode keeps the heritage core and stays off unless asked for', () => {
+  assert.equal(LITE, false);
+  const q = world[0].q, at = r => Array.isArray(r.r?.[0]) ? r.r[0] : r.r || r.p;
+  const kept = world.filter(r => r.k === 'b' && inLiteCore(at(r), q)).length, all = world.filter(r => r.k === 'b').length;
+  assert.ok(kept > 20000 && kept < all * 0.3, `${kept} of ${all} buildings`);
+  assert.ok(inLiteCore(TUGU_AT)); // Tugu
+  assert.ok(inLiteCore([5110, 2750]) && inLiteCore([4650, 2920])); // Kraton, Taman Sari
+  assert.ok(!inLiteCore([6715, -1650])); // UGM
+  assert.ok(inLiteCore([3600, 1000, 8000, 1000])); // a road crossing the core
 });

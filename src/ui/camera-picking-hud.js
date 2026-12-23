@@ -1,4 +1,4 @@
-import { IS_YOGYA } from '../city.js';
+import { IS_YOGYA, LITE, LITE_CORE } from '../city.js';
 import { YOGYA_AREA_LABELS, YOGYA_MACRO_AREAS } from '../data/yogya-places.js';
 import {
   queryRestrictedCompound,
@@ -1033,7 +1033,8 @@ function applyCamera() {
   }
   U.uCamBack.value.copy(off);
 }
-const clampT = () => { const g = CAM.goal; g.x = Math.max(SX0, Math.min(SX1, g.x)); g.z = Math.max(SZ0, Math.min(SZ1, g.z)); g.zoom = Math.max(CFG.zoom.min, Math.min(CFG.zoom.max, g.zoom)); };
+const [CX0, CZ0, CX1, CZ1] = LITE ? LITE_CORE : [SX0, SZ0, SX1, SZ1];
+const clampT = () => { const g = CAM.goal; g.x = Math.max(CX0, Math.min(CX1, g.x)); g.z = Math.max(CZ0, Math.min(CZ1, g.z)); g.zoom = Math.max(CFG.zoom.min, Math.min(CFG.zoom.max, g.zoom)); };
 function panBy(dx, dy) { const g = CAM.goal, vpH = Math.max(1, innerHeight), wpp = viewH(CAM.cur.zoom) / vpH, y = CAM.cur.yaw, sp = Math.sin(PITCH); g.x += -Math.cos(y) * dx * wpp - Math.sin(y) * dy * wpp / sp; g.z += Math.sin(y) * dx * wpp - Math.cos(y) * dy * wpp / sp; clampT(); }
 function zoomAt(k, sx, sy, allowTrack = true) {
   const kk = zoomCameraAbout(CAM, CFG, ctx, k, sx, sy, Math.max(1, innerWidth), Math.max(1, innerHeight), allowTrack);

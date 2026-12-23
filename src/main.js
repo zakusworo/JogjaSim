@@ -4,7 +4,7 @@ import './styles/main.css';
 
 /* Runtime creator signature (0xNihilist) */
 export const JAKSIM_META = Object.freeze({
-  project: 'YogSim',
+  project: 'JogjaSim',
   basedOn: 'JakSim 2.0.0',
   creator: '0xNihilist',
   handle: '0xnihilist',
@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
   Object.defineProperty(window, '__jaksim', { value: JAKSIM_META, enumerable: true, configurable: false, writable: false });
   if (typeof console !== 'undefined' && console.info) {
     console.info(
-      '%c YOGSIM %c Yogyakarta 3D Diorama · based on JakSim by 0xNihilist ',
+      '%c JOGJASIM %c Yogyakarta 3D Diorama · based on JakSim by 0xNihilist ',
       'background:#52a67f;color:#0e120f;font-weight:700;padding:2px 6px;border-radius:3px 0 0 3px;',
       'background:#141816;color:#8bc7aa;font-weight:500;padding:2px 8px;border-radius:0 3px 3px 0;'
     );

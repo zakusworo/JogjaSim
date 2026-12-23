@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Boots YogSim in Chrome, reports errors, load time, memory and any geometry outside the
+ * Boots JogjaSim in Chrome, reports errors, load time, memory and any geometry outside the
  * Yogyakarta slab (left over from Jakarta), then saves landmark views to .dev/yogya/.
  *   node scripts/yogya/shoot.mjs --url http://127.0.0.1:8098 --scenes tugu,kraton
  */
