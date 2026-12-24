@@ -30,6 +30,12 @@ Status tags follow `_TEMPLATE.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`
 | 17 | Wikimedia Commons | street | 2021 | `File:Masjid Gedhe Mataram Kotagede.jpg` (CC BY-SA 4.0) | `OBSERVED` | Moat, balustrade, timber porch, plank bridge |
 | 18 | Wikimedia Commons | street | 2016, 2025 | `File:Old Gate.jpg`, `File:Gapura Masjid Gedhe Mataram.jpg`, `File:Pelataran Masjid Mataram.jpg` (CC BY-SA 4.0) | `OBSERVED` | Tiered gate, brick walls, finials, screen wall |
 | 19 | Wikimedia Commons | street | 2021, 2025 | `File:Makam Raja Mataram Kotagede.jpg`, `File:Pelataran Makam di Kota Gede.jpg` (CC BY-SA 4.0) | `OBSERVED` | Cemetery gate, paired pavilions, paving |
+| 20 | Wikimedia Commons | street | 2024, 2025 | `File:Jogja - Yogyakarta Station - Art Deco Facade (2025) - img 01.jpg`, `File:Stasiun Tugu 2024.jpg`, `File:East entrance of Tugu Yogyakarta Train Station.jpg` | `OBSERVED` | East front of the main hall: bays, pylons, windows, porch, lettering, green roof, flagpole |
+| 21 | Wikimedia Commons | street | 2021, 2024 | `File:Stasiun Yogyakarta Selatan.jpg`, a photograph of the south entrance of 25 December 2021, and one of the platforms of 29 September 2024 | `OBSERVED` | South building, drop-off canopy, vaulted platform roofs on white columns |
+| 22 | Wikimedia Commons | street | 2025 and undated | `File:Lempuyangan railway station.jpg`, `File:Stasiun Lempuyangan 2025.jpg`, `File:Peron Stasiun Lempuyangan (1).jpg`, `File:KRL Jogja Solo di Stasiun Lempuyangan.jpg` | `OBSERVED` | Gabled front, half-round window, platform roof, Commuter Line set |
+| 23 | Wikimedia Commons (Panoramio) | aerial | 2010 | `File:Stadion Kridosono - panoramio.jpg` | `OBSERVED` | Painted wall, stand, sports hall, pool, trees. The place may have changed since |
+| 24 | Wikipedia | text | - | [Kridosono Stadium](https://en.wikipedia.org/wiki/Kridosono_Stadium), [Stadion Kridosono](https://id.wikipedia.org/wiki/Stadion_Kridosono) | `VERIFIED` | Opened 1938; a stand for 600 with changing rooms below |
+| 25 | Wikipedia | text | - | [Stasiun Yogyakarta](https://id.wikipedia.org/wiki/Stasiun_Yogyakarta) | `VERIFIED` | Art deco front of the late 1920s |
 
 Photographs were used for proportions only. None is copied into the repository or used as a texture.
 
@@ -68,12 +74,21 @@ Photographs were used for proportions only. None is copied into the repository o
 | Babon ANIEM | w1532158662 | `VERIFIED` | 7 m `INFERRED` | `UNKNOWN`, generic | All |
 | Alun-Alun Utara | w120382997 | `VERIFIED`, tagged `surface=sand` | - | Sand ground, colour `INFERRED` | Alun-Alun Kidul is tagged as a park and stays grass |
 | Ringin kurung (4 banyans) | n6895676227, n6895665972, n11911385559, n5318155228 | `VERIFIED` | - | Square walls `INFERRED` | Wall height |
+| Stasiun Yogyakarta, main hall | w292847500 | `VERIFIED` | 9.6 m `INFERRED` | East front `OBSERVED` | Side walls and west end `INFERRED` |
+| Stasiun Yogyakarta, south building | w683479758 | `VERIFIED` | 7.4 m `INFERRED` | Drop-off canopy and sign `OBSERVED` | Position of the canopy `INFERRED` from the service lane |
+| Platform roofs, Yogyakarta | w292844931, w1312640273 | `VERIFIED` | 8.6 m `INFERRED` | Vaults and columns `OBSERVED` | Column positions follow the OSM platforms; spacing `INFERRED` |
+| Stasiun Lempuyangan | w578712069, w842382220 | `VERIFIED` | 8.4 and 8.6 m `INFERRED` | Gabled front `OBSERVED` | Position of the gable along the building `INFERRED` |
+| Railway bridges at Kewek and Jalan Tentara Rakyat Mataram | rail ways tagged `bridge` | `VERIFIED` | Track 5.6 m above ground `INFERRED` | `INFERRED`: plate girders, walled ramps | Ramp lengths, piers and girder type `UNKNOWN` |
+| Stadion Kridosono, wall and pitch | w286234164, w1073644988 | `VERIFIED` | Wall 2.9 m `INFERRED` | Painted panels `OBSERVED`, their colours and order are a guess | Present state |
+| Kridosono stand and sports hall | w481306411, w120437522 | `VERIFIED` | 7 and 11.5 m `INFERRED` | Roofs `OBSERVED` | Fronts `INFERRED` |
+| Kridosono pool | not mapped | `INFERRED` from source 23 | - | `OBSERVED` | Whether it still exists |
 
 City-wide rules that are guesses, not evidence:
 
 - Buildings without a height or level tag use low-rise defaults (6.2, 7 or 9 m by plot size) in `scripts/yogya/compile-osm.py`.
 - Clay tile leads on generated roofs, in `src/world/buildings/osm-buildings.js`.
 - Sawo trees in Kotagede use the engine's mahogany model; it has no sawo species.
+- Train routes, number of trains and stopping times (`src/world/landmarks/yogya/rail-plan.js`). The Commuter Line ends at Yogyakarta, and overhead wires start there. Train models come from JakSim.
 - Buses, coaches and container trucks are fewer than in Jakarta, motorbikes are more, and there are no bajaj (`src/city.js`).
 
 Walls are opened automatically where a mapped road crosses them (`scripts/yogya/compile-heritage.py`).

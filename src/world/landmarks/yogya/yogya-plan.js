@@ -6,6 +6,8 @@
  */
 import { YOGYA_KOTA } from './kota.js';
 import { YOGYA_KOTAGEDE } from './kotagede.js';
+import { YOGYA_KRIDOSONO } from './kridosono.js';
+import { YOGYA_STASIUN } from './stasiun.js';
 
 const EST = 'Tinggi perkiraan dari proporsi foto.';
 const own = (n, h, t, note, extra = {}) => ({ n, h, st: 6, t, own: true, hs: 2, heightSource: 'curated_bespoke_estimate', note, ...extra });
@@ -29,7 +31,8 @@ export const YOGYA_HALLS = {
   w1086011409: { n: 'Serambi Masjid Gedhe Kauman', h: 9.5, roof: 'limasan', open: true, tone: 'zinc', plinth: 1.0, grid: 4.6, trim: 'gold', t: 'mosque' },
 };
 
-export const TUGU_ID = 'yogya_tugu', TUGU_AT = [5451, 3.5];
+export { TUGU_AT } from '../../../city.js';
+export const TUGU_ID = 'yogya_tugu';
 /** Colonial buildings with a columned or arched front; `face` is the street-side direction [x, z]. */
 export const YOGYA_COLONIAL = {
   w285163525: { n: 'Gedung Agung (Istana Kepresidenan Yogyakarta)', h: 11, t: 'government', face: [1, 0], portico: 8, flat: true, roofs: 3, roofTone: 0xa0624a },
@@ -49,7 +52,7 @@ export const YOGYA_GATES = {
 };
 
 export const YOGYA_CURATION = Object.fromEntries([
-  ...Object.entries({ ...YOGYA_KOTA, ...YOGYA_KOTAGEDE }).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),
+  ...Object.entries({ ...YOGYA_KOTA, ...YOGYA_KOTAGEDE, ...YOGYA_STASIUN, ...YOGYA_KRIDOSONO }).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),
   ...Object.entries(YOGYA_HALLS).map(([id, p]) => [id, own(p.n || 'Bangunan Kompleks Kraton Yogyakarta', p.h, p.t || 'palace', `${p.n || 'Fungsi bangunan belum dipastikan'}. ${EST}`)]),
   ...Object.entries(YOGYA_GATES).map(([id, p]) => [id, own(p.n, 8, 'city_gate', `${p.n}. ${EST}`)]),
   ...Object.entries(YOGYA_COLONIAL).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),

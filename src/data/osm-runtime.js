@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { fetchCachedArrayBuffer, pruneAssetCache } from '../core/asset-cache.js';
-import { LITE, inLiteCore, worldVariant } from '../city.js';
+import { IS_YOGYA, LITE, LITE_KOTAGEDE, inLiteCore, worldVariant } from '../city.js';
 import { assetManager } from '../core/asset-manager.js';
 
 async function fetchOsmOffThread(url, skipWorkerClone = false, onMetric = null, cacheOpts = {}) {
@@ -119,6 +119,7 @@ export async function initOsmData(ctx) {
   for (let i = 1; i < RAW.length; i++) {
     const r = RAW[i];
     if (r.siteRole === 'held' || r.siteRole === 'roof-child') continue;
+    if (IS_YOGYA && r.k === 'l') { r.y = 0; if (!LITE_KOTAGEDE) REC.l.push(r); continue; } // whole railway, so trains can enter; heights: rail-plan.js
     if (REC[r.k]) { if (!LITE || inLiteCore(Array.isArray(r.r?.[0]) ? r.r[0] : r.r || r.p, Qd)) REC[r.k].push(r); }
     else if (r.k === 'trees') ctx.state.TREEDATA = LITE ? liteTrees(r.d) : r.d;
     else if (r.k === 'roof') ctx.state.ROOFD = r.d;

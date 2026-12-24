@@ -18,11 +18,12 @@ On a laptop with integrated graphics, use the light mode in its own Chrome windo
 npm run play               # light mode
 npm run play -- --sharp    # light mode at full resolution
 npm run play -- --kotagede # light mode for Kotagede instead of the heritage core
+npm run play -- --stasiun  # light mode for Tugu, both railway stations and Kridosono
 npm run play -- --full     # whole map, full quality
 npm run play -- --build    # rebuild first, after changing the code
 ```
 
-Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. `?lite=kotagede` loads Kotagede instead, about 7,500 buildings. UGM, Kotabaru and Pakualaman are in neither. Measured in the launcher on a Ryzen 5 2500U with Vega 8 graphics, repeat visits:
+Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. `?lite=kotagede` loads Kotagede instead, about 7,500 buildings. `?lite=stasiun` loads the strip from Tugu to Stasiun Lempuyangan, with the trains and Kridosono. UGM and Pakualaman are only on the full map. The Tugu button beside the compass brings the view back to Tugu; in Kotagede it returns to the opening view. Measured in the launcher on a Ryzen 5 2500U with Vega 8 graphics, repeat visits:
 
 | | Full | Light | Light, Kotagede |
 |---|---|---|---|
@@ -44,7 +45,9 @@ The first run compiles the map, which takes a few minutes. Add `?city=jakarta` t
 | Named places | 1,898 from OpenStreetMap, about 10,000 from Overture Maps |
 | Terrain | Copernicus DEM, 76 to 149 m |
 
-Hand-built landmarks: Tugu Pal Putih, the Kraton halls and its city wall, Plengkung Nirbaya and Tarunasura, Masjid Gedhe Kauman, Gedung Agung, Fort Vredeburg, the Taman Sari pools and Pulo Kenanga, BNI 1946, the central post office, De Javasche Bank, and UGM's Balairung. In Kotagede: Masjid Gedhe Mataram with its moat, the walled royal cemetery and its four tiered gates, the Sendang Seliran pool, Pasar Legi and the ANIEM power house. Every other building uses its real footprint with a generated facade.
+Hand-built landmarks: Tugu Pal Putih, the Kraton halls and its city wall, Plengkung Nirbaya and Tarunasura, Masjid Gedhe Kauman, Gedung Agung, Fort Vredeburg, the Taman Sari pools and Pulo Kenanga, BNI 1946, the central post office, De Javasche Bank, and UGM's Balairung. Along the railway: Stasiun Yogyakarta (Tugu), Stasiun Lempuyangan, the bridges at Kewek and Jalan Tentara Rakyat Mataram, and Stadion Kridosono. In Kotagede: Masjid Gedhe Mataram with its moat, the walled royal cemetery and its four tiered gates, the Sendang Seliran pool, Pasar Legi and the ANIEM power house. Every other building uses its real footprint with a generated facade.
+
+Three trains run on the mapped tracks: a long-distance train each way, and a Commuter Line set that shuttles between Tugu and the east. They stop at both stations. There is no real timetable behind them.
 
 Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed. Prambanan, Merapi and Parangtritis are outside the map.
 

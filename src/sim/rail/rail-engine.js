@@ -12,6 +12,8 @@ import { createRailCrossingSystem } from '../rail-crossings.js';
 import { buildIndonesianTrainAssets } from '../train-models.js';
 import { attachCpuDropOnUpload } from '../../world/tile-stream-manager.js';
 import { JAKARTA_RAIL_SERVICES } from '../../world/arch/rail-station-frame.js';
+import { IS_YOGYA } from '../../city.js';
+import { ELECTRIFIED_FROM_X, TUGU_THROAT, YOGYA_CORRIDORS, YOGYA_RAIL_SERVICES, YOGYA_STATIONS } from '../../world/landmarks/yogya/rail-plan.js';
 import { stepRailKinematics } from '../unified-agent-kernel.js';
 
 export async function initRailEngine(ctx, { wCtx = ctx.worldContext, txMgr = ctx.tripTransactions } = {}) {
@@ -75,8 +77,8 @@ const RAIL_STATIONS = [];
   const buildChain = path => {
     let pts = [], ys = [];
     for (const e of path) {
-      let q = RAILPL[e.si].pl.p.slice(); if (e.rev) q.reverse();
-      const qy = q.map(() => RAILPL[e.si].y);
+      const seg = RAILPL[e.si], q = seg.pl.p.slice(), qy = q.map((_, i) => seg.lift ? seg.lift(seg.pl.c[i]) : seg.y);
+      if (e.rev) { q.reverse(); qy.reverse(); }
       if (!pts.length) { pts = q; ys = qy; } else { pts = pts.concat(q.slice(1)); ys = ys.concat(qy.slice(1)); }
     }
     const pl = new PL(pts);
@@ -97,7 +99,8 @@ const RAIL_STATIONS = [];
     return best;
   };
   const GAMBIR_THROUGH_TRACKS = new Set(['w1311268015', 'w1311268016']);
-  const CORR_SPECS = [
+  const anyNode = ([x, z]) => rNodes.reduce((b, nd, i) => { const d = Math.hypot(nd.x - x, nd.z - z); return d < b[0] ? [d, i] : b; }, [30, -1])[1];
+  const CORR_SPECS = IS_YOGYA ? YOGYA_CORRIDORS : [
     /* Viaduk Layang Utara-Selatan: KRL Bogor (Jalur 2 & 3 sepur lurus ekspres Gambir) + KAI Jarak Jauh Eksekutif (Jalur 1 & 4 peron Terminal Gambir!) */
     { name: 'Bogor-A',       a: [1185, 1201],  b: [310, -1985],  yg: 1, kaiMix: false, kaiOnly: false, nTrains: 2 },
     { name: 'Bogor-B',       a: [306, -1985],  b: [1185, 1207],  yg: 1, kaiMix: false, kaiOnly: false, nTrains: 2 },
@@ -112,13 +115,13 @@ const RAIL_STATIONS = [];
   ];
   const MAIN = [];
   for (const sp of CORR_SPECS) {
-    const pA = nearP(sp.a[0], sp.a[1], sp.yg), pB = nearP(sp.b[0], sp.b[1], sp.yg);
+    const pA = IS_YOGYA ? anyNode(sp.a) : nearP(sp.a[0], sp.a[1], sp.yg), pB = IS_YOGYA ? anyNode(sp.b) : nearP(sp.b[0], sp.b[1], sp.yg);
     if (pA < 0 || pB < 0 || pA === pB) continue;
     const rt = findRailRoute(pA, pB, sp.avoidIds || null);
     if (!rt) continue;
     const ch = buildChain(rt);
-    ch.corrName = sp.name; ch.kaiMix = sp.kaiMix; ch.kaiOnly = !!sp.kaiOnly; ch.nTrains = sp.nTrains || 2; ch.dir = 1;
-    ch.serviceMeta = JAKARTA_RAIL_SERVICES[sp.name] || null;
+    ch.corrName = sp.name; ch.kaiMix = sp.kaiMix; ch.kaiOnly = !!sp.kaiOnly; ch.nTrains = sp.nTrains ?? 2; ch.dir = 1;
+    ch.serviceMeta = (IS_YOGYA ? YOGYA_RAIL_SERVICES : JAKARTA_RAIL_SERVICES)[sp.name] || null; ch.inner = !!sp.inner;
     MAIN.push(ch);
   }
   /* Koridor Layang MRT Jakarta Jalur Utara-Selatan (Ratangga): Portal Sisingamangaraja -> Stasiun MRT ASEAN -> Stasiun MRT Blok M BCA -> Selatan!
@@ -248,6 +251,14 @@ const RAIL_STATIONS = [];
       byN['KAI-Gambir-SB'].sharedTrunkCorr = byN['Bogor-B']; byN['KAI-Gambir-SB'].sharedTrunkMode = 'gambir_bypass';
     }
   }
+  if (IS_YOGYA) {
+    const [kaE, kaW, krlE, krlW] = YOGYA_CORRIDORS.map(s => MAIN.find(c => c.corrName === s.name));
+    if (kaE && krlE) { // both run from the station throat to the eastern edge
+      kaE.sharedTrunkCorr = krlE; krlE.sharedTrunkCorr = kaE; kaE.sharedTrunkMode = krlE.sharedTrunkMode = 'end'; kaE.trunkLen = krlE.trunkLen = 3980;
+    }
+    if (kaW && krlW) { kaW.sharedTrunkCorr = krlW; krlW.sharedTrunkCorr = kaW; kaW.sharedTrunkMode = krlW.sharedTrunkMode = 'start'; kaW.trunkLen = krlW.trunkLen = 3700; }
+    if (krlE && krlW) { krlW.turnTo = krlE; krlE.nextCorr = krlW; if (kaE) { krlW.throatRival = kaE; kaE.throatRival = krlW; } }
+  }
   /* Daftar stasiun pemberhentian presisi 1:1 dengan geometri gedung/kanopi stasiun 3D aktual!
      (KAI Eksekutif HANYA Gambir, KA Bandara ARS HANYA Tanah Abang & BNI City, KRL skip Gambir, MRT & LRT khusus jalurnya!) */
   const gambirXZ = ctx.state.GAMBIR?.c || [341.9, -778.3];
@@ -259,6 +270,7 @@ const RAIL_STATIONS = [];
     RAIL_STATIONS.push({ name: name || 'Stasiun', x: pt[0], y, z: pt[1], kind, services, ...(extra || {}) });
   };
   /* Stasiun resmi dengan koordinat pusat peron/kanopi 3D terverifikasi! */
+  if (IS_YOGYA) for (const [n, at] of YOGYA_STATIONS) addStn(n, at, ['krl', 'kai'], 'kai', 1.5, { capacity: 600, area: 7000 });
   addStn('Stasiun Juanda', juandaXZ, ['krl'], 'krl', 10.2);
   addStn('Stasiun Gambir', gambirXZ, ['kai'], 'kai', 10.2, { capacity: 520, area: 6500 });
   addStn('Stasiun Gondangdia', [570.5, 271.4], ['krl'], 'krl', 10.2);
@@ -275,7 +287,7 @@ const RAIL_STATIONS = [];
   addStn('Stasiun LRT Kuningan', [630.1, 5001.5], ['lrt'], 'lrt', 10.5);
   /* Tambahkan HANYA stasiun KRL OSM bernama lain (Cikini/Sawah Besar bila masuk slab); abaikan poligon tanpa nama agar nol stop hantu di tengah rel! */
   for (const r of REC.b) {
-    if (r.t !== 'train_station' || !r.n || /Gambir|MRT|LRT|BNI|Sudirman|Karet|Tanah Abang|Palmerah|Juanda|Gondangdia/i.test(r.n)) continue;
+    if (IS_YOGYA || r.t !== 'train_station' || !r.n || /Gambir|MRT|LRT|BNI|Sudirman|Karet|Tanah Abang|Palmerah|Juanda|Gondangdia/i.test(r.n)) continue;
     const pt = centroid(orient(r.r.map(pts2))[0]);
     const isElevStn = /Gondangdia|Juanda|Sawah Besar|Cikini/i.test(r.n);
     addStn(r.n, pt, ['krl'], 'krl', isElevStn ? 10.2 : 1.5);
@@ -377,7 +389,7 @@ const RAIL_STATIONS = [];
   let krlCycle = 0, kaiCycle = 0;
   await tick0();
   for (const c of MAIN) {
-    const nTr = c.nTrains || 2;
+    const nTr = c.nTrains ?? 2;
     let anchorHs = null;
     for (let k = 0; k < nTr; k++) {
       /* 8 Varian Sarana Rail Nyata Indonesia di Jakarta:
@@ -399,7 +411,7 @@ const RAIL_STATIONS = [];
         if ((kaiCycle++ & 1) === 0) { nKAI++; series = 'cc206_ssng'; }
         else { nKAI203++; series = 'cc203_argo'; }
       } else {
-        const mod = krlCycle++ % 3;
+        const mod = IS_YOGYA ? 1 : krlCycle++ % 3; // Yogyakarta runs refurbished JR 205 sets
         if (mod === 0) { nCLI++; series = 'cli125'; }
         else if (mod === 1) { nKRL++; series = 'jr205'; }
         else { nTM++; series = 'tm6000'; }
@@ -664,12 +676,12 @@ const RAIL_STATIONS = [];
   const KM = new THREE.Matrix4(), KQ = new THREE.Quaternion(), KY = new THREE.Vector3(0, 1, 0), KP = new THREE.Vector3(), K1 = new THREE.Vector3(1, 1, 1);
   const portals3 = [], elevTracks = trackNeighbours(RAILPL.filter(t => t.y >= 8.5 && !t.isMrt && !t.isLrt).map(t => t.pl.p));
   for (const c of CH) {
-    if (c.isLRT) continue; /* LRT Jabodebek pakai 750V DC Third-Rail, NOL kabel LAA atas! */
+    if (c.isLRT || c.inner) continue; /* LRT Jabodebek pakai 750V DC Third-Rail, NOL kabel LAA atas! */
     const krlElev = c.isElev && !c.isMRT;
     let prev = null, zz = 0;
     for (let s = 6; s < c.pl.L - 6; s += krlElev ? 28 : 56) {
       const [x, z, tx, tz] = c.pl.at(s), y = c.yAt(s), nx = tz, nz = -tx;
-      if (c.isMRT && z < 5562) { prev = null; continue; }
+      if ((c.isMRT && z < 5562) || (IS_YOGYA && x < ELECTRIFIED_FROM_X)) { prev = null; continue; }
       KQ.setFromAxisAngle(KY, Math.atan2(-tz, tx));
       if (!inAnyStationRoof(x, z)) {
         if (c.isMRT) {
@@ -885,6 +897,14 @@ const _syncTrainPool = (im, cnt) => {
   im.visible = cnt > 0;
   if (cnt > 0) _uploadRange(im.instanceMatrix, cnt);
 };
+/** Yogyakarta: is any part of a train of this corridor in the crossing east of Tugu, or within `ahead` metres of it? */
+function throatBusy(corr, ahead) {
+  return TRAINS.some(o => {
+    if (o.c !== corr || o.idle > 0) return false;
+    const a = trainAtInto(corr.pl, o.h, _trB)[0], b = trainAtInto(corr.pl, o.h - o.tLen, _trB)[0];
+    return Math.max(a, b) > TUGU_THROAT[0] && Math.min(a, b) < TUGU_THROAT[1] + ahead;
+  });
+}
 function stepTrain(dt) {
   const hazard = ctx.disasterMobility;
   const { NCAR, PITCH, VMAX, ACC, DEC, pool } = TRAINS; dt = Math.min(dt, 0.1);
@@ -908,7 +928,7 @@ function stepTrain(dt) {
       T.stopInfo = null;
       if (T.idle > 0) continue;
       /* LRT yang baru keluar slab timur masuk kembali dari timur lewat jalur LRT-NB (lingkar penuh Dukuh Atas <-> Timur)! */
-      const nextC = (T.isLRT && c.isLrtSB && c.pairCorr) ? c.pairCorr : c;
+      const nextC = (T.isLRT && c.isLrtSB && c.pairCorr) ? c.pairCorr : c.nextCorr || c;
       /* Portal Dispatch Headway Gate: tahan lepas kereta di luar slab sampai jalur depan & ruas bersama bersih -> NOL berhenti macet di tengah rel! */
       const minHeadway = T.isMRT ? 760 : T.isLRT ? 1600 : /Bogor/.test(nextC.corrName || '') ? 1550 : 1850;
       const portalBlocked = TRAINS.some(o => {
@@ -960,7 +980,14 @@ function stepTrain(dt) {
       const closeK = Math.min(1, Math.max(0, (T.dwell - 0.35) / 0.85));
       const rawK = Math.min(openK, closeK);
       T.doorOpen = rawK * rawK * (3 - 2 * rawK);
-      if (T.dwell <= 0) { T.dwell = 0; T.doorOpen = 0; T.stopInfo = null; }
+      if (c.throatRival && !c.turnTo && T.dwell <= 1.30 && /Yogyakarta/.test(T.stopInfo?.name || '') && throatBusy(c.throatRival, 280)) T.dwell = 1.30;
+      if (T.dwell <= 0) {
+        if (c.turnTo && /Yogyakarta/.test(T.stopInfo?.name || '')) { // terminus: the tail becomes the head, nothing moves
+          T.h = L - T.h + tLen; T.c = c = c.turnTo; pl = c.pl; L = pl.L; T.turnPause = 8;
+          T.done = new Set((c.stopsBySvc?.[T.service] || []).filter(s => s < T.h));
+        }
+        T.dwell = 0; T.doorOpen = 0; T.stopInfo = null;
+      }
     } else {
       T.doorOpen = 0;
       T.stopInfo = null;
@@ -983,6 +1010,11 @@ function stepTrain(dt) {
           T.h = L; T.v = 0; T.acc = 0; T.turnPause = 1.8;
           pendingLrtEnd = false;
         }
+      }
+      if (c.turnTo && c.throatRival && trainAtInto(pl, T.h, _trA)[0] > TUGU_THROAT[1] && throatBusy(c.throatRival, 0)) {
+        c.throatS ??= pl.p.reduce((b, q, i) => q[0] > TUGU_THROAT[1] ? pl.c[i] : b, 0);
+        const d = Math.max(0, c.throatS - T.h);
+        vt = Math.min(vt, Math.sqrt(2 * decSafe * d)); stopCapRun = Math.min(stopCapRun, d);
       }
       const svcStops = c.stopsBySvc?.[T.service] || c.stops || [];
       const svcMeta = c.stopMetaBySvc?.[T.service] || [];
@@ -1019,11 +1051,11 @@ function stepTrain(dt) {
         if (o.c === c) {
           gap = (o.h - T.h) * dir - oLen;
         } else if (c.sharedTrunkCorr && o.c === c.sharedTrunkCorr) {
-          if (c.sharedTrunkMode === 'start' && T.h < 2520 && o.h < 2520) {
+          if (c.sharedTrunkMode === 'start' && T.h < (c.trunkLen || 2520) && o.h < (c.trunkLen || 2520)) {
             gap = (o.h - T.h) - oLen;
           } else if (c.sharedTrunkMode === 'end') {
             const rT = L - T.h, rO = o.c.pl.L - o.h;
-            if (rT < 3400 && rO < 3400) gap = (rT - rO) - oLen;
+            if (rT < (c.trunkLen || 3400) && rO < (c.trunkLen || 3400)) gap = (rT - rO) - oLen;
           } else if (c.sharedTrunkMode === 'gambir_bypass') {
             /* Saat KAI Jarak Jauh sudah masuk sepur belok peron Gambir (Jalur 1/4, dwell > 0), KRL Bogor di sepur lurus (Jalur 2/3) menyalip mulus! */
             if (!(o.isKAI && o.dwell > 0) && !(T.isKAI && T.dwell > 0)) {

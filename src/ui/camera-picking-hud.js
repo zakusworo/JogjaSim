@@ -1,4 +1,4 @@
-import { IS_YOGYA, LITE, LITE_CORE } from '../city.js';
+import { IS_YOGYA, LITE, LITE_CORE, LITE_KOTAGEDE, TUGU_AT } from '../city.js';
 import { YOGYA_AREA_LABELS, YOGYA_MACRO_AREAS } from '../data/yogya-places.js';
 import {
   queryRestrictedCompound,
@@ -2405,6 +2405,8 @@ function updateHUD() {
   else { sval.textContent = 'Not to scale'; sbar.style.opacity = 0.2; }
   if (MOUSE.in) { const g = groundAt(MOUSE.x, MOUSE.y, _hudG); if (g) { if (U.uPush.value.z < 0.02) { MOUSE.gx = g.x; MOUSE.gz = g.z; } const [lo, la] = toLL(g.x, g.z); llEl.textContent = `${la.toFixed(5)}°, ${lo.toFixed(5)}°`; } }
 }
+/* Back to the centre: Tugu, or the start view where Tugu is not loaded. A jump, because a glide takes many seconds at low frame rates. */
+$('#home').addEventListener('click', () => { ctx.audio?.playUiTick?.('btn'); window.__jaksimJump(...(IS_YOGYA && !LITE_KOTAGEDE ? TUGU_AT : toXZ(...CFG.start)), 5, CAM.goal.yaw, CAM.goal.proj); });
 $('#compass').addEventListener('click', () => { ctx.audio?.playUiTick?.('rot'); CAM.goal.yaw = Math.round((CAM.goal.yaw - Math.PI / 4) / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; });
 
 /* ---------- dok kontrol ---------- */

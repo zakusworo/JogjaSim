@@ -8,6 +8,8 @@ import { resolveJakartaDistrict } from '../src/world/buildings/regional-grammars
 import { HERITAGE_WALLS, TAMAN_SARI_POOLS } from '../src/world/landmarks/yogya/heritage-data.js';
 import { KG_GATES, KG_GRAVES, KG_POOL, KG_SCREENS, KG_WALLS } from '../src/world/landmarks/yogya/kotagede-data.js';
 import { YOGYA_KOTAGEDE } from '../src/world/landmarks/yogya/kotagede.js';
+import { KRIDO_PITCH, KRIDO_RING } from '../src/world/landmarks/yogya/kridosono.js';
+import { PLATFORMS, RAIL_RAMPS, YOGYA_CORRIDORS, YOGYA_RAIL_SERVICES, YOGYA_STATIONS, yogyaRailY } from '../src/world/landmarks/yogya/rail-plan.js';
 import { TUGU_AT, YOGYA_CURATION } from '../src/world/landmarks/yogya/yogya-plan.js';
 
 const read = f => JSON.parse(gunzipSync(fs.readFileSync(new URL('../' + f, import.meta.url))));
@@ -93,4 +95,52 @@ test('Kotagede: gates stand in wall openings, walls and graves keep clear of bui
   }
   for (const id of Object.keys(YOGYA_KOTAGEDE)) assert.ok(inLiteCore(world.find(r => r.id === id).r[0], q, area), id);
   assert.ok(!inLiteCore(TUGU_AT, 1, area));
+});
+
+test('railway: ramps are continuous, clear the streets below and leave level crossings on the ground', () => {
+  const q = world[0].q;
+  for (let x = X0; x < X1; x++) assert.ok(Math.abs(yogyaRailY(x + 1) - yogyaRailY(x)) < 0.07, `step in the track at ${x}`);
+  for (const r of RAIL_RAMPS) {
+    assert.ok(yogyaRailY(r.x0) >= 5 && yogyaRailY(r.x1) >= 5, r.n);
+    assert.ok(yogyaRailY(r.from) < 0.01 && yogyaRailY(r.to) < 0.01, r.n);
+  }
+  for (const [n, x] of [['Jalan Haji Oemar Said Cokroaminoto', 4004], ['Jalan Ipda Tut Harsono', 8382]]) {
+    assert.ok(world.some(r => r.k === 'r' && r.n === n), n);
+    assert.equal(yogyaRailY(x), 0, n);
+  }
+  // Every OSM street bridge of the line lies on the level part of a ramp; the others only cross water.
+  for (const r of world) if (r.k === 'l' && r.y) {
+    const x = (r.p[0] + r.p.at(-2)) / 2 * q;
+    assert.ok(yogyaRailY(x) > 5 || Math.abs(x - 4152) < 30 || Math.abs(x - 6952) < 30, `${r.id} at ${x}`);
+  }
+});
+
+test('railway: corridors start and end on real tracks, avoid only real tracks and serve both stations', () => {
+  const q = world[0].q, tracks = world.filter(r => r.k === 'l'), ids = new Set(tracks.map(r => r.id));
+  const ends = tracks.flatMap(r => [[r.p[0] * q, r.p[1] * q], [r.p.at(-2) * q, r.p.at(-1) * q]]);
+  for (const c of YOGYA_CORRIDORS) {
+    for (const p of [c.a, c.b]) assert.ok(ends.some(e => Math.hypot(e[0] - p[0], e[1] - p[1]) < 1), `${c.name} ${p}`);
+    for (const id of c.avoidIds) assert.ok(ids.has(id), id);
+    assert.ok(YOGYA_RAIL_SERVICES[c.name], c.name);
+  }
+  const near = ([x, z]) => Math.min(...tracks.flatMap(r => r.p.slice(2).flatMap((_, i) => {
+    if (i % 2) return [];
+    const a = [r.p[i] * q, r.p[i + 1] * q], b = [r.p[i + 2] * q, r.p[i + 3] * q], dx = b[0] - a[0], dz = b[1] - a[1];
+    const u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    return [Math.hypot(a[0] + u * dx - x, a[1] + u * dz - z)];
+  })));
+  for (const [n, p] of YOGYA_STATIONS) assert.ok(near(p) < 12, n);
+  for (const [k, list] of Object.entries(PLATFORMS)) for (const [ax, az, bx, bz] of list) for (const t of [0.1, 0.3, 0.5, 0.7, 0.9])
+    assert.ok(near([ax + (bx - ax) * t, az + (bz - az) * t]) > 1.6, `a platform column in ${k} stands on a track`);
+});
+
+test('station light mode holds Tugu, both stations and Kridosono', () => {
+  const at = ([x, z]) => inLiteCore([x, z], 1, LITE_AREAS.stasiun);
+  assert.ok(at(TUGU_AT) && YOGYA_STATIONS.every(s => at(s[1])) && KRIDO_RING.every(at));
+});
+
+test('Kridosono: wall and pitch are the OSM outlines', () => {
+  const q = world[0].q, ring = id => { const r = world.find(a => a.id === id).r[0]; return r.flatMap((v, i) => i % 2 ? [] : [[v * q, r[i + 1] * q]]); };
+  assert.deepEqual(KRIDO_RING, ring('w286234164'));
+  assert.deepEqual(KRIDO_PITCH, ring('w1073644988'));
 });

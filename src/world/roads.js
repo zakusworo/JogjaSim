@@ -34,6 +34,8 @@ import { APL_JPO, APL_DECK_WIDTH, aplJpoWalks, aplJpoClear } from './streetscape
 import { SARINAH_JPO, sarinahBridge, normalizeSarinahBusway, HI_BUSWAYS } from './streetscape/sarinah-jpo.js';
 import { GAMBIR_TRACK_IDS, gambirRailSurfaces, gambirRailGeometry } from './gambir-rail-deck.js';
 import { trackBand, trackNeighbours } from './rail-pairs.js';
+import { IS_YOGYA } from '../city.js';
+import { yogyaRailY } from './landmarks/yogya/rail-plan.js';
 import { RAIL_SPAN } from '../disaster/rail-damage.js';
 import { createRailCutView } from '../disaster/rail-damage-view.js';
 import { solveCorridorLateralDedupe, getCorridorOwnership, registerRoadCorridorSurfaces } from './arch/corridor-ownership.js';
@@ -3620,6 +3622,12 @@ const RAILPL = [];
     /* Naikkan yRib rel permukaan ke 0.275+ m (di atas permukaan air 0.175 m & bank 0.155 m -> NOL rel tenggelam terputus di perlintasan kanal Tomang!) */
     const elevTwin = y >= 8.5 && (() => { const [x, z, tx, tz] = pl.at(pl.L / 2); return elevTracks(x, z, -tz, tx, 5).length > 0; })();
     const yRib = y >= 8.5 ? (y + (isMrtPocket ? 0.308 : 0.30)) : (isLowCanalBr ? 0.30 : 0.275 + (ri++ % 5) * 0.004);
+    if (IS_YOGYA && pl.p.some((q, i) => yogyaRailY(q[0]) > 0 || (i && yogyaRailY((q[0] + pl.p[i - 1][0]) / 2) > 0))) { // ramp or street bridge
+      const sub = subdividePL(pl, 8), lift = s => yogyaRailY(sub.at(Math.max(0, Math.min(sub.L, s)))[0]), yfn = s => lift(s) + yRib, slot = railSlot(sub);
+      BbGnd.add(roadChunkKey(...sub.p[0]), ribbon(sub, rw, yRib, [rw, 1, 0], [sub.L, slot], id, yfn));
+      RAILPL.push({ pl: sub, y: 0, lift, yfn, r, damageSlot: slot });
+      continue;
+    }
     const damageSlot = railSlot(pl);
     if (y === 9 && GAMBIR_TRACK_IDS.has(r.id)) gambirTracks.push({ pl, y, r, damageSlot });
     else (y >= 8.5 ? BbElev : BbGnd).add(roadChunkKey(...pl.p[0]), ribbon(pl, (isGambirXover || isMrtPocket) ? 3.2 : elevTwin ? 3.7 : rw, yRib, [rw, 1, 0], [pl.L, damageSlot], id));
@@ -3751,7 +3759,7 @@ const RAILPL = [];
           const c = lpts[j], d = lpts[j + 1];
           if (Math.max(c[0], d[0]) < rx0 || Math.min(c[0], d[0]) > rx1 || Math.max(c[1], d[1]) < rz0 || Math.min(c[1], d[1]) > rz1) continue;
           const p = segCross2(a, b, c, d);
-          if (p) {
+          if (p && !(IS_YOGYA && yogyaRailY(p[0]) > 2)) {
             const rdx = b[0] - a[0], rdz = b[1] - a[1], rlL = Math.hypot(rdx, rdz) || 1;
             const ldx = d[0] - c[0], ldz = d[1] - c[1], llL = Math.hypot(ldx, ldz) || 1;
             rawHits.push({ x: p[0], z: p[1], roadTx: rdx / rlL, roadTz: rdz / rlL, railTx: ldx / llL, railTz: ldz / llL, roadW: rd.r.w || 6, name: rd.r.n || rd.r.id, rdId: rd.r.id });

@@ -9,11 +9,11 @@ export const IS_YOGYA = CITY === 'yogya';
 
 /**
  * Light mode, `?lite=1`: for laptops with integrated graphics. It loads one part of the map, the heritage core
- * (Tugu to the southern city wall) or Kotagede with `?lite=kotagede`, uses the engine's lightest phone profile
- * at a higher resolution, and runs a small fleet. Map bounds stay the
- * same, because the baked ground textures are laid out over them.
+ * (Tugu to the southern city wall), Kotagede with `?lite=kotagede`, or Tugu, both stations and Kridosono with
+ * `?lite=stasiun`. It uses the engine's lightest phone profile at a higher resolution and runs a small fleet.
+ * Map bounds stay the same, because the baked ground textures are laid out over them.
  */
-export const LITE_AREAS = { 1: [4300, -500, 6100, 3500], kotagede: [8050, 4300, 9250, 5600] }; // x0, z0, x1, z1 in metres
+export const LITE_AREAS = { 1: [4300, -500, 6100, 3500], kotagede: [8050, 4300, 9250, 5600], stasiun: [4500, -150, 6900, 1050] }; // x0, z0, x1, z1 in metres
 export const LITE = IS_YOGYA && Object.hasOwn(LITE_AREAS, params.get('lite') ?? '');
 export const LITE_CORE = LITE_AREAS[LITE ? params.get('lite') : 1];
 export const LITE_KOTAGEDE = LITE && params.get('lite') === 'kotagede';
@@ -28,6 +28,9 @@ export function inLiteCore(flat, q = 1, core = LITE_CORE) {
   }
   return x1 > core[0] && x0 < core[2] && z1 > core[1] && z0 < core[3];
 }
+
+/** Tugu Pal Putih in world metres: the centre of the map and of the start view. */
+export const TUGU_AT = [5451, 3.5];
 
 /** Suffix of the compiled world pack: `world-yogya.json.gz`, `parcels-yogya.bin.gz`, ... */
 export function worldVariant(opts = {}) {
