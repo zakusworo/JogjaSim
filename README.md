@@ -28,6 +28,8 @@ The pictures are from the full map (`npm run play -- --full`), except the last t
 
 Click the pin button between the Tugu button and the compass to open the Places menu. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
 
+![The Places menu open over Pantai Baron](docs/screenshots/yogya/places-menu.jpg)
+
 | | |
 |---|---|
 | ![The ash cone of Merapi above forest](docs/screenshots/yogya/merapi.jpg)<br>Gunung Merapi, Sleman | ![The main temples of Prambanan](docs/screenshots/yogya/prambanan.jpg)<br>Candi Prambanan, Sleman |
@@ -36,6 +38,14 @@ Click the pin button between the Tugu button and the compass to open the Places 
 | ![Boats and an islet at Drini](docs/screenshots/yogya/drini.jpg)<br>Pantai Drini, Gunungkidul | ![The rock island of Timang](docs/screenshots/yogya/timang.jpg)<br>Pantai Timang, Gunungkidul |
 | ![Rock domes above the forest](docs/screenshots/yogya/nglanggeran.jpg)<br>Nglanggeran, Gunungkidul | ![Moles with tetrapods at Glagah](docs/screenshots/yogya/glagah.jpg)<br>Pantai Glagah, Kulon Progo |
 | ![Animals and visitors in Gembira Loka](docs/screenshots/yogya/gembira-loka.jpg)<br>Gembira Loka zoo, in the city | ![A horse carriage waiting beside Jalan Malioboro](docs/screenshots/yogya/andong.jpg)<br>Andong on Malioboro |
+| ![Rows of small temples around Candi Sewu](docs/screenshots/yogya/sewu.jpg)<br>Candi Sewu, Sleman | ![The twin monasteries of Plaosan](docs/screenshots/yogya/plaosan.jpg)<br>Candi Plaosan, Sleman |
+| ![Candi Sambisari between grass terraces](docs/screenshots/yogya/sambisari.jpg)<br>Candi Sambisari, Sleman | ![Umbrellas on the dark sand of Parangkusumo](docs/screenshots/yogya/parangkusumo.jpg)<br>Pantai Parangkusumo, Bantul |
+| ![The river mouth and fishing boats at Baron](docs/screenshots/yogya/baron.jpg)<br>Pantai Baron, Gunungkidul | ![Kukup with its two islets](docs/screenshots/yogya/kukup.jpg)<br>Pantai Kukup, Gunungkidul |
+| ![The beach road at Indrayanti](docs/screenshots/yogya/indrayanti.jpg)<br>Pantai Indrayanti, Gunungkidul | ![The rock pillar at Siung](docs/screenshots/yogya/siung.jpg)<br>Pantai Siung, Gunungkidul |
+| ![The temple above the beach at Ngobaran](docs/screenshots/yogya/ngobaran.jpg)<br>Pantai Ngobaran, Gunungkidul | ![The round reservoir on the Nglanggeran ridge](docs/screenshots/yogya/embung.jpg)<br>Embung Nglanggeran, Gunungkidul |
+| ![The wavy white roof of the airport terminal](docs/screenshots/yogya/bandara-yia.jpg)<br>Yogyakarta International Airport, Kulon Progo |  |
+
+These pictures are from light mode.
 
 | Map | `?map=` | Places |
 |---|---|---|
@@ -84,7 +94,7 @@ Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern c
 | Frame rate at the opening view | about 2 fps | about 7 fps | 6 to 7 fps |
 | JavaScript memory | about 1,900 MB | about 500 MB | about 310 MB |
 
-The separate maps are lighter. One run each on the same laptop, repeat visits:
+The separate maps are lighter. Measured on the same laptop, repeat visits, with little else running. With the processor busy, loading took up to 94 s:
 
 | | Light | Full |
 |---|---|---|
