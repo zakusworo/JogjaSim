@@ -15,12 +15,14 @@ JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNi
 | ![The presidential palace and its garden](docs/screenshots/yogya/gedung-agung.jpg)<br>Gedung Agung | ![Fort Vredeburg inside its walls](docs/screenshots/yogya/vredeburg.jpg)<br>Fort Vredeburg |
 | ![The three red roofs of Masjid Gedhe Kauman](docs/screenshots/yogya/masjid-gedhe-kauman.jpg)<br>Masjid Gedhe Kauman | ![The Kraton front hall beside the sand square](docs/screenshots/yogya/pagelaran.jpg)<br>Bangsal Pagelaran and Alun-Alun Utara |
 | ![The Kotagede mosque behind brick walls and tiered gates](docs/screenshots/yogya/kotagede.jpg)<br>Masjid Gedhe Mataram, Kotagede | ![UGM's Balairung around its court](docs/screenshots/yogya/balairung-ugm.jpg)<br>Balairung, UGM |
+| ![Dark and red roofs around the sand courts of the Kraton](docs/screenshots/yogya/kraton.jpg)<br>The Kraton courts | ![The broad stepped roof of Grha Sabha Pramana](docs/screenshots/yogya/grha-sabha-pramana.jpg)<br>Grha Sabha Pramana, UGM |
+| ![The UNY rectorate behind its clock tower](docs/screenshots/yogya/uny-rektorat.jpg)<br>Rectorate, UNY | ![A giant horned monster among the roofs near Malioboro](docs/screenshots/yogya/kaiju.jpg)<br>The 140 m monster near Malioboro |
 
 The city around Malioboro and Kali Code, with the railway behind:
 
 ![Rooftops around Malioboro and Kali Code](docs/screenshots/yogya/malioboro-code.jpg)
 
-All pictures are from the full map (`npm run play -- --full`) with the controls hidden. Footprints are real; most heights and many details are estimates.
+The pictures are from the full map (`npm run play -- --full`), except the last two rows of the table, which are from light mode. The controls are hidden. Footprints are real; most heights and many details are estimates.
 
 ## Run it
 
@@ -37,11 +39,12 @@ npm run play               # light mode
 npm run play -- --sharp    # light mode at full resolution
 npm run play -- --kotagede # light mode for Kotagede instead of the heritage core
 npm run play -- --stasiun  # light mode for Tugu, both railway stations and Kridosono
+npm run play -- --ugm      # light mode for the UGM, UNY and Sanata Dharma campuses
 npm run play -- --full     # whole map, full quality
 npm run play -- --build    # rebuild first, after changing the code
 ```
 
-Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. `?lite=kotagede` loads Kotagede instead, about 7,500 buildings. `?lite=stasiun` loads the strip from Tugu to Stasiun Lempuyangan, with the trains and Kridosono. UGM and Pakualaman are only on the full map. The Tugu button beside the compass brings the view back to Tugu; in Kotagede it returns to the opening view. Measured in the launcher on a Ryzen 5 2500U with Vega 8 graphics, repeat visits:
+Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. `?lite=kotagede` loads Kotagede instead, about 7,500 buildings. `?lite=stasiun` loads the strip from Tugu to Stasiun Lempuyangan, with the trains and Kridosono. `?lite=ugm` loads the northern campuses. Pakualaman is only on the full map. The Tugu button beside the compass brings the view back to Tugu; in Kotagede it returns to the opening view. Measured in the launcher on a Ryzen 5 2500U with Vega 8 graphics, repeat visits:
 
 | | Full | Light | Light, Kotagede |
 |---|---|---|---|
@@ -64,6 +67,18 @@ The first run compiles the map, which takes a few minutes. Add `?city=jakarta` t
 | Terrain | Copernicus DEM, 76 to 149 m |
 
 Hand-built landmarks: Tugu Pal Putih, the Kraton halls and its city wall, Plengkung Nirbaya and Tarunasura, Masjid Gedhe Kauman, Gedung Agung, Fort Vredeburg, the Taman Sari pools and Pulo Kenanga, BNI 1946, the central post office, De Javasche Bank, and UGM's Balairung. Along the railway: Stasiun Yogyakarta (Tugu), Stasiun Lempuyangan, the bridges at Kewek and Jalan Tentara Rakyat Mataram, and Stadion Kridosono. In Kotagede: Masjid Gedhe Mataram with its moat, the walled royal cemetery and its four tiered gates, the Sendang Seliran pool, Pasar Legi and the ANIEM power house. Every other building uses its real footprint with a generated facade.
+
+On the campuses of UGM, UNY, UIN Sunan Kalijaga, Sanata Dharma and others, about 600 buildings have their own shape. Those with a known photograph follow it: Grha Sabha Pramana, the campus mosque, the Pertamina Tower, the UGM library, the UNY rectorate. The rest get the walls, roof colour and facade type of their campus, which is a guess. In the city: the Kidul Loji, Bintaran, Kotabaru and Gondokusuman churches, Masjid Syuhada, Museum Perjuangan, Pasar Beringharjo, Grand Inna, Melia, Phoenix and Pura Pakualaman.
+
+## Disasters
+
+JakSim's meteors, nuclear blasts, earthquakes and alien tripods all work here. This fork adds three that move through the city:
+
+| | Choices | What it does |
+|---|---|---|
+| Tornado | Whirlwind, Tornado | Wanders along a path, tears roofs and trees, carries debris |
+| UFO | Scouts, Mothership | Scouts fire bolts at roofs; the mothership hovers over a block and burns it |
+| Kaiju | 70 m, 140 m | An original giant monster that walks through buildings and breathes fire |
 
 Three trains run on the mapped tracks: a long-distance train each way, and a Commuter Line set that shuttles between Tugu and the east. They stop at both stations. There is no real timetable behind them.
 
