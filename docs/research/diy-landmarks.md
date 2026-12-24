@@ -59,6 +59,6 @@ The photographs were looked at for shape, proportion and colour. None is copied 
 |---|---|---|
 | Becak and becak motor | `INFERRED` | They take the place of Jakarta's bajaj in traffic, about seven in ten of its number |
 | Andong on Malioboro | `INFERRED` look, `SIMULATED` places | 26 stand along the mapped centre line of the street |
-| Walkers | `SIMULATED` | The pedestrian engine's region is the axis from Tugu to the Kraton. Separate maps have walkers only where the opening place is on level ground |
+| Walkers | `SIMULATED` | The region is the axis from Tugu to the Kraton. Separate maps have walkers only where the opening place is on level ground, 40 % as many as the city. The four gates of the Prambanan court follow the mapped stairs |
 | Batik and lurik shirts, scooter and car colours, house paint, roof tile ages, joglo peaks | `INFERRED` | Shares are choices for variety, not a count |
 | Cattle, goats, ducks, egrets | `SIMULATED` | Herds on open ground clear of roads, water and houses |

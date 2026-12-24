@@ -18,7 +18,7 @@ Rules, on top of those in `iconic-buildings.md`:
 | 6 | Kulon Progo: Glagah, the airport, Waduk Sermo, Kalibiru | done, inspected in light mode |
 | 7 | City: Gembira Loka zoo with its animals | done, inspected in light mode |
 | 8 | Variety: roofs, wall paint, joglo peaks, car and scooter colours, becak, andong, batik and lurik, walkers on the Tugu to Kraton axis, livestock | done, inspected in light mode |
-| 9 | Checks, load times, pictures, dossier, README | see the README for the numbers |
+| 9 | Checks, load times, pictures, dossier, README | done; numbers are in the README |
 
 ## Ideas left
 

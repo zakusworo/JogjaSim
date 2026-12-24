@@ -6,7 +6,7 @@
  * Every trip carries an explicit causal `intentKind`, `intentReason`, valid semantic
  * destination, and verified portal. Zero decorative random wandering.
  */
-import { WALK_AREA } from '../../../data/yogya-walk.js';
+import { BUS_NAME, WALK_AREA } from '../../../data/yogya-walk.js';
 import {
   ST_WALK_SURFACE,
   INTENT_WORK_COMMUTE,
@@ -169,7 +169,7 @@ export function createIntentPlanner({ ctx, navWorld, catalog, pathPlanner, wCtx,
         }
         if (bestHp && pathPlanner.planPath(h, bestHp.entryX, bestHp.entryZ, simT)) {
           h.intentKind = INTENT_TRANSIT_TJ;
-          h.intentReason = `Naik TransJakarta (${todLabel})`;
+          h.intentReason = `Naik ${BUS_NAME} (${todLabel})`;
           h.goalType = 'halte_tj';
           h.goalObj = bestHp;
           h.currentActivity = `Ke ${bestHp.name}`;

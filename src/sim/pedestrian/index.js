@@ -48,7 +48,7 @@ export function createPedestrianSystem(ctx, deps) {
     : 0;
   const targetPopulation = urlPop > 0
     ? Math.min(2000, Math.max(10, urlPop | 0))
-    : YOGYA_WALK && !YOGYA_WALK.walkers ? 0 : (deps.population ?? (ctx.CFG?.mobileLite ? 500 : 1400));
+    : YOGYA_WALK && !YOGYA_WALK.walkers ? 0 : (deps.population ?? Math.round((ctx.CFG?.mobileLite ? 500 : 1400) * (YOGYA_WALK?.crowd ?? 1)));
 
   const stats = createPedestrianStats();
   const spatialHash = createPedestrianSpatialHash();

@@ -18,7 +18,7 @@ export function bangunPrambanan(ctx, L, C) {
     for (const s of [-1, 1]) for (const k of [-1, 1]) { const l = hw - gap / 2; B.box(STONE[1], fr, k * (gap / 2 + l / 2), s * hd, y0 - 0.4, l, h + 0.4, t); const m = hd - gap / 2; B.box(STONE[1], fr, s * hw, k * (gap / 2 + m / 2), y0 - 0.4, t, h + 0.4, m); B.box(STONE[2], fr, k * (gap / 2 + 0.8), s * hd, y0, 1.6, h * 1.5, t * 1.6); B.box(STONE[2], fr, s * hw, k * (gap / 2 + 0.8), y0, t * 1.6, h * 1.5, 1.6); }
     B.done();
   };
-  wall(4666, -995, 55, 55, 0, 2.2, 1.4); wall(4666, -995, 112, 112, 0, 1.1, 1.2, 12);
+  wall(4660.5, -994, 55.5, 54.5, 0, 2.2, 1.4); wall(4674, -993, 92, 90.5, 0, 2.2, 1.2, 12); // on the two mapped walls
   wall(4829.5, -1891, 21, 21, 0, 0.9, 0.8, 5);
 
   // Ratu Boko: two rows of gates facing west, three openings then five, on a stepped retaining wall

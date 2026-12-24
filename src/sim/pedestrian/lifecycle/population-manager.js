@@ -44,7 +44,7 @@ import {
   resolveJakartaRoleAndGear,
 } from './jakarta-wardrobe.js';
 
-import { WALK_AREA, YOGYA_WALK } from '../../../data/yogya-walk.js';
+import { BUS_NAME, WALK_AREA, YOGYA_WALK } from '../../../data/yogya-walk.js';
 
 export { resolveJakartaRoleAndGear };
 
@@ -317,9 +317,9 @@ export function createPopulationManager({
     } else if (initialHalte) {
       h.st = ST_WAIT_GATE; h.stT = 0; h.waitMaxT = 15 + rng() * 12;
       h.waitReasonCode = WAIT_TRANSIT_ARRIVAL;
-      h.waitReasonLabel = `Menunggu bus TransJakarta · ${initialHalte.name}`;
+      h.waitReasonLabel = `Menunggu bus ${BUS_NAME} · ${initialHalte.name}`;
       h.intentKind = INTENT_TRANSIT_TJ; h.intentReason = `Menunggu bus di ${initialHalte.name}`;
-      h.goalType = 'halte_tj'; h.goalObj = initialHalte; h.currentActivity = `Menunggu TransJakarta · ${initialHalte.name}`;
+      h.goalType = 'halte_tj'; h.goalObj = initialHalte; h.currentActivity = `Menunggu ${BUS_NAME} · ${initialHalte.name}`;
       if (citizenLedger && cid >= 0) citizenLedger.locMode[cid] = LOC_TRANSIT_TJ;
     } else if (initialRail) {
       h.st = ST_WAIT_GATE; h.stT = 0; h.waitMaxT = 14 + rng() * 12;

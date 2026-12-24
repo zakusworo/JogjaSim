@@ -1,3 +1,4 @@
+import { ringCrossings } from '../../core/math.js';
 import { diskHitsRing } from '../arch/zone-clearance.js';
 import { isTvriArrivalLot } from '../landmarks/gerbang-pemuda-frontage.js';
 import { isBantengLot } from '../landmarks/banteng-perwira-parcels.js';
@@ -2127,6 +2128,7 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
   /* ---- 5) lahan kosong: grid okupansi 5 m ---- */
   const G = 5, NX = Math.ceil(SW / G), NZ = Math.ceil(SD / G), OC = new Uint8Array(NX * NZ), ix = x => Math.floor((x - SX0) / G), iz = z => Math.floor((z - SZ0) / G);
   const mark = (x, z, v = 1) => { const i = ix(x), j = iz(z); if (i >= 0 && j >= 0 && i < NX && j < NZ) OC[j * NX + i] = Math.max(OC[j * NX + i], v); };
+  const _rowX = [];
   const fillRing = (ring, v, bb) => {
     let x0, x1, z0, z1;
     if (bb) { [x0, z0, x1, z1] = bb; }
@@ -2138,14 +2140,23 @@ loaderSet('Ruang jalan & lahan…', 0.76); await tick0();
       return;
     }
     const exact5 = v === 2;
+    if (!exact5) { // coasts and forests have thousands of points: cross each row once instead of testing every cell
+      for (let j = j0; j <= j1; j++) {
+        const ro = j * NX, X = ringCrossings(ring, SZ0 + (j + 0.5) * G, _rowX);
+        for (let i = i0, k = 0; i <= i1 && k < X.length; i++) {
+          const cx = SX0 + (i + 0.5) * G;
+          while (k < X.length && X[k] <= cx) k++;
+          if ((X.length - k) & 1 && OC[ro + i] < v) OC[ro + i] = v;
+        }
+      }
+      return;
+    }
     for (let j = j0; j <= j1; j++) {
       const ro = j * NX, cz = SZ0 + (j + 0.5) * G;
       for (let i = i0; i <= i1; i++) {
         if (OC[ro + i] >= v) continue;
         const cx = SX0 + (i + 0.5) * G;
-        if (exact5
-          ? (inRing(cx, cz, ring) || inRing(cx - 2, cz - 2, ring) || inRing(cx + 2, cz + 2, ring) || inRing(cx - 2, cz + 2, ring) || inRing(cx + 2, cz - 2, ring))
-          : inRing(cx, cz, ring)) {
+        if (inRing(cx, cz, ring) || inRing(cx - 2, cz - 2, ring) || inRing(cx + 2, cz + 2, ring) || inRing(cx - 2, cz + 2, ring) || inRing(cx + 2, cz - 2, ring)) {
           OC[ro + i] = v;
         }
       }

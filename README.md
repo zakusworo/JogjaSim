@@ -26,7 +26,7 @@ The pictures are from the full map (`npm run play -- --full`), except the last t
 
 ## The rest of the province
 
-Click the pin button beside the compass to open the Places menu. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
+Click the pin button between the Tugu button and the compass to open the Places menu. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
 
 | | |
 |---|---|
@@ -35,7 +35,7 @@ Click the pin button beside the compass to open the Places menu. It lists 66 pla
 | ![Surf and dark sand at Parangtritis](docs/screenshots/yogya/parangtritis.jpg)<br>Pantai Parangtritis, Bantul | ![The long stair to the royal tombs](docs/screenshots/yogya/imogiri.jpg)<br>Imogiri, Bantul |
 | ![Boats and an islet at Drini](docs/screenshots/yogya/drini.jpg)<br>Pantai Drini, Gunungkidul | ![The rock island of Timang](docs/screenshots/yogya/timang.jpg)<br>Pantai Timang, Gunungkidul |
 | ![Rock domes above the forest](docs/screenshots/yogya/nglanggeran.jpg)<br>Nglanggeran, Gunungkidul | ![Moles with tetrapods at Glagah](docs/screenshots/yogya/glagah.jpg)<br>Pantai Glagah, Kulon Progo |
-| ![Animals and visitors in Gembira Loka](docs/screenshots/yogya/gembira-loka.jpg)<br>Gembira Loka zoo, in the city | ![Horse carriages along Malioboro](docs/screenshots/yogya/andong.jpg)<br>Andong on Malioboro |
+| ![Animals and visitors in Gembira Loka](docs/screenshots/yogya/gembira-loka.jpg)<br>Gembira Loka zoo, in the city | ![A horse carriage waiting beside Jalan Malioboro](docs/screenshots/yogya/andong.jpg)<br>Andong on Malioboro |
 
 | Map | `?map=` | Places |
 |---|---|---|
@@ -83,6 +83,14 @@ Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern c
 | Load | about 190 s (one run) | about 32 s | about 26 s |
 | Frame rate at the opening view | about 2 fps | about 7 fps | 6 to 7 fps |
 | JavaScript memory | about 1,900 MB | about 500 MB | about 310 MB |
+
+The separate maps are lighter. One run each on the same laptop, repeat visits:
+
+| | Light | Full |
+|---|---|---|
+| Load | 16 to 39 s | Baron 35 s, Prambanan 71 s |
+| Frame rate at the opening view | 5 to 28 fps | Baron 10 fps, Prambanan 5 fps |
+| JavaScript memory | 180 to 690 MB | Baron 410 MB, Prambanan 720 MB |
 
 The first light visit takes 70 to 100 s, because Chrome has to compile the shaders once. The launcher gives Chrome a larger shader cache; with the default 6 MB cache it compiles them again on every visit.
 

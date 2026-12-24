@@ -624,6 +624,12 @@ export function createNavWorldTiles(ctx = {}, opts = {}) {
     _forTilesBbox(g.x - g.r, g.z - g.r, g.x + g.r, g.z + g.r, 1, bk => bk.gateOpenings.push(g));
   }
 
+  for (const { box: [x0, z0, x1, z1], gates } of YOGYA_WALK?.courts ?? []) { // courts behind a closed wall: walkable inside, entered through their gates
+    const bbox = { x0, z0, x1, z1 }, rec = { ring: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], bbox, surf: SURF_PLAZA, yCm: 24 };
+    _forTilesBbox(x0, z0, x1, z1, 1, bk => bk.plazas.push(rec));
+    for (const [x, z, r] of gates) _forTilesBbox(x - r, z - r, x + r, z + r, 1, bk => bk.gateOpenings.push({ x, z, r }));
+  }
+
   /* ---- 5) Index Water Canals, Ponds & At-Grade Rail Tracks ---- */
   const rawW = ctx.REC?.w || [];
   for (let i = 0; i < rawW.length; i++) {
@@ -646,12 +652,12 @@ export function createNavWorldTiles(ctx = {}, opts = {}) {
       }
     }
   }
-  const waterP = ctx.WATERP || [];
+  const waterP = ctx.WATERP || [], _notStreet = cur => cur !== SURF_SIDEWALK && cur !== SURF_CROSSWALK && cur !== SURF_CARRIAGEWAY && cur !== SURF_FORBIDDEN_BUSWAY; // streets on bridges stay open
   for (let i = 0; i < waterP.length; i++) {
-    const ring = waterP[i]?.ring || waterP[i];
+    const ring = waterP[i]?.ring || (Array.isArray(waterP[i]?.[0]?.[0]) ? waterP[i][0] : waterP[i]); // ground.js stores [outer, ...holes]
     if (Array.isArray(ring) && ring.length >= 3 && Array.isArray(ring[0])) {
       const bbox = _ringBbox(ring);
-      _forTilesBbox(bbox.x0, bbox.z0, bbox.x1, bbox.z1, 1, bk => bk.waters.push({ kind: 'poly', ring, bbox }));
+      _forTilesBbox(bbox.x0, bbox.z0, bbox.x1, bbox.z1, 1, bk => bk.waters.push({ kind: 'poly', ring, bbox, onlyIf: _notStreet }));
     }
   }
   const rails = ctx.RAILPL || [];
@@ -871,7 +877,7 @@ export function createNavWorldTiles(ctx = {}, opts = {}) {
       }
       for (let i = 0; i < bk.waters.length; i++) {
         const w = bk.waters[i];
-        if (w.kind === 'poly') _stampPolygon(surf, hCm, tx0, tz0, w.ring, w.bbox, SURF_SOLID, null, 0.25);
+        if (w.kind === 'poly') _stampPolygon(surf, hCm, tx0, tz0, w.ring, w.bbox, SURF_SOLID, null, 0.25, w.onlyIf);
         else _stampCapsule(surf, hCm, tx0, tz0, w.ax, w.az, w.bx, w.bz, w.hw + 0.3, SURF_SOLID, null);
       }
       for (let i = 0; i < bk.rails.length; i++) {

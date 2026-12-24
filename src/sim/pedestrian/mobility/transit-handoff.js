@@ -9,7 +9,7 @@
  *
  * Never ghost-boards: boarding only triggers when a real bus/train door opens nearby!
  */
-import { WALK_AREA } from '../../../data/yogya-walk.js';
+import { BUS_NAME, WALK_AREA } from '../../../data/yogya-walk.js';
 import {
   LOC_WALK,
   LOC_TRANSIT_TJ,
@@ -87,7 +87,7 @@ export function createTransitHandoff({ ctx, navWorld, citizenLedger, spatialHash
     h.stT = 0;
     h.waitMaxT = 15 + rng() * 12;
     h.waitReasonCode = WAIT_TRANSIT_ARRIVAL;
-    h.waitReasonLabel = `Menunggu bus TransJakarta · ${halteObj.name}`;
+    h.waitReasonLabel = `Menunggu bus ${BUS_NAME} · ${halteObj.name}`;
     if (citizenLedger && h.citizenId >= 0) citizenLedger.locMode[h.citizenId] = LOC_TRANSIT_TJ;
   }
 
@@ -339,7 +339,7 @@ export function createTransitHandoff({ ctx, navWorld, citizenLedger, spatialHash
     stats.transitBoardings++;
     h.st = ST_IN_VEHICLE;
     h.stT = 14 + rng() * 24;
-    h.currentActivity = h.goalType === 'rail_station' ? 'Naik kereta antar-regional' : 'Naik TransJakarta';
+    h.currentActivity = h.goalType === 'rail_station' ? 'Naik kereta antar-regional' : `Naik ${BUS_NAME}`;
   }
 
   return {

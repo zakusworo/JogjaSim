@@ -69,3 +69,32 @@ test('animals stay inside their enclosure and do not walk in line', async () => 
   const c = X.reduce((s, x, i) => s + x * Z[i], 0) / Math.sqrt(X.reduce((s, x) => s + x * x, 0) * Z.reduce((s, z) => s + z * z, 0)); assert.ok(Math.abs(c) < 0.35, `positions line up: ${c}`);
   const near = dekatJalan({ ROADS: [{ r: { w: 6 }, pl: { p: [[0, 0], [100, 0]] } }] }); assert.ok(near(50, 3)); assert.ok(!near(50, 14));
 });
+
+test('filling a coast row by row marks the same cells as testing every cell', async () => {
+  const { ringCrossings } = await import('../src/core/math.js');
+  const inRing = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [a, b] = r[i], [d, e] = r[j]; if (b > z !== e > z && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+  for (const key of ['baron', 'glagah']) {
+    const pack = JSON.parse(gunzipSync(fs.readFileSync(new URL(`../public/data/yogya-${key}.json.gz`, import.meta.url)))), sea = pack.filter(q => q.k === 'a' || q.k === 'w').map(q => q.r?.[0]).filter(r => r?.length > 60).sort((a, b) => b.length - a.length)[0];
+    const ring = Array.isArray(sea[0]) ? sea : sea.reduce((o, v, i) => (i % 2 ? o[o.length - 1].push(v) : o.push([v]), o), []); let cells = 0;
+    const xs = ring.map(p => p[0]), zs = ring.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    for (let r = 0; r < 60; r++) for (let z = z0 + (r + 0.5) * (z1 - z0) / 60, X = ringCrossings(ring, z), c = 0; c < 60; c++) { const x = x0 + (c + 0.5) * (x1 - x0) / 60, hit = inRing(x, z, ring); cells += hit; assert.equal(X.filter(v => v > x).length % 2 === 1, hit, `${key} ${x},${z}`); }
+    assert.ok(cells > 100, key);
+  }
+});
+
+test('nobody walks on a pond, and a street that crosses water stays open', async () => {
+  const { createNavWorldTiles } = await import('../src/sim/nav-world-tiles.js'), { SURF_SOLID } = await import('../src/sim/pedestrian/contracts/states.js');
+  const [x, z] = mapXZ('prambanan', 110.4915, -7.752), box = r => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+  const nav = WATERP => createNavWorldTiles({ REC: {}, ROADS: [], MODB: [], WATERP, pts2: p => p, state: {} });
+  assert.notEqual(nav([]).sampleSurf(x, z), SURF_SOLID); assert.equal(nav([[box(12)]]).sampleSurf(x, z), SURF_SOLID, 'ground.js form, [outer, ...holes]');
+  assert.notEqual(nav([[box(12)]]).sampleSurf(x + 40, z), SURF_SOLID);
+  assert.match(read('src/sim/nav-world-tiles.js'), /_notStreet = cur => cur !== SURF_SIDEWALK && cur !== SURF_CROSSWALK && cur !== SURF_CARRIAGEWAY/);
+});
+
+test('the walled court of Prambanan is walkable inside, and its gates open the closed wall', async () => {
+  const { createNavWorldTiles } = await import('../src/sim/nav-world-tiles.js'), { SURF_SOLID, SURF_SIDEWALK } = await import('../src/sim/pedestrian/contracts/states.js'), { YOGYA_WALK } = await import('../src/data/yogya-walk.js');
+  const [{ box: [x0, z0, x1, z1], gates }] = YOGYA_WALK.courts, wall = [[x0 - 1, z0 - 1], [x1 + 1, z0 - 1], [x1 + 1, z1 + 1], [x0 - 1, z1 + 1], [x0 - 1, z0 - 1]];
+  const nav = createNavWorldTiles({ REC: { f: [{ p: wall }] }, ROADS: [], MODB: [], WATERP: [], pts2: p => p, state: {} });
+  assert.ok(nav.sampleSurf((x0 + x1) / 2, (z0 + z1) / 2) >= SURF_SIDEWALK); assert.equal(nav.sampleSurf(x1 + 1, z0 + 20), SURF_SOLID, 'the wall still blocks');
+  assert.equal(gates.length, 4); for (const [x, z] of gates) assert.ok(nav.sampleSurf(x, z) >= SURF_SIDEWALK, `gate ${x},${z}`);
+});

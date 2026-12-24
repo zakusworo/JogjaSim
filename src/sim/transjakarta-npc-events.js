@@ -204,7 +204,7 @@ export function createTransJakartaNpcController(ctx, deps) {
     const dk = _getDecks()[deckId];
     if (dk?.name) return dk.name;
     if (typeof dk?.id === 'string' && dk.id) return dk.id;
-    return curbDecks.has(deckId) ? 'Curb Bus Stop' : 'Halte TransJakarta';
+    return curbDecks.has(deckId) ? 'Curb Bus Stop' : `Halte ${BRT_NAME}`;
   }
 
   function _deckSurfaceId(deckId) {
@@ -324,7 +324,7 @@ export function createTransJakartaNpcController(ctx, deps) {
       if (existingRamps && existingRamps.length >= Math.max(1, rawAccCount) && di < _indexedDecks) continue;
       if (dk.noGate || dk.isCurbStop) noGateDecks.add(di);
       if (dk.isCurbStop) curbDecks.add(di);
-      deckNameByDeck.set(di, dk.name || (typeof dk.id === 'string' && dk.id ? dk.id : (dk.isCurbStop ? `Curb Bus Stop ${di}` : `Halte TransJakarta ${di}`)));
+      deckNameByDeck.set(di, dk.name || (typeof dk.id === 'string' && dk.id ? dk.id : (dk.isCurbStop ? `Curb Bus Stop ${di}` : `Halte ${BRT_NAME} ${di}`)));
       deckSurfaceIdByDeck.set(di, dk.isCurbStop ? `curb:${di}` : `halte:${di}`);
       rampSurfaceIdByDeck.set(di, `ramp:${di}`);
       const { ax: baseAx, ay: baseAy, az: baseAz } = _deckAnchor(dk, di);
@@ -1701,7 +1701,7 @@ export function createTransJakartaNpcController(ctx, deps) {
           p.tjStopsPassed = 0;
           p.tjLastDeckSeen = p.deckId;
           p._tjFullBusId = -1;
-          p.waitReason = 'Boarding TransJakarta';
+          p.waitReason = `Boarding ${BRT_NAME}`;
           p.st = 'board_bus';
           p.stT = Math.max(9.0, bestDist / 1.25 + 3.5);
           return _setStepRes(1.0, 6, true, 0);
@@ -1725,7 +1725,7 @@ export function createTransJakartaNpcController(ctx, deps) {
       } else if (sawUnreachableBus) {
         p.waitReason = 'Bus closing or too far, waiting for next bus';
       } else if (typeof p.waitReason !== 'string' || !p.waitReason || p.waitReason === 'Walking to boarding door' || p.waitReason === 'Bus full, waiting for next bus' || p.waitReason === 'Yielding to alighting passengers' || p.waitReason === 'Waiting for right-direction bus' || p.waitReason === 'Bus closing or too far, waiting for next bus') {
-        p.waitReason = isCurb ? 'Waiting for bus' : 'Waiting for TransJakarta';
+        p.waitReason = isCurb ? 'Waiting for bus' : `Waiting for ${BRT_NAME}`;
       }
 
       const est = _estimateDeckWaitInto(p.deckId, p.x, p.z, _waitEstTmp);
@@ -1752,7 +1752,7 @@ export function createTransJakartaNpcController(ctx, deps) {
       p.stT -= dt;
       p.surfaceKind = isCurb ? 'curb_stop' : 'halte_deck';
       p.surfaceId = _deckSurfaceId(p.deckId);
-      p.waitReason = 'Boarding TransJakarta';
+      p.waitReason = `Boarding ${BRT_NAME}`;
       const activeEntry = p.tjBusId >= 0 ? activeBusById.get(p.tjBusId) : null;
       const busState = p.tjBusId >= 0 ? txMgr.getBusState(p.tjBusId) : null;
       const doorStillOpen = !!(activeEntry && busState && busState.doorOpen && !busState.wrecked && activeEntry.door.deckId === p.deckId);
@@ -1781,7 +1781,7 @@ export function createTransJakartaNpcController(ctx, deps) {
         p.onDeck = false;
         p.surfaceKind = 'vehicle';
         p.surfaceId = `bus:${p.tjBusId}`;
-        p.waitReason = 'Riding TransJakarta';
+        p.waitReason = `Riding ${BRT_NAME}`;
         return _setStepRes(0, 0, false, 0);
       }
       if (p.stT <= 0) {
@@ -1802,7 +1802,7 @@ export function createTransJakartaNpcController(ctx, deps) {
         p.surfaceKind = 'vehicle';
         p.surfaceId = `bus:${p.tjBusId}`;
       }
-      p.waitReason = 'Riding TransJakarta';
+      p.waitReason = `Riding ${BRT_NAME}`;
       const busState = txMgr.getBusState(p.tjBusId);
 
       /* Sync citizen position 1:1 with live bus pose every tick (including offscreen!) */
@@ -2010,7 +2010,7 @@ export function createTransJakartaNpcController(ctx, deps) {
     const isCurb = curbDecks.has(deckId);
     p.surfaceKind = isCurb ? 'curb_stop' : 'halte_deck';
     p.surfaceId = _deckSurfaceId(deckId);
-    p.waitReason = isCurb ? 'Waiting for bus' : 'Waiting for TransJakarta';
+    p.waitReason = isCurb ? 'Waiting for bus' : `Waiting for ${BRT_NAME}`;
     p.st = 'queue_door';
     p.stT = rr(75, 135);
     p._visSnap = false;
@@ -2106,9 +2106,9 @@ export function createTransJakartaNpcController(ctx, deps) {
     if (st === 'to_skydeck') return 'Walking to skydeck';
     if (st === 'skydeck_view') return 'Visiting skydeck';
     if (st === 'to_door') return 'Walking to boarding door';
-    if (st === 'queue_door') return isCurbStop ? 'Waiting for bus' : 'Waiting for TransJakarta';
-    if (st === 'board_bus') return 'Boarding TransJakarta';
-    if (st === 'riding_tj') return 'Riding TransJakarta';
+    if (st === 'queue_door') return isCurbStop ? 'Waiting for bus' : `Waiting for ${BRT_NAME}`;
+    if (st === 'board_bus') return `Boarding ${BRT_NAME}`;
+    if (st === 'riding_tj') return `Riding ${BRT_NAME}`;
     if (st === 'alight_bus') return 'Alighting from bus';
     if (st === 'tap_exit_gate') return 'Tapping out at turnstile';
     return '';
