@@ -7,24 +7,13 @@ there is no older curated dataset to merge with, so every record is fresh OSM.
 """
 import collections
 import glob
-import gzip
-import importlib.util
 import json
 import os
-from datetime import datetime, timezone
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-AREA = json.load(open(os.path.join(ROOT, "scripts/yogya/area.json")))
+from osm_pack import AREA, ROOT, classifier, lowrise, write
+
 OUT = os.path.join(ROOT, "public/data/yogya.json.gz")
-
-spec = importlib.util.spec_from_file_location("osm", os.path.join(ROOT, "scripts/expand_jaksel_osm.py"))
-osm = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(osm)
-osm.KX, osm.KZ, osm.QD = AREA["kx"], AREA["kz"], AREA["q"]
-osm.LON0 = AREA["tugu"][0] - AREA["falseEasting"] / AREA["kx"]
-osm.LAT0 = AREA["tugu"][1]
-osm.SX0, osm.SZ0, osm.SX1, osm.SZ1_NEW = map(float, AREA["slab"])
-osm.SZ1_OLD = osm.SZ0 - 1000.0  # no older northern half: keep everything in the slab
+osm = classifier(AREA["tugu"], AREA["slab"])
 
 
 def load_tiles():
@@ -59,33 +48,11 @@ def main():
     for key, area in osm.compile_jaksel(nodes, squares, {})["a"].items():
         area["t"] = "sq"
         got["a"][key] = area
-    # The owner's height guesses for untagged plots fit Jakarta. Yogyakarta is low-rise,
-    # so untagged large plots become one or two storeys with a pitched roof. INFERRED.
-    low = {16.0: 9.0, 11.5: 7.0, 8.0: 6.2}
-    for b in got["b"].values():
-        if b["hs"] == 0 and b.get("t", "yes") in ("yes", "house", "residential", "guest_house", "restaurant") and b["h"] in low:
-            b["h"] = low[b["h"]]
-            if b["st"] == 3:
-                b["st"], b["rf"] = 1, 1
+    lowrise(got)
     for rail in got["l"].values():
         if rail["n"] == "Jalur Kereta Api KRL":
             rail["n"] = "Jalur Kereta Api Yogyakarta"
-    meta = {
-        "k": "meta", "o": [osm.LON0, osm.LAT0, osm.KX, osm.KZ], "q": osm.QD, "slab": AREA["slab"],
-        "ts": stamp, "mpl": 3.5, "city": "yogya",
-        "src": "OpenStreetMap contributors, ODbL. Overpass API extract (Yogyakarta).",
-        "compiledAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    }
-    out = [meta]
-    for kind in ("b", "p", "r", "l", "w", "a"):
-        out.extend(got[kind].values())
-    out.append({"k": "roof", "d": []})
-    for kind in ("trees", "sig", "sigMeta", "stopSigns", "giveWay", "turnRest", "xw", "stop", "flag", "bar", "lu", "art"):
-        out.append({"k": kind, "d": got[kind]})
-    out.append({"k": "fount", "n": got["fount_n"], "p": got["fount_p"]})
-    with gzip.GzipFile(OUT + ".tmp", "wb", compresslevel=6, mtime=0) as f:
-        f.write(json.dumps(out, separators=(",", ":"), ensure_ascii=False).encode())
-    os.replace(OUT + ".tmp", OUT)
+    out = write(OUT, osm, AREA["slab"], stamp, got)
     print(collections.Counter(r["k"] for r in out))
     print("trees", len(got["trees"]) // 4, "signals", len(got["sig"]) // 2, "stops", len(got["stop"]))
     print(f"{os.path.getsize(OUT) / 1e6:.2f} MB, OSM {stamp}")

@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { fetchCachedArrayBuffer, pruneAssetCache } from '../core/asset-cache.js';
-import { IS_YOGYA, LITE, LITE_KOTAGEDE, inLiteCore, worldVariant } from '../city.js';
+import { IS_KOTA, LITE, LITE_KOTAGEDE, inLiteCore, worldVariant } from '../city.js';
 import { KRIDO_CLEAR } from '../world/landmarks/yogya/kridosono.js';
 import { assetManager } from '../core/asset-manager.js';
 
@@ -117,15 +117,16 @@ export async function initOsmData(ctx) {
   ctx.state.HIREC = null;
   const DX = {};
   const liteTrees = d => { const o = []; for (let i = 0; i < d.length; i += 4) if (inLiteCore([d[i], d[i + 1]], 0.5)) o.push(d[i], d[i + 1], d[i + 2], d[i + 3]); return o; };
-  if (IS_YOGYA) (ctx.CUSTOM_STERILE_RECTS ||= []).push(KRIDO_CLEAR);
+  if (IS_KOTA) (ctx.CUSTOM_STERILE_RECTS ||= []).push(KRIDO_CLEAR);
   for (let i = 1; i < RAW.length; i++) {
     const r = RAW[i];
     if (r.siteRole === 'held' || r.siteRole === 'roof-child') continue;
-    if (IS_YOGYA && r.k === 'l') { r.y = 0; if (!LITE_KOTAGEDE) REC.l.push(r); continue; } // whole railway, so trains can enter; heights: rail-plan.js
+    if (IS_KOTA && r.k === 'l') { r.y = 0; if (!LITE_KOTAGEDE) REC.l.push(r); continue; } // whole railway, so trains can enter; heights: rail-plan.js
     if (REC[r.k]) { if (!LITE || inLiteCore(Array.isArray(r.r?.[0]) ? r.r[0] : r.r || r.p, Qd)) REC[r.k].push(r); }
     else if (r.k === 'trees') ctx.state.TREEDATA = LITE ? liteTrees(r.d) : r.d;
     else if (r.k === 'roof') ctx.state.ROOFD = r.d;
     else if (r.k === 'hi') ctx.state.HIREC = r;
+    else if (!IS_KOTA && /^(land|sea|situs|rocks)$/.test(r.k)) (ctx.DIY ||= {})[r.k] = r.k === 'situs' || r.k === 'rocks' ? r.d : r;
     else DX[r.k] = r;
   }
   RAW = null; // Release parsed root array reference immediately for GC

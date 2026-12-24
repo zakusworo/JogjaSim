@@ -59,16 +59,18 @@ import {
 
 const EXPANDED = process.argv.includes('--expanded');
 const CANONICAL = process.argv.includes('--canonical');
-const YOGYA = process.argv.includes('--yogya');
-const DATA_PATH = YOGYA ? 'public/data/yogya.json.gz' : CANONICAL ? 'public/data/jakpus-canonical.json.gz' : EXPANDED ? 'public/data/jakpus-expanded.json.gz' : 'public/data/jakpus.json.gz';
-const ENRICH_PATH = YOGYA ? 'public/data/yogya-overture-enrichment.json.gz' : 'public/data/overture-enrichment.json.gz';
+const MAP_ARG = process.argv.find(a => a === '--yogya' || a.startsWith('--yogya='));
+// `--yogya` is the main map; `--yogya=<key>` one of the separate maps in src/data/yogya-maps.js.
+const YOGYA = Boolean(MAP_ARG), YOGYA_PACK = MAP_ARG?.includes('=') ? `yogya-${MAP_ARG.split('=')[1]}` : 'yogya';
+const DATA_PATH = YOGYA ? `public/data/${YOGYA_PACK}.json.gz` : CANONICAL ? 'public/data/jakpus-canonical.json.gz' : EXPANDED ? 'public/data/jakpus-expanded.json.gz' : 'public/data/jakpus.json.gz';
+const ENRICH_PATH = YOGYA ? `public/data/${YOGYA_PACK}-overture-enrichment.json.gz` : 'public/data/overture-enrichment.json.gz';
 // Yogyakarta's OSM footprints are complete enough to need no gap-fill.
 const GAPFILL_PATH = YOGYA ? '' : 'public/data/overture-gapfill.json.gz';
 const RDTR_PATH = YOGYA ? '' : 'data/rdtr/rdtr-zoning.json.gz'; // DKI Jakarta zoning only
 const OWNERSHIP_LIB_PATH = 'scripts/lib/ownership-index.mjs';
 const SCRIPT_PATH = 'scripts/compile-parcels.mjs';
 const OUT_DIR = 'public/compiled';
-const VARIANT = YOGYA ? 'yogya' : CANONICAL ? 'canonical' : EXPANDED ? 'expanded' : 'core';
+const VARIANT = YOGYA ? YOGYA_PACK : CANONICAL ? 'canonical' : EXPANDED ? 'expanded' : 'core';
 const variantFile = (base, ext) => VARIANT === 'core' ? `${base}.${ext}` : `${base}-${VARIANT}.${ext}`;
 const META_PATH = path.join(OUT_DIR, variantFile('parcels-meta', 'json'));
 const PARCELS_PATH = path.join(OUT_DIR, variantFile('parcels', 'bin.gz'));
@@ -122,7 +124,7 @@ for (const depFile of [
   OWNERSHIP_LIB_PATH,
   'scripts/world-compiler/site-ownership.mjs',
   'scripts/world-compiler/site-retail.mjs',
-  ...(YOGYA ? yogyaRetailInputs.filter(f => fs.existsSync(f)) : retailInputs),
+  ...(YOGYA_PACK !== 'yogya' ? [] : YOGYA ? yogyaRetailInputs.filter(f => fs.existsSync(f)) : retailInputs),
 ]) {
   if (fs.existsSync(depFile)) hash.update(depFile).update(digest(depFile));
 }

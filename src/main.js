@@ -38,7 +38,7 @@ import { createPredictiveWorldStreamer, SPATIAL_REGIONS } from './core/world-str
 import { createBackgroundLoadingPipeline } from './core/background-loader.js';
 import { initDom } from './core/dom.js';
 import { dropJakartaMeshes } from './world/landmarks/yogya/drop-jakarta.js';
-import { IS_YOGYA } from './city.js';
+import { IS_KOTA, IS_YOGYA } from './city.js';
 import { beginBoot, releaseBoot, resetBootGuard, createBootLog, readBootLog, BOOT_LOG_KEY, crashGuardApplies } from './core/boot-guard.js';
 import { initOsmData } from './data/osm-runtime.js';
 import { assetManager } from './core/asset-manager.js';
@@ -799,7 +799,7 @@ async function boot() {
       loaderPipeline.beginStage('stage1_central', `Mengunduh arsitektur ${CENTRE}…`);
       // Speculative downloads only. The streamer owns retries and failure reporting.
       if (!IS_YOGYA) void Promise.allSettled([import('./world/landmarks/stage1-west.js'), import('./world/landmarks/stage1-south.js')]);
-      const centralMod = await step('loadCentralChunk', () => IS_YOGYA ? import('./world/landmarks/yogya/stage1-yogya.js') : import('./world/landmarks/stage1-central.js'));
+      const centralMod = await step('loadCentralChunk', () => IS_YOGYA ? (IS_KOTA ? import('./world/landmarks/yogya/stage1-yogya.js') : import('./world/landmarks/yogya/stage1-diy.js')) : import('./world/landmarks/stage1-central.js'));
       loaderPipeline.updateStage('stage1_central', 0.12, `Membangun arsitektur ${CENTRE}…`);
       // On desktop, defer LMK flush into tailStage1Tasks' single `lmkFlushStage1` so Central + Monas/HI Plazas + APL/JPO + KS Tubun
       // merge into 1 unified spatial batch per 1024m cell (cuts ~650-900 duplicate draw calls across street & overview zooms!).

@@ -9,7 +9,8 @@
  */
 
 import { resolveDpr } from './dpr.js';
-import { IS_YOGYA, LITE, LITE_FLEET, LITE_KOTAGEDE, YOGYA_FLEET_MIX } from '../city.js';
+import { IS_KOTA, IS_YOGYA, LITE, LITE_FLEET, LITE_KOTAGEDE, MAP, YOGYA_FLEET_MIX } from '../city.js';
+import { YOGYA_MAPS } from '../data/yogya-maps.js';
 
 const UA = navigator.userAgent || '';
 const PLAT = navigator.platform || '';
@@ -320,7 +321,7 @@ export function createConfig(gpu) {
     pitch: Math.atan(1 / Math.SQRT2),
     frustumH: 900,
     zoom: { min: 0.18, max: 36, start: 1.5 },
-    start: LITE_KOTAGEDE ? [110.39845, -7.82960] : IS_YOGYA ? [110.367069, -7.782912] : [106.82714, -6.17539],
+    start: LITE_KOTAGEDE ? [110.39845, -7.82960] : IS_YOGYA && !IS_KOTA ? YOGYA_MAPS[MAP].places[0].slice(1, 3) : IS_YOGYA ? [110.367069, -7.782912] : [106.82714, -6.17539],
     yaw: Math.PI / 4,
     hour: 8,
     shadow: mobileLite ? (mobileUltra ? 1024 : (gpu.isIPad ? 1536 : 1024)) : T4(1024, 1536, 2048, 3072),

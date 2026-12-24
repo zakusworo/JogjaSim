@@ -12,7 +12,7 @@ import { createRailCrossingSystem } from '../rail-crossings.js';
 import { buildIndonesianTrainAssets } from '../train-models.js';
 import { attachCpuDropOnUpload } from '../../world/tile-stream-manager.js';
 import { JAKARTA_RAIL_SERVICES } from '../../world/arch/rail-station-frame.js';
-import { IS_YOGYA } from '../../city.js';
+import { IS_KOTA, IS_YOGYA } from '../../city.js';
 import { ELECTRIFIED_FROM_X, TUGU_THROAT, YOGYA_CORRIDORS, YOGYA_RAIL_SERVICES, YOGYA_STATIONS } from '../../world/landmarks/yogya/rail-plan.js';
 import { stepRailKinematics } from '../unified-agent-kernel.js';
 
@@ -100,7 +100,7 @@ const RAIL_STATIONS = [];
   };
   const GAMBIR_THROUGH_TRACKS = new Set(['w1311268015', 'w1311268016']);
   const anyNode = ([x, z]) => rNodes.reduce((b, nd, i) => { const d = Math.hypot(nd.x - x, nd.z - z); return d < b[0] ? [d, i] : b; }, [30, -1])[1];
-  const CORR_SPECS = IS_YOGYA ? YOGYA_CORRIDORS : [
+  const CORR_SPECS = IS_YOGYA ? (IS_KOTA ? YOGYA_CORRIDORS : []) : [
     /* Viaduk Layang Utara-Selatan: KRL Bogor (Jalur 2 & 3 sepur lurus ekspres Gambir) + KAI Jarak Jauh Eksekutif (Jalur 1 & 4 peron Terminal Gambir!) */
     { name: 'Bogor-A',       a: [1185, 1201],  b: [310, -1985],  yg: 1, kaiMix: false, kaiOnly: false, nTrains: 2 },
     { name: 'Bogor-B',       a: [306, -1985],  b: [1185, 1207],  yg: 1, kaiMix: false, kaiOnly: false, nTrains: 2 },
@@ -251,7 +251,7 @@ const RAIL_STATIONS = [];
       byN['KAI-Gambir-SB'].sharedTrunkCorr = byN['Bogor-B']; byN['KAI-Gambir-SB'].sharedTrunkMode = 'gambir_bypass';
     }
   }
-  if (IS_YOGYA) {
+  if (IS_KOTA) {
     const [kaE, kaW, krlE, krlW] = YOGYA_CORRIDORS.map(s => MAIN.find(c => c.corrName === s.name));
     if (kaE && krlE) { // both run from the station throat to the eastern edge
       kaE.sharedTrunkCorr = krlE; krlE.sharedTrunkCorr = kaE; kaE.sharedTrunkMode = krlE.sharedTrunkMode = 'end'; kaE.trunkLen = krlE.trunkLen = 3980;
@@ -270,7 +270,7 @@ const RAIL_STATIONS = [];
     RAIL_STATIONS.push({ name: name || 'Stasiun', x: pt[0], y, z: pt[1], kind, services, ...(extra || {}) });
   };
   /* Stasiun resmi dengan koordinat pusat peron/kanopi 3D terverifikasi! */
-  if (IS_YOGYA) for (const [n, at] of YOGYA_STATIONS) addStn(n, at, ['krl', 'kai'], 'kai', 1.5, { capacity: 600, area: 7000 });
+  if (IS_KOTA) for (const [n, at] of YOGYA_STATIONS) addStn(n, at, ['krl', 'kai'], 'kai', 1.5, { capacity: 600, area: 7000 });
   addStn('Stasiun Juanda', juandaXZ, ['krl'], 'krl', 10.2);
   addStn('Stasiun Gambir', gambirXZ, ['kai'], 'kai', 10.2, { capacity: 520, area: 6500 });
   addStn('Stasiun Gondangdia', [570.5, 271.4], ['krl'], 'krl', 10.2);

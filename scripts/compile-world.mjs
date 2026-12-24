@@ -8,12 +8,14 @@ import { compileCityBakes } from './world-compiler/city-bakes.mjs';
 
 const EXPANDED = process.argv.includes('--expanded');
 const CANONICAL = process.argv.includes('--canonical');
-const YOGYA = process.argv.includes('--yogya');
-const DEM_PATHS = YOGYA ? ['public/data/yogya-dem.json'] : ['public/data/jakarta-dem.json', 'public/data/jakarta-jaksel-dem.json'];
-const VARIANT = YOGYA ? 'yogya' : CANONICAL ? 'canonical' : EXPANDED ? 'expanded' : 'core';
+const MAP_ARG = process.argv.find(a => a === '--yogya' || a.startsWith('--yogya='));
+// `--yogya` is the main map; `--yogya=<key>` one of the separate maps in src/data/yogya-maps.js.
+const YOGYA = Boolean(MAP_ARG), YOGYA_PACK = MAP_ARG?.includes('=') ? `yogya-${MAP_ARG.split('=')[1]}` : 'yogya';
+const DEM_PATHS = YOGYA ? [`public/data/${YOGYA_PACK}-dem.json`] : ['public/data/jakarta-dem.json', 'public/data/jakarta-jaksel-dem.json'];
+const VARIANT = YOGYA ? YOGYA_PACK : CANONICAL ? 'canonical' : EXPANDED ? 'expanded' : 'core';
 const variantFile = (base, ext) => VARIANT === 'core' ? `${base}.${ext}` : `${base}-${VARIANT}.${ext}`;
 if (EXPANDED) execFileSync(process.execPath, ['scripts/compile-fusion-expansion.mjs'], { stdio: 'inherit' });
-execFileSync(process.execPath, ['scripts/compile-parcels.mjs', '--if-stale'].concat(EXPANDED ? ['--expanded'] : []).concat(CANONICAL ? ['--canonical'] : []).concat(YOGYA ? ['--yogya'] : []), { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/compile-parcels.mjs', '--if-stale'].concat(EXPANDED ? ['--expanded'] : []).concat(CANONICAL ? ['--canonical'] : []).concat(YOGYA ? [MAP_ARG] : []), { stdio: 'inherit' });
 const DATA_PATH = path.join('public/compiled', variantFile('world', 'json.gz'));
 const OUT_DIR = 'public/compiled';
 const MANIFEST_PATH = path.join(OUT_DIR, variantFile('manifest', 'json'));

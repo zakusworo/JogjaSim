@@ -1,4 +1,4 @@
-import { inLiteCore, LITE } from '../../../city.js';
+import { inLiteCore, IS_KOTA, LITE } from '../../../city.js';
 
 /**
  * Stadion Kridosono, 1938. The oval wall and pitch follow OSM; wall height, stand, painted panels, pool and sports hall
@@ -11,7 +11,7 @@ export const YOGYA_KRIDOSONO = {
 };
 /** Pool and stand [x0, x1, z0, z1]: no scattered trees or shrubs here. */
 export const KRIDO_CLEAR = [6159, 6194, 497, 538];
-export const inKridoClear = (x, z) => x > KRIDO_CLEAR[0] && x < KRIDO_CLEAR[1] && z > KRIDO_CLEAR[2] && z < KRIDO_CLEAR[3];
+export const inKridoClear = (x, z) => IS_KOTA && x > KRIDO_CLEAR[0] && x < KRIDO_CLEAR[1] && z > KRIDO_CLEAR[2] && z < KRIDO_CLEAR[3];
 /** OSM w286234164 (stadium) and w1073644988 (pitch), world metres. */
 export const KRIDO_RING = [[6174, 555.5], [6187, 496], [6188.5, 491], [6191, 480], [6194.5, 473.5], [6198.5, 468], [6203, 463], [6208, 460], [6214.5, 456.5], [6219, 455], [6223, 454.5], [6228, 454], [6232.5, 454], [6236.5, 455], [6242.5, 456.5], [6293, 469], [6300, 472], [6306.5, 475.5], [6311.5, 480], [6315.5, 485.5], [6318.5, 491], [6321, 497], [6322.5, 502.5], [6322.5, 510], [6305, 589.5], [6302, 598], [6298.5, 603.5], [6294.5, 608.5], [6288.5, 613], [6281.5, 616.5], [6275, 619.5], [6268.5, 621], [6260, 622.5], [6251, 622], [6199, 609.5], [6192, 606.5], [6185.5, 602.5], [6180, 596.5], [6176.5, 591.5], [6174, 586], [6173, 580], [6172, 571.5], [6173, 563]];
 export const KRIDO_PITCH = [[6201.5, 584], [6268.5, 600], [6293.5, 497.5], [6226, 481.5]];

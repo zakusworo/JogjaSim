@@ -2,10 +2,14 @@
  * Yogyakarta names for the HUD, the loader and the traffic model.
  * Positions are world metres read from OSM features (Tugu Pal Putih = 5451, 3.5).
  */
+import { IS_KOTA, IS_YOGYA, MAP } from '../city.js';
+import { mapXZ, YOGYA_MAPS } from './yogya-maps.js';
+
 const ll = (x, z) => [110.36706 + (x - 5450) / 110290, -7.78288 - z / 110594];
 
 /* key, name, lon, lat, priority */
-export const YOGYA_MACRO_AREAS = [
+const other = IS_YOGYA && !IS_KOTA ? YOGYA_MAPS[MAP] : null; // a separate map takes its names from the registry
+export const YOGYA_MACRO_AREAS = other ? other.places.map(([n, lon, lat], i) => [`p${i}`, n, lon, lat, i ? 3 : 5]) : [
   ['tugu', 'Tugu · Jetis', ...ll(5451, -60), 5],
   ['malioboro', 'Malioboro', ...ll(5330, 1200), 5],
   ['kraton', 'Kraton', ...ll(5110, 2720), 5],
@@ -19,7 +23,7 @@ export const YOGYA_MACRO_AREAS = [
 ];
 
 /* title, subtitle, lon, lat, anchor height (m), macro area, priority */
-export const YOGYA_AREA_LABELS = [
+export const YOGYA_AREA_LABELS = other ? other.places.map(([n, lon, lat], i) => [n, other.name, lon, lat, 14, `p${i}`, 3]) : [
   ['Tugu Pal Putih', 'Simpang Tugu', ...ll(5451, 3), 15, 'tugu', 3],
   ['Stasiun Yogyakarta', 'Stasiun Tugu', ...ll(5060, 730), 12, 'malioboro', 3],
   ['Jalan Malioboro', 'Malioboro Mall', ...ll(5380, 1150), 20, 'malioboro', 3],
@@ -45,7 +49,7 @@ export const YOGYA_AREA_LABELS = [
 ];
 
 /** Congestion magnets. Zones select the time-of-day profile already defined in traffic.js. */
-export const YOGYA_TRAFFIC_HOTSPOTS = [
+export const YOGYA_TRAFFIC_HOTSPOTS = other ? [{ p: mapXZ(MAP, ...other.places[0].slice(1, 3)), r: 420, m: 2.5, zone: 'monas' }] : [
   { p: [5451, 3], r: 380, m: 6.6, zone: 'hi' }, // Simpang Tugu
   { p: [5330, 850], r: 420, m: 6.8, zone: 'ta' }, // Stasiun Tugu, Jalan Pasar Kembang, Malioboro north
   { p: [5250, 1980], r: 460, m: 7.0, zone: 'ta' }, // Titik Nol, Jalan Ahmad Yani, Jalan Senopati

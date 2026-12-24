@@ -108,6 +108,8 @@ function reserveApron(b,index,street) {
 /** Yogyakarta: OSM shops and food places, plus Overture places once scripts/yogya/fetch-places.py has run. */
 export const yogyaRetailInputs=['sites/yogya/osm-pois.json.gz','sites/yogya/overture-places.json.gz'];
 function retailSources(raw,yogya) {
+  const own=yogya && raw.find(r=>r.k==='poi'); // the separate maps carry their own named places
+  if (own) return {dir:{branches:[],directory:[]},ov:{places:[]},points:own.d,q:raw[0].q,ts:raw[0].ts};
   if (yogya) {
     const [poiFile,placesFile]=yogyaRetailInputs, osm=load(poiFile);
     return {dir:{branches:[],directory:[]},ov:existsSync(placesFile)?load(placesFile):{places:[]},points:osm.d,q:osm.q,ts:osm.ts};

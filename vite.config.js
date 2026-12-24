@@ -1,3 +1,4 @@
+import { YOGYA_MAPS } from './src/data/yogya-maps.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -237,9 +238,13 @@ function buildStaticAssetPlan(rootDir) {
         }
       }
     }
-    // Yogyakarta world, the default city of this build (src/city.js)
-    for (const f of ['world', 'parcels', 'parcels-evidence', 'core-bakes', 'wind-8dir']) {
-      addAsset(`compiled/${f}-yogya${f === 'world' ? '.json.gz' : '.bin.gz'}`, path.join(compiledDir, `${f}-yogya${f === 'world' ? '.json.gz' : '.bin.gz'}`), 'compiled');
+    // Yogyakarta, the default city of this build, and its separate maps (src/data/yogya-maps.js)
+    for (const key of Object.keys(YOGYA_MAPS)) {
+      const pack = key === 'kota' ? 'yogya' : `yogya-${key}`;
+      for (const f of ['world', 'parcels', 'parcels-evidence', 'core-bakes', 'wind-8dir']) {
+        const file = `${f}-${pack}${f === 'world' ? '.json.gz' : '.bin.gz'}`;
+        if (key === 'kota' || fs.existsSync(path.join(compiledDir, file))) addAsset(`compiled/${file}`, path.join(compiledDir, file), 'compiled');
+      }
     }
     if (includeCanonical) {
       for (const f of ['world-canonical.json.gz', 'parcels-canonical.bin.gz', 'parcels-evidence-canonical.bin.gz', 'core-bakes-canonical.bin.gz', 'wind-8dir-canonical.bin.gz']) {
@@ -406,7 +411,7 @@ const jaksimContentAddressedAssetsPlugin = {
     const distCompiled = path.join(outDir, 'compiled');
     if (fs.existsSync(distCompiled)) {
       for (const f of fs.readdirSync(distCompiled)) {
-        if (/^(manifest|parcels-meta)(-yogya)?\.json$/.test(f)) continue;
+        if (/^(manifest|parcels-meta)(-yogya(-[a-z]+)?)?\.json$/.test(f)) continue;
         rmForce(path.join('compiled', f));
       }
     }
