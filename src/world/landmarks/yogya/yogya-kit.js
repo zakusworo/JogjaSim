@@ -10,11 +10,13 @@ export function yogyaKit(ctx) {
     white: solid('ygWhite', 0xe9e4d6), cream: solid('ygCream', 0xe4d6b0), green: solid('ygGreen', 0x1f4d3a, 0.5),
     gold: solid('ygGold', 0xc79a3a, 0.34, 0.6), red: solid('ygRed', 0x7d2a22, 0.6), stone: solid('ygStone', 0x5a5c5e, 0.8),
     floor: solid('ygFloor', 0xb9b0a0, 0.5), dark: solid('ygDark', 0x2a2a28, 0.5), teak: solid('ygTeak', 0x6a4328, 0.66),
-    genteng: solid('ygGenteng', 0x7c412e, 0.84), sirap: solid('ygSirap', 0x4d4a48, 0.84),
+    genteng: solid('ygGenteng', 0x74371f, 0.92), sirap: solid('ygSirap', 0x4d4a48, 0.84),
     orange: solid('ygOrange', 0xc4581f, 0.6), ruin: solid('ygRuin', 0xb99a82, 0.86),
     brick: solid('ygBrick', 0x8f5138, 0.88), weathered: solid('ygWeathered', 0xa8937a, 0.88), tile: solid('ygTile', 0xb0521f, 0.84), pave: solid('ygPave', 0x77787a, 0.86), moat: solid('ygMoat', 0x3f5248, 0.12),
-    zinc: solid('ygZinc', 0x702c26, 0.72, 0.04), // painted corrugated sheet on Pagelaran and the tratag
+    zinc: solid('ygZinc', 0x6c2418, 0.8, 0.04), // painted corrugated sheet on Pagelaran and the tratag
   };
+  /** Matte roof cover coloured per vertex. */
+  const tint = archSolidPBR(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94, metalness: 0 }), 'ygTint', { scale: 0.42, wetK: 0.2 });
   const put = (mat, g, fid) => LMK.put(mat, g, fid);
   /** Small part that light mode must keep; the engine drops parts under about 2 m there. */
   const keep = (mat, g, fid) => LMK.put(mat, g, fid, { keepMacro: true });
@@ -36,8 +38,20 @@ export function yogyaKit(ctx) {
     return tris(pts);
   };
 
+  /** Square bar between two points, for roof ridges. */
+  const bar = (a, b, w) => {
+    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), g = new THREE.BoxGeometry(w, w, d.length());
+    return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize())).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+  };
+  /** Coloured ridges over the four corners of a roof tier, and along its top when `ridge` is set. */
+  const hipBars = (fr, cu, cv, U0, V0, y0, U1, V1, y1, fid, hex, ridge) => {
+    const p = (s, t, U, V, y) => fr.P3(cu + s * U, cv + t * V, y + 0.06);
+    for (const s of [-1, 1]) for (const t of [-1, 1]) LMK.putC(ctx.stallLM, bar(p(s, t, U0, V0, y0), p(s, t, U1, V1, y1), 0.3), fid, hex);
+    if (ridge) LMK.putC(ctx.stallLM, box(fr, cu, cv, y1 - 0.1, 2 * U1 + 0.4, 0.4, 2 * V1 + 0.4), fid, hex);
+  };
+
   /** Javanese roof on an oriented box. Returns the top height. */
-  const javaRoof = (o, fid, { kind, yEave, yTop, over = 1.1, tiers = 3, trim = M.gold, mat = M.genteng, clere = M.white }) => {
+  const javaRoof = (o, fid, { kind, yEave, yTop, over = 1.1, tiers = 3, trim = M.gold, mat = M.genteng, clere = M.white, hips }) => {
     const cu = (o.u0 + o.u1) / 2, cv = (o.v0 + o.v1) / 2, U = o.L / 2 + over, V = o.W / 2 + over, H = yTop - yEave;
     // Closed underside, so the eave never shows the sky through the roof.
     put(M.teak, box(o, cu, cv, yEave - 0.14, 2 * U - 0.3, 0.14, 2 * V - 0.3), fid);
@@ -62,10 +76,12 @@ export function yogyaKit(ctx) {
       const kU = U - S * 0.56, kV = V - S * 0.56, ym = yEave + H * 0.36, r = S * 0.05;
       put(mat, slope(o, cu, cv, U, V, yEave, kU, kV, ym), fid);
       put(mat, slope(o, cu, cv, kU, kV, ym, long ? Math.max(r, kU - kV * 0.72) : r, long ? r : Math.max(r, kV - kU * 0.72), yTop), fid);
+      if (hips) { hipBars(o, cu, cv, U, V, yEave, kU, kV, ym, fid, hips); hipBars(o, cu, cv, kU, kV, ym, long ? Math.max(r, kU - kV * 0.72) : r, long ? r : Math.max(r, kV - kU * 0.72), yTop, fid, hips, true); }
     } else {
       const m = 0.42, ym = yEave + H * 0.34, uM = U - S * m, vM = V - S * m;
       put(mat, slope(o, cu, cv, U, V, yEave, uM, vM, ym), fid);
       put(mat, slope(o, cu, cv, uM, vM, ym, long ? uM - vM * 0.9 : 0.12, long ? 0.12 : vM - uM * 0.9, yTop), fid);
+      if (hips) { hipBars(o, cu, cv, U, V, yEave, uM, vM, ym, fid, hips); hipBars(o, cu, cv, uM, vM, ym, long ? uM - vM * 0.9 : 0.12, long ? 0.12 : vM - uM * 0.9, yTop, fid, hips, true); }
     }
     const ridge = long ? Math.max(0.6, 2 * (U - V)) : Math.max(0.6, 2 * (V - U));
     put(trim, box(o, cu, cv, yTop - 0.12, long ? ridge : 0.34, 0.34, long ? 0.34 : ridge), fid);
@@ -109,6 +125,7 @@ export function yogyaKit(ctx) {
         put(M.gold, cyl(x, z, eave - 0.62, 0.3, 0.17, 0.3, 8), fid);
       }
       put(lampLM, box(o, cu, cv, eave - 0.9, 0.7, 0.55, 0.7), fid);
+      if (p.glass) for (const e of edges(offR(ring, -0.3), 1.5)) { put(ctx.winIstana, box(e.fr, e.l / 2, 0, P, e.l, eave - P - 0.7, 0.08), fid); for (let i = 0, n = Math.max(1, Math.round(e.l / 3)); i <= n; i++) put(M.green, box(e.fr, i * e.l / n, 0, P, 0.14, eave - P - 0.5, 0.16), fid); }
     } else {
       put(M.white, ext([offR(ring, -0.35)], P, eave), fid);
       for (const e of edges(ring, 2.4)) {
@@ -119,7 +136,7 @@ export function yogyaKit(ctx) {
         }
       }
     }
-    FT[fid].top = javaRoof(o, fid, { kind: p.roof, tiers: p.tiers, yEave: eave, yTop: top, trim, clere: M[p.clere], mat: M[p.tone] || (p.roof === 'tajug' ? M.sirap : M.genteng) }) + 1;
+    FT[fid].top = javaRoof(o, fid, { kind: p.roof, tiers: p.tiers, yEave: eave, yTop: top, trim, clere: M[p.clere], mat: M[p.tone] || (p.roof === 'tajug' ? M.sirap : M.genteng), hips: p.hips }) + 1;
     if (p.porch) porch(b, p.porch, P, eave);
   };
 
@@ -172,5 +189,5 @@ export function yogyaKit(ctx) {
     FT[fid].top = p.h + 2;
   };
   const extent = (ring, k) => Math.max(...ring.map(q => q[k])) - Math.min(...ring.map(q => q[k]));
-  return { M, put, keep, slope, wallBox, javaRoof, hall, colonial, frame };
+  return { M, tint, put, keep, slope, wallBox, javaRoof, hall, colonial, frame };
 }

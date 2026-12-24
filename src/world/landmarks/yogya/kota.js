@@ -123,6 +123,20 @@ function balairung(ctx, { M, put, frame }, b, p) {
       for (const y of [G + 0.35, (G + E) / 2 + 0.35]) put(M.cream, box(e.fr, (i + 0.5) * s, -1.05, y, s - 0.5, 0.8, 0.1), fid);
     }
   }
+  // West wing: the ground floor opens behind round stone columns.
+  const [pa, pc] = p.front, nx = pc[1] - pa[1], nz = pa[0] - pc[0], nl = Math.hypot(nx, nz), west = [(pa[0] - pc[0]) / nl, (pa[1] - pc[1]) / nl];
+  for (const e of edges(ring, 18)) if (e.n[0] * west[0] + e.n[1] * west[1] > 0.8) for (let i = 0, n = Math.round(e.l / 4.2); i <= n; i++) { const [x, z] = e.fr.P(i * e.l / n, -1.5); put(M.stone, cyl(x, z, -0.1, G + 0.1, 0.55, 0.5, 12), fid); }
+  // Court side: rows of small windows, and a tall latticed window behind the hall.
+  const court = rings.slice(1).flatMap(rg => edges(rg, 6)), mid = [(pa[0] + pc[0]) / 2, (pa[1] + pc[1]) / 2], hall = court.map(e => ({ e, d: Math.hypot((e.a[0] + e.b[0]) / 2 - mid[0], (e.a[1] + e.b[1]) / 2 - mid[1]) + (e.l < 14 ? 1e3 : 0) })).sort((q, r) => q.d - r.d)[0]?.e;
+  for (const e of court) {
+    const n = Math.max(1, Math.round(e.l / 3.8)), s = e.l / n; put(M.white, box(e.fr, e.l / 2, -0.12, G, e.l, 0.3, 0.3), fid); put(M.white, box(e.fr, e.l / 2, -0.25, E - 0.4, e.l, 0.35, 0.6), fid);
+    for (let i = 0; i < n; i++) for (const y of [PL + 0.9, G + 1, (G + E) / 2 + 1]) if (e !== hall || Math.abs((i + 0.5) * s - e.l / 2) > 8) { put(M.dark, box(e.fr, (i + 0.5) * s, -0.02, y, 1.7, 1.9, 0.12), fid); put(M.white, box(e.fr, (i + 0.5) * s, -0.14, y - 0.16, 2, 0.14, 0.26), fid); }
+  }
+  if (hall) {
+    const u = hall.l / 2, w = Math.min(12, hall.l - 3), y = G + 0.6, h = E - G - 1.6; LMK.put(ctx.winIstana, box(hall.fr, u, -0.03, y, w, h, 0.1), fid, { keepMacro: true });
+    for (let i = 0; i <= 8; i++) put(M.white, box(hall.fr, u + (i / 8 - 0.5) * w, -0.16, y, 0.2, h, 0.28), fid); for (let i = 0; i <= 5; i++) put(M.white, box(hall.fr, u, -0.16, y + i * h / 5 - 0.1, w + 0.2, 0.2, 0.28), fid);
+    const [sx, sz] = hall.fr.P(u, 4); put(M.stone, cyl(sx, sz, p.h - 0.6, 2.6, 0.5, 0.36, 8), fid); put(M.gold, cyl(sx, sz, p.h + 2, 3.6, 0.22, 0.03, 8), fid);
+  }
   // Hipped roof over the wings only, so the court stays open.
   const seg = (q, a, c) => { const L2 = (c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2 || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * (c[0] - a[0]) + (q[1] - a[1]) * (c[1] - a[1])) / L2)); return Math.hypot(q[0] - a[0] - t * (c[0] - a[0]), q[1] - a[1] - t * (c[1] - a[1])); };
   const far = q => Math.min(...ring.map((a, i) => seg(q, a, ring[(i + 1) % ring.length])));

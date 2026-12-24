@@ -36,6 +36,16 @@ Status tags follow `_TEMPLATE.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`
 | 23 | Wikimedia Commons (Panoramio) | aerial | 2010 | `File:Stadion Kridosono - panoramio.jpg` | `OBSERVED` | Painted wall, stand, sports hall, pool, trees. The place may have changed since |
 | 24 | Wikipedia | text | - | [Kridosono Stadium](https://en.wikipedia.org/wiki/Kridosono_Stadium), [Stadion Kridosono](https://id.wikipedia.org/wiki/Stadion_Kridosono) | `VERIFIED` | Opened 1938; a stand for 600 with changing rooms below |
 | 25 | Wikipedia | text | - | [Stasiun Yogyakarta](https://id.wikipedia.org/wiki/Stasiun_Yogyakarta) | `VERIFIED` | Art deco front of the late 1920s |
+| 26 | Wikimedia Commons | street | 1896 to 2024 | `File:KITLV 4164 - Kassian Céphas - Bangsal Kent Jana, the great pendopo in the Kraton of the Sultan of Yogyakarta - Around 1896.tif`, `File:Gedung Museum HB IX Karaton Yogyakarta.jpg`, `File:Gedhong kaca, museum sultan hamengkubuwono IX, kraton yogyakarta.jpg`, `File:Bangsal Kamandhungan Kidul.jpg`, `File:Bangsal Pagelaran of the Kraton of Yogyakarta.jpg`, `File:Bangsal Sitihinggil of the Kraton of Yogyakarta.jpg`, `File:Kalamakara at the Entrance of the Yogyakarta Palace.jpg`, `File:Keraton Ngayogyakarta.jpg`, `File:Kraton Ngayogyakarta Hadiningrat, Yogyakarta, Indonesia, 20220818 1003 8888.jpg`, `File:Kraton of Yogyakarta 01.jpg`, `File:Kraton of Yogyakarta 03.jpg`, `File:Kraton of Yogyakarta 05.jpg`, `File:Kraton of Yogyakarta 07.jpg`, `File:Kraton of Yogyakarta 09.jpg`, `File:Kraton of Yogyakarta 2017-08-03 (1).jpg`, `File:Kraton of Yogyakarta 2017-08-03 (12).jpg`, `File:Kraton of Yogyakarta 2017-08-03 (20).jpg`, `File:Kraton of Yogyakarta 2017-08-03 (30).jpg`, `File:Kraton of Yogyakarta 2017-08-03 (45).jpg`, `File:Front view of Sasono Hinggil Dwi Abad in the evening.jpg` (CC BY 2.0, CC BY-SA 4.0, CC0, Public domain) | `OBSERVED` | Kraton halls, courts, Kencana, Siti Hinggil, museum |
+| 27 | Wikimedia Commons | street | 2020 to 2025 | `File:Balairung Universitas Gadjah Mada (1).jpg`, `File:Gedung Pusat Universitas Gadjah Mada (1).jpg`, `File:North Side Facade of Balairung UGM.jpg`, `File:South Side Facade of Balairung UGM.jpg`, `File:West Side of Balairung UGM.jpg`, `File:Park in the Middle of Balairung UGM Complex.jpg`, `File:Balairung Universitas Gadjah Mada.jpg` (CC BY 4.0, CC BY-SA 4.0, CC0) | `OBSERVED` | UGM: Balairung |
+| 28 | Wikimedia Commons | street | 2013 to 2026 | `File:Gedung Grha Sabha Pramana (GSP).jpg`, `File:Gedung Grha Sabha Pramana di Universitas Gadjah Mada.jpg`, `File:Pemandangan Graha ke FIB Universitas Gadjah Mada 2026-10-18.jpg`, `File:Masjid Kampus Universitas Gadjah Mada 2026 oleh Denas.jpg`, `File:Masjid Kampus Universitas Gadjah Mada.jpg`, `File:UGM Campus Mosque Minaret from the Entrance.jpg`, `File:Masjid Kampus UGM - panoramio.jpg` (CC BY 3.0, CC BY 4.0, CC BY-SA 4.0) | `OBSERVED` | UGM: Grha Sabha Pramana, campus mosque and minaret |
+| 29 | Wikimedia Commons | street | 2012 to 2025 | `File:Perpustakaan Universitas Gadjah Mada.png`, `File:Gedung sps1.jpg`, `File:Gedung sps2.jpg`, `File:Fakultas Filsafat UGM.jpg`, `File:Gedung Fakultas Filsafat UGM.jpg`, `File:Fakultas Ilmu Budaya UGM.jpg`, `File:FIB UGM.jpg`, `File:Fakultas Psikologi UGM.jpg`, `File:Pertamina Tower FEB UGM.jpg`, `File:Rumah Sakit Hewan - Prof. Soeparwi UGM.jpg` (CC BY-SA 4.0, CC0) | `OBSERVED` | UGM: library, graduate school, faculties, Pertamina Tower, animal hospital |
+| 30 | Wikimedia Commons | street | 2012 to 2026 | `File:State University of Yogyakarta rectorate building.jpg`, `File:Yogyakarta State University - Digital Library 02.jpg`, `File:Yogyakarta State University - Digital Library 01.jpg`, `File:UNY Graduate School.jpg`, `File:UNY 1.jpg` (CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0) | `OBSERVED` | UNY: rectorate, digital library, graduate school |
+| 31 | Wikimedia Commons | street | 2018 to 2025 | `File:Sanata Dharma University (1).jpg`, `File:Sanata Dharma University (3).jpg`, `File:Sanata Dharma University (5).jpg`, `File:Universitas Sanata Dharma.jpg`, `File:Perpustakaan Sanata Dharma.jpg`, `File:UAJY KAMPUS 2 THOMAS AQUINAS.jpg`, `File:UAJY KAMPUS 3 BONAVENTURA.jpg`, `File:Kampus 4 Santa Teresa UAJY.jpg`, `File:Masjid Kampus Universitas Ahmad Dahlan.jpg`, `File:Portrait with the Islamic Center Main Building in the Background (1).jpg` (CC BY-SA 4.0, CC0) | `OBSERVED` | Sanata Dharma, Atma Jaya, Ahmad Dahlan |
+| 32 | Wikimedia Commons | street | 1953 to 2026 | `File:Gereja Santo Fransiskus Xaverius.jpg`, `File:Gereja Fransiskus Xaverius Kidulloji.jpg`, `File:Kidulloji Church Exterior (1).JPG`, `File:Bintaran Church Exterior (3).JPG`, `File:Kota Baru Church of Yogyakarta, Kota Jogjakarta 200 Tahun, plate after page 88.jpg`, `File:Gondokusuman Protestant Church, Daerah Istimewa Jogjakarta (1953), p856.jpg`, `File:Gereja HKBP Yogyakarta.jpeg`, `File:Masjid Syuhada 2026 oleh Rahmatdenas.jpg`, `File:Yogyakarta Indonesia Syuhada-Mosque-01.jpg` (CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, Public domain) | `OBSERVED` | Churches and Masjid Syuhada |
+| 33 | Wikimedia Commons | street | 1956 to 2025 | `File:Museum perjuangan yogyakarta.png`, `File:Museum Perjuangan Yogyakarta.jpg`, `File:Front facade of Beringharjo Market (2021).jpg`, `File:Bagian depan Pasar Beringharjo.jpg`, `File:Inna Garuda 001.JPG`, `File:Hotel Inna Garuda, dekat Malioboro, Yogyakarta - panoramio.jpg`, `File:Melia Purosani Hotel, Yogyakarta - panoramio.jpg`, `File:Yogyakarta Java235.jpg`, `File:Yogyakarta Java238.jpg`, `File:Entrance to Pura Pakualaman Yogyakarta, Kota Jogjakarta 200 Tahun, plate before page 57.jpg`, `File:Foto Sejenak di Bangsal Sewotomo Puro Pakualaman.jpg`, `File:ARTJOG di Jogja National Museum.jpg` (CC BY 3.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0, Public domain) | `OBSERVED` | Museum Perjuangan, Beringharjo, Inna Garuda, Melia, Phoenix, Pakualaman, Jogja National Museum |
+| 34 | Web pages | text | - | [Grinnell College](https://vetter.sites.grinnell.edu/gamelan/?p=1684), [Kerajaan Nusantara](https://kerajaannusantara.com/en/yogyakarta-hadiningrat/principal-palace), [DPAD DIY](https://dpad.jogjaprov.go.id/article/news/download/dalem-prabayeksa-207), [UNESCO nomination](https://whc.unesco.org/document/195303), [The Traveling Colearner](https://thetravelingcolearner.blogspot.com/2017/10/part-7-jengkar-dalem.html) | `INFERRED` once matched to a footprint | Names of halls that OSM leaves blank |
+| 35 | Web pages | text | - | [UGRG UGM](https://ugrg.ft.ugm.ac.id/sglc-eric/sglc-eric-foe-ugm/) | `INFERRED` once matched to a footprint | SGLC |
 
 Photographs were used for proportions only. None is copied into the repository or used as a texture.
 
@@ -47,7 +57,12 @@ Photographs were used for proportions only. None is copied into the repository o
 | Bangsal Pagelaran | w337341514 | `VERIFIED` | 11.5 m `INFERRED` | North porch, white pediment, red sheet roof `OBSERVED` | Column count and spacing `INFERRED` |
 | Siti Hinggil, Tratag | w337344682, w337344683 | `VERIFIED` | `INFERRED` | Open hall `INFERRED` | Elevations `UNKNOWN` |
 | Bangsal Srimanganti | w337344702 (mapped as the dance venue) | `VERIFIED` | `INFERRED` | `INFERRED` | The name is `INFERRED` from its use |
-| Other Kraton halls | w337344707 to w610350310 | `VERIFIED` | `INFERRED` | `INFERRED` | Names left out on purpose until sourced |
+| Siti Hinggil terrace, stair and porch | around w337344683 | `INFERRED` | 1.5 m `INFERRED` | White openwork wall, lantern roof `OBSERVED` | Exact line of the wall |
+| Bangsal Kencana, Prabayeksa, Manis, Ponconiti, Kemagangan | w337344710, w337344709, w337344713, w337344692, w338498647 | `VERIFIED` | `INFERRED` | Dark shingle roofs with red ridges `OBSERVED` | Names matched to footprints by position: `INFERRED` |
+| Regol Donopratopo with two guardians | not mapped | `INFERRED`, within about 10 m | 8.6 m `INFERRED` | `OBSERVED` | Exact position |
+| Museum Sri Sultan HB IX, Bangsal Mandalasana, Museum Kereta | w338498055, w1249482374, w122965970 | `VERIFIED` | `INFERRED` | Glass walls, octagon, white front `OBSERVED` | Bandstand glass |
+| Other Kraton halls and houses | `KRATON_HALLS`, `KRATON_HOUSES` in `kraton.js` | `VERIFIED` | `INFERRED` | Court style `OBSERVED`, applied to each one `INFERRED` | Names left out on purpose until sourced. The places of Bangsal Trajumas and Gedhong Jene are not confirmed |
+| Kraton court ground | way 542298637 | `VERIFIED` | - | Sand `OBSERVED` | Some courts may be paved or planted |
 | Sasana Hinggil Dwi Abad | w338498648 | `VERIFIED` | 14 m `INFERRED` from source 4 | Steep joglo roof, white walls `OBSERVED` | Footprint match `INFERRED` from position |
 | Masjid Gedhe Kauman | w611384911, w1086011409 | `VERIFIED` | 20 m `INFERRED` | Three red roofs behind an open porch `OBSERVED` | Height |
 | Gate of Masjid Gedhe | w611384681 | `VERIFIED` | 8.2 m `INFERRED` | Semicircular gable, wings and clock `OBSERVED` | Lettering |
@@ -61,7 +76,7 @@ Photographs were used for proportions only. None is copied into the repository o
 | BNI 1946 | r6264058 | `VERIFIED` | 23 m `INFERRED` | `OBSERVED` | Tower position read from the plan's step; rear `UNKNOWN` |
 | Post office | w283720477 | `VERIFIED` | 17 m `INFERRED` | `OBSERVED` | Rear `UNKNOWN` |
 | De Javasche Bank | w283720504 | `VERIFIED` | 23 m `INFERRED` | Domed towers `OBSERVED` | Street front partly hidden in the photograph |
-| Balairung UGM | r2617237 | `VERIFIED` | 18 m `INFERRED` | Portico, arcade, galleries, roof `OBSERVED` | Court elevations `UNKNOWN` |
+| Balairung UGM | r2617237 | `VERIFIED` | 18 m `INFERRED` | Portico, arcade, galleries, roof, column-carried west wing, latticed court window `OBSERVED` | Other court walls `INFERRED` |
 | Pulo Kenanga | w610990852 | `VERIFIED` | 10.5 m `INFERRED` | `INFERRED` | No photograph used yet |
 | Masjid Gedhe Mataram, hall and porch | w594073322, w594073321 | `VERIFIED` | 12.5 and 7.6 m `INFERRED` | Porch, gable, balustrade and moat `OBSERVED`; three-step hall roof from source 15 | Which mapped building is hall and which is porch is `INFERRED` from source 15; moat width `INFERRED` |
 | Royal cemetery walls | w216214440 | Outline `VERIFIED`; inner walls `INFERRED` by fitting source 15 | 2.8 m `INFERRED` | Brick, coping, finials `OBSERVED` | Walls are left out where a mapped path or house stands on them |
@@ -92,6 +107,28 @@ City-wide rules that are guesses, not evidence:
 - Buses, coaches and container trucks are fewer than in Jakarta, motorbikes are more, and there are no bajaj (`src/city.js`).
 
 Walls are opened automatically where a mapped road crosses them (`scripts/yogya/compile-heritage.py`).
+
+## Campuses and City Icons (24 December 2026)
+
+Rows live in `src/world/landmarks/yogya/kampus-plan.js`. Footprints are OSM (`VERIFIED`); heights are floors times 3.5 to 4 m (`INFERRED`).
+
+| Building | OSM | Elevation | Open questions |
+|---|---|---|---|
+| Grha Sabha Pramana, campus mosque, minaret, Pertamina Tower, Fakultas Ilmu Budaya | w119054315, w265567214, w571860581, w258251880, w120393430 | `OBSERVED` | Rear sides |
+| UGM library, four blocks | w120383036, w1353420651, w1423902579, w1423902580, w1423902581 | Front `OBSERVED`; which block has which front `INFERRED` | - |
+| Graduate school, Filsafat, Psikologi, RS Hewan Soeparwi | w120381924, w120393620, w258251879, w612950346 | `OBSERVED` | - |
+| SGLC, TILC | w975622601, r20016757 | `INFERRED` | Facades |
+| UNY rectorate, digital library, graduate school | r20283705, w340169834, w340182395 | `OBSERVED` | - |
+| Sanata Dharma main building | w612930708 | `OBSERVED` | - |
+| Other UNY, UIN, Sanata Dharma, Ahmad Dahlan, Atma Jaya, UKDW, Widya Mataram, Janabadra, UTY, UST and further campus buildings | `kampus-data.js`, 200 m² and up | Campus style only, `INFERRED` | Every facade |
+| Churches Kidul Loji, Bintaran | w120690524, w120694131 | `OBSERVED` | Main roof of Kidul Loji: dark tile `INFERRED` from its lower roofs |
+| Churches Kotabaru, GKJ Gondokusuman | w120694129, w326922953 | `OBSERVED` from photographs of the 1950s | Later changes |
+| HKBP, Masjid Syuhada, Museum Perjuangan, Monumen Serangan Oemoem 1 Maret | w362024528, w121541920, w1152598568, w316773198 | `OBSERVED` | Rear sides |
+| Churches Kumetiran, Jetis, Pugeran, Baciro | w120694126, w120694128, w120694124, w610097825 | `UNKNOWN`, generic church | All |
+| Beringharjo, Grand Inna, Melia, Phoenix | w610114028, w314510849, w276154376, r21222851 | Street fronts `OBSERVED` | Rear sides |
+| Pura Pakualaman hall and gate | w610104457; the gate is not mapped | `OBSERVED` (gate from a 1956 photograph) | Gate position `INFERRED` on the mapped path |
+
+Not built, because the place or the footprint could not be confirmed: the UGM boulevard gate, Gedung Soegondo, the tower of the vocational school, the UIN mosque and the UAD campus 4 mosque. The main Atma Jaya campus lies east of the map.
 
 ## Outside The Current Map
 

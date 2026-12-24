@@ -53,6 +53,9 @@ def main():
         tags = el.get("tags", {})
         if tags.get("place") == "square" and tags.get("surface") == "sand":
             squares[wid] = {**el, "tags": {"name": tags.get("name", ""), "leisure": "recreation_ground"}}
+    # The courts of the Kraton are sand (photographs 2010 to 2024). OSM maps the palace outline without a surface tag.
+    palace = ways[542298637]
+    squares[542298637] = {**palace, "tags": {"name": palace["tags"].get("name:id", ""), "leisure": "recreation_ground"}}
     for key, area in osm.compile_jaksel(nodes, squares, {})["a"].items():
         area["t"] = "sq"
         got["a"][key] = area

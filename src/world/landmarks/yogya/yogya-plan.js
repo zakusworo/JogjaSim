@@ -6,6 +6,8 @@
  */
 import { YOGYA_KOTA } from './kota.js';
 import { YOGYA_KOTAGEDE } from './kotagede.js';
+import { YOGYA_KAMPUS } from './kampus-plan.js';
+import { KRATON_HALLS, KRATON_HOUSES } from './kraton.js';
 import { YOGYA_KRIDOSONO } from './kridosono.js';
 import { YOGYA_STASIUN } from './stasiun.js';
 
@@ -29,6 +31,12 @@ export const YOGYA_HALLS = {
   // Masjid Gedhe Kauman: tajug lambang teplok (three roofs) behind an open limasan serambi
   w611384911: { n: 'Masjid Gedhe Kauman', h: 20, roof: 'tajug', tiers: 3, tone: 'zinc', plinth: 1.1, trim: 'cream', t: 'mosque' },
   w1086011409: { n: 'Serambi Masjid Gedhe Kauman', h: 9.5, roof: 'limasan', open: true, tone: 'zinc', plinth: 1.0, grid: 4.6, trim: 'gold', t: 'mosque' },
+  // Kepatihan, the governor's compound on Malioboro, and the Sonobudoyo museum
+  w283413603: { n: 'Bangsal Kepatihan', h: 11, roof: 'joglo', open: true, plinth: 0.7, grid: 4.6, trim: 'green', t: 'government' },
+  w283412235: { n: 'Bangsal Kepatihan', h: 9.5, roof: 'limasan', plinth: 0.7, trim: 'green', t: 'government' },
+  w283412237: { n: 'Kantor Gubernur DIY', h: 10, roof: 'limasan', plinth: 0.7, trim: 'cream', t: 'government' },
+  w287421357: { n: 'Gedung Pameran Temporer Museum Sonobudoyo', h: 11, roof: 'limasan', plinth: 0.8, trim: 'teak', t: 'museum' },
+  ...KRATON_HALLS,
 };
 
 export { TUGU_AT } from '../../../city.js';
@@ -52,6 +60,8 @@ export const YOGYA_GATES = {
 };
 
 export const YOGYA_CURATION = Object.fromEntries([
+  ...Object.entries(YOGYA_KAMPUS).map(([id, p]) => [id, own(p.n, p.h, p.t || 'university', `${p.n}. ${p.style ? 'Gaya bangunan perkiraan.' : EST}`)]),
+  ...Object.entries(KRATON_HOUSES).map(([id, p]) => [id, own(p.n || 'Bangunan Kompleks Kraton Yogyakarta', p.h, p.t || 'palace', `${p.n || 'Fungsi bangunan belum dipastikan'}. ${EST}`)]),
   ...Object.entries({ ...YOGYA_KOTA, ...YOGYA_KOTAGEDE, ...YOGYA_STASIUN, ...YOGYA_KRIDOSONO }).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),
   ...Object.entries(YOGYA_HALLS).map(([id, p]) => [id, own(p.n || 'Bangunan Kompleks Kraton Yogyakarta', p.h, p.t || 'palace', `${p.n || 'Fungsi bangunan belum dipastikan'}. ${EST}`)]),
   ...Object.entries(YOGYA_GATES).map(([id, p]) => [id, own(p.n, 8, 'city_gate', `${p.n}. ${EST}`)]),
