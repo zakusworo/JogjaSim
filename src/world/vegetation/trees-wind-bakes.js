@@ -1,3 +1,4 @@
+import { inKridoClear } from '../landmarks/yogya/kridosono.js';
 import { frontLawnGuard } from '../landmarks/banteng-perwira-parcels.js';
 import { isImmanuelApproach } from '../landmarks/immanuel-gambir.js';
 import { ownsPemudaArt, blocksPemudaTree, PEMUDA_PARK } from '../pemuda-island-plan.js';
@@ -2400,7 +2401,7 @@ const WIDE_HIGHWAY_BAN_SP = new Set([0, 1, 6, 7, 10, 14]);
         clean.push(t);
       }
     }
-    TREES.length = 0; TREES.push(...clean);
+    TREES.length = 0; TREES.push(...clean.filter(t => !inKridoClear(t[0], t[1])));
     Object.assign(window.__treeClear, { finalDrop, finalPush, finalDownshift, kept: clean.length });
   }
 }
@@ -2817,7 +2818,7 @@ let _stage1TreesDone = false;
       if (protMode !== 3 && inStage1NoRect(px, pz)) continue;
       if (treeInPemuda(px,pz,sp,0,sc)) continue;
       if (gbkPlayingSurface.contains(px, pz, 1.15) || isGbkSouthParkingStrip(px,pz) || paninStalls(px,pz,.6)) continue;
-      if (isInOpenWater(px, pz, 0.90)) continue;
+      if (isInOpenWater(px, pz, 0.90) || inKridoClear(px, pz)) continue;
       /* Zero JPO Deck, Flyover Deck, Open-Water Overhang & Bus-Shelter Penetration for Stage-1 ground trees */
       const scGpuSt1 = computeTreeInstanceScale(0, hj(px, pz), sc || 1.0, isMonasZone(px, pz));
       const effCrSt1 = effectiveCrownRadius(sp0, scGpuSt1);

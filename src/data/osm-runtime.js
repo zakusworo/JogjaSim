@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { fetchCachedArrayBuffer, pruneAssetCache } from '../core/asset-cache.js';
 import { IS_YOGYA, LITE, LITE_KOTAGEDE, inLiteCore, worldVariant } from '../city.js';
+import { KRIDO_CLEAR } from '../world/landmarks/yogya/kridosono.js';
 import { assetManager } from '../core/asset-manager.js';
 
 async function fetchOsmOffThread(url, skipWorkerClone = false, onMetric = null, cacheOpts = {}) {
@@ -116,6 +117,7 @@ export async function initOsmData(ctx) {
   ctx.state.HIREC = null;
   const DX = {};
   const liteTrees = d => { const o = []; for (let i = 0; i < d.length; i += 4) if (inLiteCore([d[i], d[i + 1]], 0.5)) o.push(d[i], d[i + 1], d[i + 2], d[i + 3]); return o; };
+  if (IS_YOGYA) (ctx.CUSTOM_STERILE_RECTS ||= []).push(KRIDO_CLEAR);
   for (let i = 1; i < RAW.length; i++) {
     const r = RAW[i];
     if (r.siteRole === 'held' || r.siteRole === 'roof-child') continue;
