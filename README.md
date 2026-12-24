@@ -1,8 +1,26 @@
 # JogjaSim
 
+![Tugu Pal Putih in JogjaSim, with traffic circling the monument](docs/screenshots/yogya/tugu.jpg)
+
 A 3D simulation of central Yogyakarta that runs in the browser. It shows the city between UGM and the southern city wall at 1:1 scale, with traffic, trains, pedestrians, weather, day and night, and disasters.
 
 JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist (MIT). The engine, simulation, shaders and building kits are theirs. This fork replaces the city: new map data, landmarks, labels, buses and place names. The original README is in [docs/upstream/JAKSIM-README.md](docs/upstream/JAKSIM-README.md).
+
+## Landmarks
+
+| | |
+|---|---|
+| ![East front of Stasiun Tugu between its platform roofs](docs/screenshots/yogya/stasiun-tugu.jpg)<br>Stasiun Yogyakarta (Tugu) | ![A train crossing the bridge at Kewek](docs/screenshots/yogya/kewek.jpg)<br>Railway bridge at Kewek, over Kali Code |
+| ![Kridosono with its painted wall, stand and pool](docs/screenshots/yogya/kridosono.jpg)<br>Stadion Kridosono | ![The Titik Nol crossing](docs/screenshots/yogya/titik-nol.jpg)<br>Titik Nol, with BNI 1946 and the post office |
+| ![The presidential palace and its garden](docs/screenshots/yogya/gedung-agung.jpg)<br>Gedung Agung | ![Fort Vredeburg inside its walls](docs/screenshots/yogya/vredeburg.jpg)<br>Fort Vredeburg |
+| ![The three red roofs of Masjid Gedhe Kauman](docs/screenshots/yogya/masjid-gedhe-kauman.jpg)<br>Masjid Gedhe Kauman | ![The Kraton front hall beside the sand square](docs/screenshots/yogya/pagelaran.jpg)<br>Bangsal Pagelaran and Alun-Alun Utara |
+| ![The Kotagede mosque behind brick walls and tiered gates](docs/screenshots/yogya/kotagede.jpg)<br>Masjid Gedhe Mataram, Kotagede | ![UGM's Balairung around its court](docs/screenshots/yogya/balairung-ugm.jpg)<br>Balairung, UGM |
+
+The city around Malioboro and Kali Code, with the railway behind:
+
+![Rooftops around Malioboro and Kali Code](docs/screenshots/yogya/malioboro-code.jpg)
+
+All pictures are from the full map (`npm run play -- --full`) with the controls hidden. Footprints are real; most heights and many details are estimates.
 
 ## Run it
 
