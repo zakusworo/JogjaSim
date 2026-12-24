@@ -16,7 +16,7 @@ JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNi
 | ![The three red roofs of Masjid Gedhe Kauman](docs/screenshots/yogya/masjid-gedhe-kauman.jpg)<br>Masjid Gedhe Kauman | ![The Kraton front hall beside the sand square](docs/screenshots/yogya/pagelaran.jpg)<br>Bangsal Pagelaran and Alun-Alun Utara |
 | ![The Kotagede mosque behind brick walls and tiered gates](docs/screenshots/yogya/kotagede.jpg)<br>Masjid Gedhe Mataram, Kotagede | ![UGM's Balairung around its court](docs/screenshots/yogya/balairung-ugm.jpg)<br>Balairung, UGM |
 | ![Dark and red roofs around the sand courts of the Kraton](docs/screenshots/yogya/kraton.jpg)<br>The Kraton courts | ![The broad stepped roof of Grha Sabha Pramana](docs/screenshots/yogya/grha-sabha-pramana.jpg)<br>Grha Sabha Pramana, UGM |
-| ![The UNY rectorate behind its clock tower](docs/screenshots/yogya/uny-rektorat.jpg)<br>Rectorate, UNY | ![A giant horned monster among the roofs near Malioboro](docs/screenshots/yogya/kaiju.jpg)<br>The 140 m monster near Malioboro |
+| ![The UNY rectorate behind its clock tower](docs/screenshots/yogya/uny-rektorat.jpg)<br>Rectorate, UNY | ![Masjid Syuhada with its green roof and white dome](docs/screenshots/yogya/masjid-syuhada.jpg)<br>Masjid Syuhada, Kotabaru |
 
 The city around Malioboro and Kali Code, with the railway behind:
 
@@ -70,9 +70,13 @@ Hand-built landmarks: Tugu Pal Putih, the Kraton halls and its city wall, Plengk
 
 On the campuses of UGM, UNY, UIN Sunan Kalijaga, Sanata Dharma and others, about 600 buildings have their own shape. Those with a known photograph follow it: Grha Sabha Pramana, the campus mosque, the Pertamina Tower, the UGM library, the UNY rectorate. The rest get the walls, roof colour and facade type of their campus, which is a guess. In the city: the Kidul Loji, Bintaran, Kotabaru and Gondokusuman churches, Masjid Syuhada, Museum Perjuangan, Pasar Beringharjo, Grand Inna, Melia, Phoenix and Pura Pakualaman.
 
+Three trains run on the mapped tracks: a long-distance train each way, and a Commuter Line set that shuttles between Tugu and the east. They stop at both stations. There is no real timetable behind them.
+
+Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed. Prambanan, Merapi and Parangtritis are outside the map.
+
 ## Disasters
 
-JakSim's meteors, nuclear blasts, earthquakes and alien tripods all work here. This fork adds three that move through the city:
+Open the Disasters menu, choose one, then click a place on the map. JakSim's meteors, nuclear blasts, earthquakes and alien tripods are still there. This fork adds three that move through the city:
 
 | | Choices | What it does |
 |---|---|---|
@@ -80,9 +84,13 @@ JakSim's meteors, nuclear blasts, earthquakes and alien tripods all work here. T
 | UFO | Scouts, Mothership | Scouts fire bolts at roofs; the mothership hovers over a block and burns it |
 | Kaiju | 70 m, 140 m | An original giant monster that walks through buildings and breathes fire |
 
-Three trains run on the mapped tracks: a long-distance train each way, and a Commuter Line set that shuttles between Tugu and the east. They stop at both stations. There is no real timetable behind them.
+| | |
+|---|---|
+| ![A 70 m monster breathing fire down a street](docs/screenshots/yogya/kaiju-fire.jpg)<br>Kaiju, 70 m | ![A 140 m horned monster among the roofs](docs/screenshots/yogya/kaiju.jpg)<br>Kaiju, 140 m |
+| ![A huge saucer lowering a beam onto the city](docs/screenshots/yogya/ufo-mothership.jpg)<br>Mothership | ![Two small saucers over a street](docs/screenshots/yogya/ufo-scouts.jpg)<br>Scouts |
+| ![A dark funnel among the buildings](docs/screenshots/yogya/tornado.jpg)<br>Tornado | |
 
-Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed. Prambanan, Merapi and Parangtritis are outside the map.
+These pictures were taken in light mode near Malioboro.
 
 ## Rebuild the data
 
@@ -94,6 +102,7 @@ python3 scripts/yogya/compile-pois.py       # named places
 python3 scripts/yogya/compile-heritage.py   # walls and pools
 python3 scripts/yogya/compile-kotagede.py   # Kotagede courts, gates and graves
 python3 scripts/yogya/fetch-places.py       # Overture Maps, needs duckdb
+node scripts/yogya/compile-kampus.mjs       # campus building list
 npm run compile:yogya
 ```
 
