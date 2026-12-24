@@ -14,6 +14,7 @@
  * Pure ES Module — Zero Three.js, deterministic, zero hot-loop heap allocations.
  */
 import { clamp } from '../../unified-agent-kernel.js';
+const ROAMER_ID = { ufo: 'piring terbang', kaiju: 'monster raksasa', tornado: 'puting beliung' };
 
 function _detectSkyThreat(ctx, hx, hz) {
   // 1) Live JakSim disaster engine (`ctx.disaster` from `src/disaster/simulation.js`)
@@ -40,6 +41,14 @@ function _detectSkyThreat(ctx, hx, hz) {
           }
         }
       }
+    }
+    const roamers = d.roamers?.units;
+    if (roamers?.length) {
+      let near = null; for (const u of roamers) {
+        const dist = Math.hypot(u.body.x - hx, u.body.z - hz), sight = u.spec.H ? u.spec.H * 8 : Math.max(420, u.spec.reach * 2.4);
+        if (u.born <= d.time && dist < sight && (!near || dist < near.dist)) near = { kind: 'roamer', what: u.spec.roam, x: u.body.x, z: u.body.z, dist };
+      }
+      if (near) return near;
     }
     const rifts = d.alien?.rifts?.length ? d.alien.rifts : d.gravityWells;
     if (rifts?.length) {
@@ -244,7 +253,7 @@ export function evaluateCitizenDisasterReaction(h, haz, ctx, dt, out) {
     h.currentActivity = sky.kind === 'alien_rift' ? 'Lari panik menjauhi hisapan Alien Rift' : 'Lari menjauhi kawah tumbukan meteor';
     return out;
   }
-  if (sky && (sky.kind === 'meteor' || sky.kind === 'tripod' || sky.kind === 'tripod_emerge')) {
+  if (sky && (sky.kind === 'meteor' || sky.kind === 'tripod' || sky.kind === 'tripod_emerge' || sky.kind === 'roamer')) {
     const aweDur = sky.kind === 'tripod_emerge' ? (0.8 + courage01 * 1.1) : (1.2 + courage01 * 1.6);
     out.active = true;
     if (h._disTimer < aweDur) {
@@ -254,6 +263,7 @@ export function evaluateCitizenDisasterReaction(h, haz, ctx, dt, out) {
       out.facingYaw = Math.atan2(-(sky.z - h.z), sky.x - h.x);
       h.disasterPose = 'sky_awe';
       h.currentActivity = sky.kind === 'tripod_emerge' ? 'Menatap panik retakan kemunculan Alien Tripod'
+        : sky.kind === 'roamer' ? `Menatap panik ke arah ${ROAMER_ID[sky.what]}`
         : sky.kind === 'tripod' ? 'Menatap panik ke arah Alien Tripod' : 'Menatap benda langit jatuh';
       return out;
     }
@@ -269,7 +279,8 @@ export function evaluateCitizenDisasterReaction(h, haz, ctx, dt, out) {
       out.fleeDirX = awayX;
       out.fleeDirZ = awayZ;
       out.shelterPref = 'away_radial';
-      h.currentActivity = 'Lari menjauh dari titik tumbukan meteor';
+      if (sky.kind === 'roamer') out.shelterPref = 'indoor_bunker';
+      h.currentActivity = sky.kind === 'roamer' ? `Lari menjauhi ${ROAMER_ID[sky.what]}` : 'Lari menjauh dari titik tumbukan meteor';
     }
     out.pose = 'sprint';
     out.speedCap = sky.kind === 'tripod_emerge' ? 3.25 : 3.20;

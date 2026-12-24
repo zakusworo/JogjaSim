@@ -544,7 +544,7 @@ export function createLiquidReveal(ctx,scope,dock,mini,initialFold) {
       if (!view || view === 'categories') return 'dis:categories';
       const sizesEl = node.querySelector?.('#disaster-sizes');
       const fam = sizesEl?.getAttribute?.('data-family') || 'meteor';
-      const cat = fam === 'alien' ? 'scifi' : 'realistic';
+      const cat = fam === 'alien' || fam === 'ufo' || fam === 'kaiju' ? 'scifi' : 'realistic';
       const sz = sizesEl?.querySelector?.('[data-size][aria-pressed="true"]')?.dataset?.size || 'none';
       return `dis:${cat}:${fam}:${sz}`;
     }

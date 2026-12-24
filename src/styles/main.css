@@ -424,8 +424,8 @@ html,body,.ui,#tip,#dock,#mini,header{-webkit-user-select:none;user-select:none;
 #disaster-families::-webkit-scrollbar{display:none}
 #disaster-families button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:24px;height:24px;padding:0 9px;border-radius:0;background:rgba(246,247,242,.05);color:var(--dim);font-weight:700;font-size:10.5px;line-height:1;font-family:var(--menu);font-optical-sizing:auto;scroll-snap-align:start;white-space:nowrap;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 #disaster-families button:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);border-radius:4px 0 0 4px;padding-left:7px}
-#disaster-families button[data-family="quake"],#disaster-families[data-solo="true"] button:last-child{border-radius:0 4px 4px 0}
-#disaster-families button[data-family="quake"]{clip-path:polygon(6px 0,100% 0,100% 100%,0 100%);padding-right:7px}
+#disaster-families button:is([data-family="tornado"],[data-family="kaiju"]),#disaster-families[data-solo="true"] button:last-child{border-radius:0 4px 4px 0}
+#disaster-families button:is([data-family="tornado"],[data-family="kaiju"]){clip-path:polygon(6px 0,100% 0,100% 100%,0 100%);padding-right:7px}
 #disaster-families[data-solo="true"] button{clip-path:none;border-radius:4px;padding:0 10px}
 #disaster-families button svg{width:14px;height:14px}
 #disaster-families button:hover{background:rgba(246,247,242,.10);color:var(--ink)}

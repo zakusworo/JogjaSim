@@ -13,11 +13,12 @@ import { createOptics } from './optics.js';
 import { createProps } from './props.js';
 import { createQuake } from './quake.js';
 import { createAlienIncursion } from './alien-incursion.js';
+import { createRoamers } from './roamers.js';
 
 // Terrain & debris/multiphysics initialize before structural, mobility, fluid and alien responders.
 export const systems = {
   terrain: createTerrain, debris: createDebris, multiphysics: createMultiphysics, lattice: createFractureLattice, granular: createGranularMPM,
   structures: createStructures, damageView: createDamageView, vegetation: createVegetation, props: createProps,
   mobility: createMobility, effects: createEffects, acoustics: createAcoustics, optics: createOptics,
-  quake: createQuake, alien: createAlienIncursion,
+  quake: createQuake, alien: createAlienIncursion, roamers: createRoamers,
 };

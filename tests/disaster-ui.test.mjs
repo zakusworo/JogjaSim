@@ -50,7 +50,7 @@ function fixture(t) {
   panel.children = [
     ...choices,
     $('#disaster-cat-realistic'), $('#disaster-cat-scifi'),
-    $('#disaster-meteor'), $('#disaster-nuclear'), $('#disaster-quake'), $('#disaster-alien'),
+    $('#disaster-meteor'), $('#disaster-nuclear'), $('#disaster-quake'), $('#disaster-tornado'), $('#disaster-alien'), $('#disaster-ufo'), $('#disaster-kaiju'),
   ];
   dock.getBoundingClientRect = () => ({ left: 16, top: 380, right: 332, bottom: 580, width: 316, height: 200 });
   dockMore.getBoundingClientRect = () => ({ left: 26, top: 432, right: 322, bottom: 570, width: 296, height: 138 });
@@ -136,7 +136,7 @@ test('Disasters opens two-category gate (Realistic vs Sci-Fi) without arming cro
   assert.equal($('#disaster-sizes').hidden, false);
   assert.equal($('#disaster-back-label').textContent, 'Back');
   assert.equal($('#disaster-title').textContent, 'Realistic');
-  assert.ok(!$('#disaster-meteor').hidden && !$('#disaster-nuclear').hidden && !$('#disaster-quake').hidden && $('#disaster-alien').hidden);
+  assert.ok(!$('#disaster-meteor').hidden && !$('#disaster-nuclear').hidden && !$('#disaster-quake').hidden && !$('#disaster-tornado').hidden && $('#disaster-alien').hidden && $('#disaster-ufo').hidden && $('#disaster-kaiju').hidden);
   assert.equal(ctx.disasterTap, undefined, 'entering Realistic must NOT auto-arm crosshair before clicking a variant');
   const choices = all.filter(b => !b.hidden);
   assert.deepEqual(choices.map(b => b.dataset.size), Object.keys(PROFILES));
@@ -326,7 +326,7 @@ test('Realistic category 3-tab rail switches directly via body-only liquid shade
   const visible = () => choices.filter(b => !b.hidden).map(b => b.dataset.size);
   assert.deepEqual(visible(), Object.keys(PROFILES));
   // Only the 3 Realistic tabs are visible; Alien stays strictly inside Sci-Fi.
-  assert.ok(!$('#disaster-meteor').hidden && !$('#disaster-nuclear').hidden && !$('#disaster-quake').hidden && $('#disaster-alien').hidden);
+  assert.ok(!$('#disaster-meteor').hidden && !$('#disaster-nuclear').hidden && !$('#disaster-quake').hidden && !$('#disaster-tornado').hidden && $('#disaster-alien').hidden && $('#disaster-ufo').hidden && $('#disaster-kaiju').hidden);
   assert.match(css, /#disaster-families\{[^}]*display:flex/, 'sub-tab rail must use flex layout so tab labels never collide');
   assert.match(css, /#disaster-families button\{[^}]*flex:1 0 auto/, 'sub-tab buttons must never shrink narrower than their own icon+label');
   $('#disaster-nuclear').click();
@@ -394,7 +394,7 @@ test('Sci-Fi category exposes Alien (Colossus, Titan, Titan Incursion), disarms 
   assert.deepEqual(visible(), ['colossus', 'titan', 'incursion']);
   assert.equal($('#disaster-title').textContent, 'Sci-Fi');
   assert.ok(!$('#disaster-alien').hidden && $('#disaster-meteor').hidden && $('#disaster-nuclear').hidden && $('#disaster-quake').hidden);
-  assert.equal($('#disaster-families').getAttribute('data-solo'), 'true');
+  assert.equal($('#disaster-families').getAttribute('data-solo'), 'false');
   assert.equal($('#disaster-alien').getAttribute('aria-selected'), 'true');
   assert.ok(sheetOpts.at(-1).clipTop >= 40, 'entering Sci-Fi sweeps body below #timecard');
   choices.find(b => b.dataset.size === 'titan').click();
@@ -462,10 +462,22 @@ test('Tectonic Strata Deck telemetry derives reach & crater copy from sim.profil
   $('#disaster-cancel').click();
   assert.equal($('#disaster-deck').hidden, true);
   $('#disaster-cat-scifi').click();
-  assert.equal($('#disaster-families').getAttribute('data-solo'), 'true');
+  assert.equal($('#disaster-families').getAttribute('data-solo'), 'false');
   choices.find(b => b.dataset.size === 'incursion').click();
   assert.equal($('#disaster-tele-reach').textContent, `${DISASTERS.incursion.reach} m`);
   assert.equal($('#disaster-tele-note').textContent, '3× squad');
   assert.match(css, /#disaster-deck\{[^}]*grid-template-columns:minmax\(0,1fr\) 86px/);
   assert.match(css, /#disaster-sizes\{[^}]*flex-direction:column/);
+});
+
+test('UFO, Kaiju and Tornado have their own tabs, copy and launch path', async t => {
+  const { $, ctx, choices, launches, open } = fixture(t); ctx.CFG = { frustumH: 900, zoom: { min: .18, max: 36 } }; ctx.CAM = { goal: { x: 0, z: 0, zoom: 4.5 } };
+  const visible = () => choices.filter(b => !b.hidden).map(b => b.dataset.size);
+  open('scifi'); await Promise.resolve();
+  for (const [family, sizes] of [['ufo', ['scouts', 'mothership']], ['kaiju', ['kaiju', 'kaijuTitan']]]) {
+    $(`#disaster-${family}`).click(); assert.deepEqual(visible(), sizes); assert.equal($(`#disaster-${family}`).getAttribute('aria-selected'), 'true');
+    assert.equal($('#disaster-tele-note').textContent, DISASTERS[sizes[0]].note); assert.equal($('#disaster-tele-reach').textContent, `${DISASTERS[sizes[0]].reach} m`);
+  }
+  choices.find(b => b.dataset.size === 'kaijuTitan').click(); ctx.disasterTap(310, 210); assert.equal(launches.at(-1)[0], 'kaijuTitan'); assert.ok(ctx.CAM.goal.zoom <= 900 / DISASTERS.kaijuTitan.frame + 1e-9, 'the camera frames the whole monster');
+  $('#disaster-btn').click(); $('#disaster-cat-realistic').click(); $('#disaster-tornado').click(); assert.deepEqual(visible(), ['whirlwind', 'tornado']);
 });

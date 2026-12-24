@@ -21,3 +21,7 @@ After `npm run build`, run these separately to avoid measuring two GPU workloads
 - `node scripts/bench-disaster-debris.mjs` measures CPU physics, not rendering. Browser `simP95`/`simMax` time `advanceFrame` only. `draws` counts GL submissions between composer frames. Heap, textures and geometries include the streaming city, whereas reset compares the named disaster scopes to their prepared state.
 
 Persistence is within the loaded session. Static furniture falls reuse the street streamer's packed cell order, not GPU mesh identity. A launch reserves capacity for the entire fragment set against the 32-crater limit; reset clears that limit. The live traffic population is not rewound by reset.
+
+## Moving disasters (JogjaSim)
+
+`roamers.js` runs disasters that travel: tornado, UFO and kaiju. Profiles are in `roamer-profiles.js`, with `roam` naming the kind. A unit owns its meshes and its path, and nothing else: every hit goes through `structures`, `props`, `effects` and `terrain`, and people and traffic react to the hazard source it registers. Paths and damage repeat for a given seed. `tests/disaster-roamers.test.mjs` checks damage, leaving, reset and repeatability. The sounds are synthesised.

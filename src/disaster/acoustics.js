@@ -558,6 +558,8 @@ export function createAcoustics(ctx, sim) {
     alienFootContact: alien.footContact,
     alienLegLift: alien.legLift,
     alienHorn: alien.horn,
+    kaijuRoar: alien.kaijuRoar,
+    kaijuBreath: alien.kaijuBreath,
     alienCharge: alien.charge,
     alienProjectile: alien.projectile,
     alienRiftOpen: alien.riftOpen,

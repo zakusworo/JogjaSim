@@ -95,22 +95,26 @@ export function createDisasterUI(ctx, sim) {
   const catRealistic = $('#disaster-cat-realistic'), catScifi = $('#disaster-cat-scifi');
   const catButtons = [catRealistic, catScifi].filter(Boolean);
   const meteor = $('#disaster-meteor'), nuclear = $('#disaster-nuclear'), quake = $('#disaster-quake'), alien = $('#disaster-alien');
-  const familyTabs = [meteor, nuclear, quake, alien].filter(Boolean);
-  const familyOrder = familyTabs.map(b => b.dataset?.family || (b === alien ? 'alien' : b === nuclear ? 'nuclear' : b === quake ? 'quake' : 'meteor'));
+  const ufo = $('#disaster-ufo'), kaiju = $('#disaster-kaiju'), tornado = $('#disaster-tornado');
+  const TABS = [['meteor', meteor], ['nuclear', nuclear], ['quake', quake], ['tornado', tornado], ['alien', alien], ['ufo', ufo], ['kaiju', kaiju]].filter(([, b]) => b);
+  const familyTabs = TABS.map(([, b]) => b), familyOrder = TABS.map(([name]) => name);
   const CATEGORIES = {
-    realistic: { title: 'Realistic', families: ['meteor', 'nuclear', 'quake'] },
-    scifi: { title: 'Sci-Fi', families: ['alien'] },
+    realistic: { title: 'Realistic', families: ['meteor', 'nuclear', 'quake', 'tornado'] },
+    scifi: { title: 'Sci-Fi', families: ['alien', 'ufo', 'kaiju'] },
   };
   // Active category gate (null = top-level Realistic vs Sci-Fi picker) and family inside it.
   let category = null;
   let family = 'meteor';
-  const familyOf = p => p.alien ? 'alien' : p.quake ? 'quake' : p.nuclear ? 'nuclear' : 'meteor';
-  const categoryOfFamily = fam => fam === 'alien' ? 'scifi' : 'realistic';
+  const familyOf = p => p.roam ? p.roam : p.alien ? 'alien' : p.quake ? 'quake' : p.nuclear ? 'nuclear' : 'meteor';
+  const categoryOfFamily = fam => CATEGORIES.scifi.families.includes(fam) ? 'scifi' : 'realistic';
   const PAGES = {
     meteor: { label: 'Meteor size', prompt: 'Choose meteor size' },
     nuclear: { label: 'Nuclear class', prompt: 'Choose nuclear class' },
     quake: { label: 'Earthquake source', prompt: 'Choose earthquake source' },
     alien: { label: 'Void Tripod incursion', prompt: 'Choose Void Tripod class' },
+    ufo: { label: 'UFO attack', prompt: 'Choose UFO attack' },
+    kaiju: { label: 'Giant monster', prompt: 'Choose monster size' },
+    tornado: { label: 'Tornado strength', prompt: 'Choose tornado strength' },
   };
   let queued = false, shot = null, suspendedSize = null;
   let size = null, target = null, pinned = false, dirty = false, sx = 0, sy = 0;
@@ -163,6 +167,7 @@ export function createDisasterUI(ctx, sim) {
   }
   const teleNoteFor = (key, p) => {
     if (!p) return '';
+    if (p.roam) return p.note;
     if (p.quake) return key === 'crustal' ? 'fault sway' : key === 'megathrust' ? 'surge wave' : 'deep shear';
     if (p.alien) return key === 'incursion' ? '3× squad' : `1× ${p.subtitle || ''}`;
     if (p.nuclear) return p.regional ? 'regional blast' : 'local blast';
@@ -481,11 +486,11 @@ export function createDisasterUI(ctx, sim) {
     sim.debris?.ensurePhysics?.();
     if (launchSpec?.nuclear) sim.acoustics?.prime?.(launchSpec.regional ? 'regional' : 'localized');
     if (sim.launch(size, target)) {
-      if (sim.profiles[size].quake || sim.profiles[size].alien) shot = null;
+      if (sim.profiles[size].quake || sim.profiles[size].alien || sim.profiles[size].roam) shot = null;
       // Frame the airborne breakup using the existing camera spring. Any user move takes over.
       if (ctx.CAM?.goal && !ctx.REDUCED && !sim.profiles[size].quake) {
         const g = ctx.CAM.goal, spec = sim.profiles[size], aspect = Math.min(1, innerWidth / innerHeight);
-        if (spec.alien) {
+        if (spec.alien || spec.roam) {
           const wide = Math.max(260, (spec.frame || 640) / Math.max(0.72, aspect));
           g.x = target.x;
           g.z = target.z;
@@ -585,7 +590,11 @@ export function createDisasterUI(ctx, sim) {
   listen(resetCity, 'click', () => { tick(); sim.reset({ keepOpen: true }); });
   for (const button of choices) {
     const profile = sim.profiles[button.dataset.size];
-    if (profile.alien) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' Void Tripod incursion, ' + profile.subtitle);
+    if (profile.roam) {
+      button.querySelector('.meteor-diameter').textContent = profile.note;
+      button.setAttribute('aria-label', `${profile.label}, ${profile.note}`);
+    }
+    else if (profile.alien) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' Void Tripod incursion, ' + profile.subtitle);
     else if (profile.quake) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' earthquake');
     else if (profile.nuclear) button.setAttribute('aria-label', button.getAttribute('aria-label') + (profile.regional ? ', Class II' : ', Class I'));
     else {

@@ -32,6 +32,8 @@ const ALIEN_SOUNDS = Object.freeze({
   rift_collapse:     { slots: 2, peak: 0.20,  ref: 2800, range: 15000, seconds: 3.40, loop: false, hero: true },
   alien_death_groan: { slots: 2, peak: 0.185, ref: 3000, range: 16000, seconds: 4.80, loop: false, hero: true },
   alien_death_crash: { slots: 2, peak: 0.148, ref: 3200, range: 16500, seconds: 3.60, loop: false, hero: true },
+  kaiju_roar:        { slots: 2, peak: 0.23,  ref: 4200, range: 20000, seconds: 5.20, loop: false, hero: true },
+  kaiju_breath:      { slots: 2, peak: 0.17,  ref: 2600, range: 13000, seconds: 4.40, loop: false, hero: true },
 });
 
 function makeSvf() { return { lp: 0, bp: 0 }; }
@@ -94,6 +96,22 @@ function synthAlienBuffer(ac, kind) {
       const thunder = (sub * 54 + slow * 18 + body * 0.55) * Math.min(1, t / 0.035) * Math.exp(-1.15 * t)
         * (0.76 + 0.24 * Math.sin(TAU * 2.4 * t + 1.1 * Math.sin(TAU * 0.8 * t)));
       s = (st1 + st2 + st3 + arc + ozone + thunder * 0.92) * Math.min(1, i / 10);
+    } else if (kind === 'kaiju_roar') {
+      // Two throats: a rising bellow with a rasp of slow pulses, then a long falling growl, both through moving formants.
+      const u = t / spec.seconds, env = Math.min(1, t / 0.16) * Math.min(1, (spec.seconds - t) / 1.4);
+      jit += 0.0016 * (n - jit); guttural += 0.012 * (n - guttural);
+      const f0 = (u < 0.3 ? 58 + 74 * Math.sin(u / 0.3 * Math.PI / 2) : 132 - 92 * Math.pow((u - 0.3) / 0.7, 0.62)) * (1 + clamp(jit * 0.9, -0.05, 0.05));
+      ph0 += TAU * f0 * dt; ph1 += TAU * f0 * 1.47 * dt; ph2 += TAU * f0 * 0.5 * dt; ph3 += TAU * (17 + 15 * (1 - u)) * dt;
+      const rasp = 0.55 + 0.45 * Math.sin(ph3 + 1.4 * Math.sin(ph3 * 0.5));
+      const cords = Math.tanh((Math.sin(ph0 + 1.5 * Math.sin(ph0)) + 0.7 * Math.sin(ph1 + 1.2 * Math.sin(ph0)) + 0.6 * Math.sin(ph2)) * 1.7) * rasp + (mid * 1.6 + guttural * 5) * (0.35 + 0.65 * rasp);
+      stepSvf(f1Svf, cords, 300 + 520 * Math.sin(Math.PI * Math.min(1, u * 1.5)), 0.34); stepSvf(f2Svf, cords, 980 + 640 * Math.sin(Math.PI * Math.min(1, u * 1.25)), 0.4);
+      s = Math.tanh(f1Svf.bp * 0.9 + f2Svf.bp * 0.5 + cords * 0.26 + Math.sin(ph2) * 0.42 + sub * 22 * (1 - u)) * env;
+    } else if (kind === 'kaiju_breath') {
+      // Torch of burning gas: a hard ignition thump, then roaring turbulence over a deep throat tone.
+      const env = Math.min(1, t / 0.05) * Math.min(1, (spec.seconds - t) / 0.7);
+      const thump = Math.sin(TAU * (38 * t + 4 * (1 - Math.exp(-14 * t)))) * Math.exp(-5 * t);
+      const flicker = 0.72 + 0.28 * Math.sin(TAU * 13 * t + 2.2 * Math.sin(TAU * 3.7 * t));
+      s = (thump * 1.3 + (body * 1.1 + slow * 20 + grit * 0.4) * flicker + Math.sin(TAU * (46 * t + 0.7 * Math.sin(TAU * 7 * t))) * 0.34) * env;
     } else if (kind === 'emerge_pressure') {
       // Subterranean bedrock bulge + pressurized tectonic groan + micro-fracture ticks
       const u = t / spec.seconds;
@@ -868,6 +886,15 @@ export function createAlienAudio(ctx, sim) {
     setDuck(6.4, 0.88);
   }
 
+  function kaijuRoar(x, y, z, H = 70) {
+    enqueue('kaiju_roar', x, y, z, 1, clamp(Math.pow(85 / H, 0.42), 0.6, 1.3), { maxTravel: 0.6 });
+    setDuck(4.6, 0.8);
+  }
+  function kaijuBreath(x, y, z, H = 70) {
+    enqueue('kaiju_breath', x, y, z, 1, clamp(Math.pow(85 / H, 0.3), 0.7, 1.2), { maxTravel: 0.6 });
+    setDuck(3.6, 0.6);
+  }
+
   function charge(unitId, x, y, z, dur = 2.6, scaleK = 5.2) {
     // Support legacy 3-4 arg (x, y, z, dur) signature defensively without colliding with numeric unitId!
     let cx = x, cy = y, cz = z, cdur = dur, csk = scaleK;
@@ -1041,7 +1068,7 @@ export function createAlienAudio(ctx, sim) {
   }
 
   return {
-    arrival, lightning, emergeStage, gait, footContact, legLift, horn,
+    arrival, lightning, emergeStage, gait, footContact, legLift, horn, kaijuRoar, kaijuBreath,
     charge, projectile, riftOpen, riftUpdate, riftCollapse, death, removeUnit,
     emerge, stepImpact, step, duck, reset,
     stats: () => ({

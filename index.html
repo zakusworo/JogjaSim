@@ -174,9 +174,21 @@ html:not(.css-ok) #loader *{transition:none!important;animation:none!important}
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17h8l1.5 2.5L13 15l1.5 3H22 M4 17V9l3-1.5L10 9v8 M14.5 15.5l2.6-8.7 3.4 1-2.3 7.7 M1.5 6.5l1.5-1 M21.5 4l-1.5 1.2"/></svg>
         <span>Earthquake</span>
       </button>
+      <button type="button" id="disaster-tornado" role="tab" data-category="realistic" data-family="tornado" aria-controls="disaster-sizes" aria-selected="false" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18M5 8h13M8 12h9M10 16h5M12 20h2"/></svg>
+        <span>Tornado</span>
+      </button>
       <button type="button" id="disaster-alien" role="tab" data-category="scifi" data-family="alien" aria-controls="disaster-sizes" aria-selected="false" aria-expanded="false" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="6.4" rx="4.4" ry="3.8"/><circle cx="12" cy="7.2" r="1.2" fill="currentColor" stroke="none"/><path d="M9.6 9.8C6.9 13.4 6.2 17 4.4 21M12 10.2V21M14.4 9.8c2.7 3.6 3.4 7.2 5.2 11.2"/></svg>
         <span>Void Tripod</span>
+      </button>
+      <button type="button" id="disaster-ufo" role="tab" data-category="scifi" data-family="ufo" aria-controls="disaster-sizes" aria-selected="false" aria-expanded="false" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 12.5c0-2 4.2-3.5 9.5-3.5s9.5 1.5 9.5 3.5S17.3 16 12 16s-9.5-1.5-9.5-3.5Z M7.5 9.3C7.8 6.5 9.6 5 12 5s4.2 1.5 4.5 4.3 M8 18.5 7 21m5-2.5V21m4-2.5 1 2.5"/></svg>
+        <span>UFO</span>
+      </button>
+      <button type="button" id="disaster-kaiju" role="tab" data-category="scifi" data-family="kaiju" aria-controls="disaster-sizes" aria-selected="false" aria-expanded="false" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5h-4l-2 1.5L12 5l-.5 3L8 8.5l.3 3L5 13l1 2.5L2.5 19c3.5 1.5 6.5.5 8.5-1.5V21h2.5l.5-4 2 1v3h2.5l-.5-5c.5-3-.5-5-2-6.5l4-1V7.5h2Z"/></svg>
+        <span>Kaiju</span>
       </button>
     </div>
     <div id="disaster-deck" hidden>
@@ -192,6 +204,12 @@ html:not(.css-ok) #loader *{transition:none!important;animation:none!important}
         <button type="button" data-size="colossus" aria-label="Colossus" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.86) translate(-12 -12)"><ellipse cx="12" cy="6.2" rx="4.2" ry="3.6"/><circle cx="12" cy="6.9" r="1.2" fill="currentColor" stroke="none"/><path d="M9.6 9.6C7 13.5 6.4 17 4.6 21M12 10v11M14.4 9.6c2.6 3.9 3.2 7.4 5 11.4"/></g></svg><span class="dis-row-name">Colossus</span><span class="meteor-diameter">200 m</span></button>
         <button type="button" data-size="titan" aria-label="Titan" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="6.2" rx="4.6" ry="4"/><circle cx="12" cy="7.1" r="1.4" fill="currentColor" stroke="none"/><path d="M9.4 9.8C6.6 13.5 6 17.2 4 21.5M12 10.3v11.2M14.6 9.8c2.8 3.7 3.4 7.4 5.4 11.7M8.5 8.5l-1.8 1.5M15.5 8.5l1.8 1.5"/></svg><span class="dis-row-name">Titan</span><span class="meteor-diameter">450 m</span></button>
         <button type="button" data-size="incursion" aria-label="Titan Incursion" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="5.8" rx="3.4" ry="2.9"/><path d="M10.2 8.5 8 19M12 8.7V19M13.8 8.5 16 19"/><circle cx="5.2" cy="9.2" r="2.1"/><path d="M4.3 11.3 2.5 20M6.1 11.3 7.4 20"/><circle cx="18.8" cy="9.2" r="2.1"/><path d="M17.9 11.3 16.6 20M19.7 11.3 21.5 20"/></svg><span class="dis-row-name">Incursion</span><span class="meteor-diameter">3× 450 m</span></button>
+        <button type="button" data-size="scouts" aria-label="Scouts" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.74) translate(-12 -12)"><path d="M2.5 12.5c0-2 4.2-3.5 9.5-3.5s9.5 1.5 9.5 3.5S17.3 16 12 16s-9.5-1.5-9.5-3.5Z M7.5 9.3C7.8 6.5 9.6 5 12 5s4.2 1.5 4.5 4.3 M8 18.5 7 21m5-2.5V21m4-2.5 1 2.5"/></g></svg><span class="dis-row-name">Scouts</span><span class="meteor-diameter">3 saucers</span></button>
+        <button type="button" data-size="mothership" aria-label="Mothership" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(1) translate(-12 -12)"><path d="M2.5 12.5c0-2 4.2-3.5 9.5-3.5s9.5 1.5 9.5 3.5S17.3 16 12 16s-9.5-1.5-9.5-3.5Z M7.5 9.3C7.8 6.5 9.6 5 12 5s4.2 1.5 4.5 4.3 M8 18.5 7 21m5-2.5V21m4-2.5 1 2.5"/></g></svg><span class="dis-row-name">Mothership</span><span class="meteor-diameter">main beam</span></button>
+        <button type="button" data-size="kaiju" aria-label="Kaiju" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.78) translate(-12 -12)"><path d="M20 5h-4l-2 1.5L12 5l-.5 3L8 8.5l.3 3L5 13l1 2.5L2.5 19c3.5 1.5 6.5.5 8.5-1.5V21h2.5l.5-4 2 1v3h2.5l-.5-5c.5-3-.5-5-2-6.5l4-1V7.5h2Z"/></g></svg><span class="dis-row-name">Kaiju</span><span class="meteor-diameter">70 m tall</span></button>
+        <button type="button" data-size="kaijuTitan" aria-label="Kaiju Titan" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(1) translate(-12 -12)"><path d="M20 5h-4l-2 1.5L12 5l-.5 3L8 8.5l.3 3L5 13l1 2.5L2.5 19c3.5 1.5 6.5.5 8.5-1.5V21h2.5l.5-4 2 1v3h2.5l-.5-5c.5-3-.5-5-2-6.5l4-1V7.5h2Z"/></g></svg><span class="dis-row-name">Kaiju Titan</span><span class="meteor-diameter">140 m tall</span></button>
+        <button type="button" data-size="whirlwind" aria-label="Whirlwind" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.74) translate(-12 -12)"><path d="M3 4h18M5 8h13M8 12h9M10 16h5M12 20h2"/></g></svg><span class="dis-row-name">Whirlwind</span><span class="meteor-diameter">puting beliung</span></button>
+        <button type="button" data-size="tornado" aria-label="Tornado" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(12 12) scale(1) translate(-12 -12)"><path d="M3 4h18M5 8h13M8 12h9M10 16h5M12 20h2"/></g></svg><span class="dis-row-name">Tornado</span><span class="meteor-diameter">violent</span></button>
       </div>
       <aside id="disaster-tele" aria-hidden="true">
         <canvas id="disaster-tele-canvas" width="144" height="128"></canvas>

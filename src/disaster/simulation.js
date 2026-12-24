@@ -4,6 +4,7 @@ import { hash, rng } from './random.js';
 import { createWorldDamage, standingHeight } from './world-damage.js';
 import { NUCLEAR_PROFILES, MUSHROOM_SHAPES } from './nuclear-tuning.js';
 import { ALIEN_PROFILES } from './alien-profiles.js';
+import { ROAMER_PROFILES } from './roamer-profiles.js';
 import { createHazardField } from './hazard-field.js';
 
 import { arrival, gustLag, frontRadius, impactEnergy, peakPressure } from './energy.js';
@@ -22,6 +23,8 @@ export const DISASTERS = Object.freeze({
   intraslab: Object.freeze({ quake: true, kind: 'intraslab', reach: 700, crater: 0, frame: 5200 }),
   // Alien Incursion: autonomous Void Tripods & Crimson Rift gravitational implosions.
   ...ALIEN_PROFILES,
+  // Saucers, giant monsters and tornadoes that travel through the city (roamers.js).
+  ...ROAMER_PROFILES,
 });
 
 const pressure = peakPressure;
@@ -89,7 +92,7 @@ export function createSimulation(ctx) {
       return ledger.zones.some(({ event, radius, until, quake }) => !quake && sim.time < until &&
         (x-event.x)**2 + (z-event.z)**2 <= Math.min(radius, sim.wave(event))**2);
     }, pressure, field, advanceFrame, applyAlienGravityStage,
-    launch, reset, stats, damage, landing, fragmentContact, dispose, install, airburst, burnout, landed, onRiftPinchOff, obstruct: rubble.add, wave: e => frontRadius(e, sim.time - e.time), arrival,
+    launch, strike: publish, reset, stats, damage, landing, fragmentContact, dispose, install, airburst, burnout, landed, onRiftPinchOff, obstruct: rubble.add, wave: e => frontRadius(e, sim.time - e.time), arrival,
     rubbleBlocked: (x, y, z, pad = 0) => rubble.blocked(x, z, pad, y),
     blocked: (x, z, pad = 0) => !!sim.terrain?.blocked(x, z, pad) || rubble.blocked(x, z, pad) ||
       !!sim.quake?.blocked?.(x, z, pad) || !!sim.hazardField?.fieldBlockedAt?.(x, z, pad),
@@ -211,6 +214,12 @@ export function createSimulation(ctx) {
       seed = seed == null ? hash([size, target.x, target.z, ++attempt].join(':')) : seed >>> 0;
       ledger.launches.push({ id, size, target: { ...target }, seed, tick: ticks });
       return !!sim.alien.trigger(spec, target, seed, sim.time);
+    }
+    if (spec.roam) {
+      if (!sim.roamers) return false;
+      seed = seed == null ? hash([size, target.x, target.z, ++attempt].join(':')) : seed >>> 0;
+      ledger.launches.push({ id, size, target: { ...target }, seed, tick: ticks });
+      return !!sim.roamers.trigger(spec, target, seed);
     }
     if (spec.nuclear) {
       const { x, z } = target;
