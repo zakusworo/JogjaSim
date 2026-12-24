@@ -1,4 +1,6 @@
-import { IS_YOGYA, LITE, LITE_CORE, LITE_KOTAGEDE, TUGU_AT } from '../city.js';
+import { IS_KOTA, IS_YOGYA, LITE, LITE_CORE, LITE_KOTAGEDE, MAP, TUGU_AT } from '../city.js';
+import { YOGYA_MAPS } from '../data/yogya-maps.js';
+import { bindPlacesMenu } from './places-menu.js';
 import { YOGYA_AREA_LABELS, YOGYA_MACRO_AREAS } from '../data/yogya-places.js';
 import {
   queryRestrictedCompound,
@@ -815,7 +817,7 @@ export function initCameraPickingHud(ctx) {
     $, AREA_LBL, CFG, CITY_SCHED, ENV, FT, GREEN, MODS, PEDS, PICK, RAILPL, REDUCED, REV_Z, ROADCLS, ROADS, SD, SW, SX0, SX1, SZ0, SZ1, TREES, U, WATERP, animeWorld, aoCam, areaR, canvas, ensureWorldB, getWibHour, gtao, gtaoMatO, gtaoMatP, orient, ortho, pathOf, persp, pts2, renderPass, scene, setWxMode, toLL, toXZ
   } = ctx;
 const st0 = toXZ(...CFG.start);
-let initX = st0[0], initZ = st0[1], initZoom = CFG.zoom.start, initYaw = Math.PI / 4, initProj = 0;
+let initX = st0[0], initZ = st0[1], initZoom = CFG.zoom.start, initYaw = CFG.yaw ?? Math.PI / 4, initProj = CFG.proj ?? 0;
 {
   const sp = new URLSearchParams(location.search);
   const camQ = sp.get('cam'), llQ = sp.get('ll');
@@ -975,15 +977,21 @@ function toggleWireframe(v = !WIRE.on) {
 }
 window.__toggleWireframe = toggleWireframe;
 window.__toggleClay = toggleGray;
+let focusY = 0; const focusAt = [0, 0];
 function applyCamera() {
-  const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), asp = vpW / vpH, H = CFG.frustumH, tgt = _tgtV.set(c.x, 0, c.z), off = offDir(c.yaw);
+  const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight), asp = vpW / vpH, H = CFG.frustumH, off = offDir(c.yaw);
+  if (ctx.relief) { // on the maps with hills the view rides on them, so it turns around what it shows
+    const to = ctx.relief.y(c.x, c.z), d = to - focusY; focusY = Math.abs(d) < 0.05 || Math.hypot(c.x - focusAt[0], c.z - focusAt[1]) > 400 ? to : focusY + d * 0.14; focusAt[0] = c.x; focusAt[1] = c.z;
+    groundPlane.constant = -focusY;
+  }
+  const tgt = _tgtV.set(c.x, focusY, c.z);
   /* DYNAMIC SLAB-BOUNDED ORTHO DEPTH TIGHTENING + REVERSE-Z:
      Proyeksikan 8 sudut slab (+ envelope Orrery & bayangan kolong saat overview zoom < 1.0) -> ~2.5x presisi Z ekstra tanpa memotong Matahari/Bulan! */
   const camX = tgt.x + off.x * D, camY = tgt.y + off.y * D, camZ = tgt.z + off.z * D;
   /* Smoothly blend overview depth envelope across zoom 0.72..1.28 (zero 1-frame ortho.near/far cliff at zoom=1.0!) */
   const ovK = 1 - THREE.MathUtils.smoothstep(c.zoom, 0.72, 1.28);
   const padXY = SW * 0.26 * ovK;
-  const minY = THREE.MathUtils.lerp(-90, -120, ovK), maxY = THREE.MathUtils.lerp(520, 820, ovK);
+  const minY = THREE.MathUtils.lerp(-90, -120, ovK), maxY = Math.max(THREE.MathUtils.lerp(520, 820, ovK), (ctx.relief?.top || 0) + 150);
   let slabMinD = 1e9, slabMaxD = -1e9;
   for (let ix = 0; ix < 2; ix++) {
     const px = ix ? (SX1 + padXY) : (SX0 - padXY);
@@ -2390,7 +2398,7 @@ function drawMini() {
 mm.addEventListener('click', e => { ctx.audio?.playUiTick?.('btn'); const r = mm.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MMW, y = (e.clientY - r.top) / r.height * MMH; CAM.goal.x = (x - mmOX) / mmS + SX0; CAM.goal.z = (y - mmOY) / mmS + SZ0; clampT(); });
 
 /* ---------- kompas, skala, koordinat ---------- */
-const needle = $('#needle'), sbar = $('#sbar'), sval = $('#sval'), llEl = $('#ll');
+const needle = $('#needle'), sbar = $('#sbar'), sval = $('#sval'), llEl = $('#ll'); llEl.textContent = `${CFG.start[1].toFixed(5)}°, ${CFG.start[0].toFixed(5)}°`;
 function updateHUD() {
   const c = CAM.cur, vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight);
   const mIn = MOUSE.in ? 1 : 0, mxR = mIn ? Math.round(MOUSE.x) : 0, myR = mIn ? Math.round(MOUSE.y) : 0;
@@ -2406,7 +2414,10 @@ function updateHUD() {
   if (MOUSE.in) { const g = groundAt(MOUSE.x, MOUSE.y, _hudG); if (g) { if (U.uPush.value.z < 0.02) { MOUSE.gx = g.x; MOUSE.gz = g.z; } const [lo, la] = toLL(g.x, g.z); llEl.textContent = `${la.toFixed(5)}°, ${lo.toFixed(5)}°`; } }
 }
 /* Back to the centre: Tugu, or the start view where Tugu is not loaded. A jump, because a glide takes many seconds at low frame rates. */
-$('#home').addEventListener('click', () => { ctx.audio?.playUiTick?.('btn'); window.__jaksimJump(...(IS_YOGYA && !LITE_KOTAGEDE ? TUGU_AT : toXZ(...CFG.start)), 5, CAM.goal.yaw, CAM.goal.proj); });
+const HOME_AT = IS_YOGYA && !IS_KOTA ? YOGYA_MAPS[MAP].places[0] : null;
+if (HOME_AT) for (const k of ['title', 'aria-label']) $('#home').setAttribute(k, `Centre on ${HOME_AT[0]}`);
+if (IS_YOGYA) bindPlacesMenu(ctx, { toXZ, bounds: [CX0, CZ0, CX1, CZ1] });
+$('#home').addEventListener('click', () => { ctx.audio?.playUiTick?.('btn'); window.__jaksimJump(...(IS_KOTA && !LITE_KOTAGEDE ? TUGU_AT : HOME_AT ? toXZ(HOME_AT[1], HOME_AT[2]) : toXZ(...CFG.start)), HOME_AT?.[3] ?? 5, CAM.goal.yaw, HOME_AT?.[5] ?? CAM.goal.proj); });
 $('#compass').addEventListener('click', () => { ctx.audio?.playUiTick?.('rot'); CAM.goal.yaw = Math.round((CAM.goal.yaw - Math.PI / 4) / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; });
 
 /* ---------- dok kontrol ---------- */

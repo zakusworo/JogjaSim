@@ -1,4 +1,5 @@
-import { IS_YOGYA } from '../city.js';
+import { IS_KOTA, IS_YOGYA, MAP } from '../city.js';
+import { mapXZ, YOGYA_MAPS } from '../data/yogya-maps.js';
 import { isBantengLot } from './landmarks/banteng-perwira-parcels.js';
 import { PEMUDA_POOL, PEMUDA_WATER_Y } from './pemuda-island-plan.js';
 import { IRTI_PARKING } from './landmarks/irti-site-plan.js';
@@ -217,6 +218,8 @@ const terrainH = terrain.getGroundY;
 ctx.terrain = terrain;
 ctx.getGroundY = terrainH;
 ctx.terrainH = terrainH;
+const DESA = IS_YOGYA && !IS_KOTA;
+const TAPAK = DESA ? (YOGYA_MAPS[MAP].tapak || []).map(([lon, lat, r]) => { const [x, z] = mapXZ(MAP, lon, lat); return `ladang *= smoothstep(0.0, 25.0, distance(P, vec2(${x.toFixed(1)}, ${z.toFixed(1)})) - ${r.toFixed(1)});`; }).join(' ') : '';
 const GROUND_FRAG = {
   /* Lantai dasar urban Jakarta terkalibrasi PBR siang hari dengan Height-Lerp Multi-Material Splatting (0 kotak-kotak!) */
   0: `vec3 c = srgb(mix(vec3(0.36,0.37,0.38), vec3(0.45,0.45,0.44), vnoise(vWPos.xz*0.02)));
@@ -294,6 +297,14 @@ const GROUND_FRAG = {
         float bankSoil = (1.0 - smoothstep(0.3, 3.6, dWaterW)) * 0.64;
         wSoil = clamp(max(max(gMargin, treeShade), bankSoil) * smoothstep(0.35, 1.4, dRoad), 0.0, 1.0);
 
+        ${DESA ? `/* open country on the separate maps: fields and gardens instead of paved lots */
+        float ladang = smoothstep(9.0, 16.0, dist) * smoothstep(2.0, 5.0, dRoadW);
+        float hijau = ladang; ${TAPAK}
+        wGrass = max(wGrass, max(hijau, smoothstep(2.0, 6.0, dist) * smoothstep(1.2, 3.0, dRoad) * 0.9));` : IS_KOTA ? `/* Gembira Loka zoo is a wooded park */
+        if (P.x > 8420.0 && P.x < 8900.0 && P.y > 2140.0 && P.y < 2900.0) {
+          float kebun = max(max(1.0 - smoothstep(110.0, 140.0, distance(P, vec2(8770.0, 2650.0))), 1.0 - smoothstep(95.0, 125.0, distance(P, vec2(8570.0, 2730.0)))), max(1.0 - smoothstep(85.0, 115.0, distance(P, vec2(8780.0, 2440.0))), 1.0 - smoothstep(60.0, 85.0, distance(P, vec2(8770.0, 2230.0)))));
+          wGrass = max(wGrass, kebun * smoothstep(0.35, 1.35, dist) * smoothstep(0.50, 1.55, dRoad) * 0.96);
+        }` : ''}
         float roadEdgeG = (1.0 - smoothstep(0.0, 1.35, dRoadW)) * (1.0 - wCBD * 0.88) * (0.20 + 0.24 * nZoneA);
         float railBallast = wInfra * (1.0 - wGrass * 0.55) * 0.90;
         wGravel = clamp(max(railBallast, roadEdgeG), 0.0, 1.0);
@@ -316,6 +327,13 @@ const GROUND_FRAG = {
           vec3 lawnShade = vec3(0.22, 0.36, 0.18);
           vec3 lawnSun   = vec3(0.36, 0.48, 0.22);
           sLawn = srgb(mix(lawnShade, lawnSun, clump)) * (0.81 + 0.32 * _tuft);
+          ${DESA ? `{ // plots of 34 x 19 m, each at its own stage from seedlings to stubble, with grassy bunds between them
+            float blok = floor(vnoise(P * 0.0045 + 9.0) * 4.0) * 0.42 - 0.3; vec2 Q = mat2(cos(blok), -sin(blok), sin(blok), cos(blok)) * P;
+            float baris = floor(Q.y / 19.0); vec2 petak = vec2(Q.x / 34.0 + hash12(vec2(baris, 3.0)), Q.y / 19.0), f = fract(petak); float umur = hash12(floor(petak) + 41.0);
+            vec3 padi = umur < 0.42 ? vec3(0.33, 0.47, 0.19) : umur < 0.66 ? vec3(0.42, 0.52, 0.22) : umur < 0.80 ? vec3(0.56, 0.53, 0.27) : umur < 0.92 ? vec3(0.47, 0.40, 0.28) : vec3(0.28, 0.40, 0.20);
+            float bund = min(min(f.x, 1.0 - f.x) * 34.0, min(f.y, 1.0 - f.y) * 19.0), ruas = 1.0 - 0.12 * detL * smoothstep(0.2, 0.5, abs(fract(Q.y / 1.6) - 0.5));
+            vec3 sawah = mix(srgb(vec3(0.26, 0.37, 0.17)), srgb(padi) * ruas * (0.88 + 0.22 * _tuft), smoothstep(0.35, 0.8 + fwP, bund));
+            sLawn = mix(sLawn, sawah, ladang * smoothstep(13.0, 20.0, dist)); }` : ''}
           sLawn = mix(sLawn, srgb(vec3(0.38, 0.39, 0.22)), smoothstep(0.66, 0.86, vnoise(P * 0.07 + 7.0) * 0.65 + nP35 * 0.35) * 0.34);
         }
         if (wSoil > 0.005) {

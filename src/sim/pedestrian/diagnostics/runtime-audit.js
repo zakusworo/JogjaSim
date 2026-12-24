@@ -1,6 +1,7 @@
 /**
  * Zero-Exclusion Runtime Diagnostics & 8-Invariant Audit Telemetry.
  */
+import { CERTIFIED_REGIONS } from '../spatial/regional-graph.js';
 import { evaluatePedestrianInvariants } from '../contracts/invariants.js';
 import { REGIONAL_CONNECTIVITY_GRAPH } from '../spatial/regional-graph.js';
 
@@ -87,7 +88,7 @@ export function buildPedestrianAudit({ PEDS, navWorld, spatialHash, catalog, sta
 
   return {
     engine: 'modular_pedestrian_v2',
-    validationRegion: 'gambir_core',
+    validationRegion: CERTIFIED_REGIONS[0].id,
     legacyHumanEngineRemoved: true,
     fallbackSpawningDisabled: true,
     certifiedRegions: navWorld.getStats().certifiedRegions,

@@ -239,7 +239,7 @@ export function evaluateCitizenDisasterReaction(h, haz, ctx, dt, out) {
       h.currentActivity = 'Menahan keseimbangan saat gempa';
     } else {
       out.pose = mmi >= 5.8 ? 'stumble' : 'sprint'; out.speedCap = mmi >= 5.8 ? 1.85 : 3.05;
-      h.currentActivity = 'Evakuasi gempa menuju ruang terbuka Monas';
+      h.currentActivity = 'Evakuasi gempa menuju ruang terbuka';
     }
     h.disasterPose = out.pose;
     return out;

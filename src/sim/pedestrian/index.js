@@ -2,6 +2,7 @@
  * Modular Pedestrian Simulation Engine Composition Root (`src/sim/pedestrian/index.js`).
  * Pure ES Module — Zero Three.js, Deterministic Seeded PRNG, Zero God-File Spaghetti!
  */
+import { YOGYA_WALK } from '../../data/yogya-walk.js';
 import { resetHazardSample } from '../world-context.js';
 import { WAIT_NONE, WAIT_CROSSWALK_SIGNAL, WAIT_CROSSWALK_GAP, WAIT_TRANSIT_ARRIVAL } from '../citizen-ledger.js';
 
@@ -47,7 +48,7 @@ export function createPedestrianSystem(ctx, deps) {
     : 0;
   const targetPopulation = urlPop > 0
     ? Math.min(2000, Math.max(10, urlPop | 0))
-    : (deps.population ?? (ctx.CFG?.mobileLite ? 500 : 1400));
+    : YOGYA_WALK && !YOGYA_WALK.walkers ? 0 : (deps.population ?? (ctx.CFG?.mobileLite ? 500 : 1400));
 
   const stats = createPedestrianStats();
   const spatialHash = createPedestrianSpatialHash();

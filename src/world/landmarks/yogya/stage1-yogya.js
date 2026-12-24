@@ -10,6 +10,8 @@ import { buildKampus } from './kampus.js';
 import { buildKraton, donopratopo, KRATON_HOUSES, terrace } from './kraton.js';
 import { gerbangPakualaman } from './ikon-kota.js';
 import { buildTugu } from './tugu.js';
+import { buildAndong } from './fauna.js';
+import { buildGembiraLoka } from './gembira-loka.js';
 import { buildHeritageWalls, buildPlengkung, buildRinginKurung, buildTamanSari } from './heritage.js';
 
 /** Stage-1 landmark tasks for Yogyakarta; same contract as stage1-central.js. */
@@ -36,5 +38,7 @@ export function getCentralLandmarkTasks(ctx) {
     ['yogyaGates', () => { for (const [id, p] of Object.entries(YOGYA_GATES)) ctx.addDet(id, b => buildPlengkung(ctx, K(), b, p)); }],
     ['ringinKurung', () => buildRinginKurung(ctx, K())],
     ['tamanSari', () => buildTamanSari(ctx, K())],
+    ['gembiraLoka', () => buildGembiraLoka(ctx, K(), C())],
+    ['andong', () => buildAndong(ctx, K())],
   ];
 }

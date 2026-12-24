@@ -6,6 +6,7 @@
  * Every trip carries an explicit causal `intentKind`, `intentReason`, valid semantic
  * destination, and verified portal. Zero decorative random wandering.
  */
+import { WALK_AREA } from '../../../data/yogya-walk.js';
 import {
   ST_WALK_SURFACE,
   INTENT_WORK_COMMUTE,
@@ -260,7 +261,7 @@ export function createIntentPlanner({ ctx, navWorld, catalog, pathPlanner, wCtx,
       }
     }
 
-    if (catalog.venues.length && _tryBuildingGoal(h, null, INTENT_CIVIC_ERRAND, `Aktivitas Gambir (${todLabel})`, 600, simT)) {
+    if (catalog.venues.length && _tryBuildingGoal(h, null, INTENT_CIVIC_ERRAND, `Aktivitas ${WALK_AREA} (${todLabel})`, 600, simT)) {
       return true;
     }
     return false;

@@ -2,7 +2,7 @@
 
 ![Tugu Pal Putih in JogjaSim, with traffic circling the monument](docs/screenshots/yogya/tugu.jpg)
 
-A 3D simulation of central Yogyakarta that runs in the browser. It shows the city between UGM and the southern city wall at 1:1 scale, with traffic, trains, pedestrians, weather, day and night, and disasters.
+A 3D simulation of Yogyakarta that runs in the browser. It shows the city from UGM to the southern city wall and Kotagede at 1:1 scale, with traffic, trains, pedestrians, weather, day and night, and disasters. Twelve smaller maps cover landmarks in the rest of the province, from Gunung Merapi to the south coast.
 
 JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist (MIT). The engine, simulation, shaders and building kits are theirs. This fork replaces the city: new map data, landmarks, labels, buses and place names. The original README is in [docs/upstream/JAKSIM-README.md](docs/upstream/JAKSIM-README.md).
 
@@ -24,6 +24,36 @@ The city around Malioboro and Kali Code, with the railway behind:
 
 The pictures are from the full map (`npm run play -- --full`), except the last two rows of the table, which are from light mode. The controls are hidden. Footprints are real; most heights and many details are estimates.
 
+## The rest of the province
+
+Click the pin button beside the compass to open the Places menu. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
+
+| | |
+|---|---|
+| ![The ash cone of Merapi above forest](docs/screenshots/yogya/merapi.jpg)<br>Gunung Merapi, Sleman | ![The main temples of Prambanan](docs/screenshots/yogya/prambanan.jpg)<br>Candi Prambanan, Sleman |
+| ![The white cone of Monjali in its pond](docs/screenshots/yogya/monjali.jpg)<br>Monumen Jogja Kembali, Sleman | ![Terraced temple of Kalasan in its yard](docs/screenshots/yogya/kalasan.jpg)<br>Candi Kalasan, Sleman |
+| ![Surf and dark sand at Parangtritis](docs/screenshots/yogya/parangtritis.jpg)<br>Pantai Parangtritis, Bantul | ![The long stair to the royal tombs](docs/screenshots/yogya/imogiri.jpg)<br>Imogiri, Bantul |
+| ![Boats and an islet at Drini](docs/screenshots/yogya/drini.jpg)<br>Pantai Drini, Gunungkidul | ![The rock island of Timang](docs/screenshots/yogya/timang.jpg)<br>Pantai Timang, Gunungkidul |
+| ![Rock domes above the forest](docs/screenshots/yogya/nglanggeran.jpg)<br>Nglanggeran, Gunungkidul | ![Moles with tetrapods at Glagah](docs/screenshots/yogya/glagah.jpg)<br>Pantai Glagah, Kulon Progo |
+| ![Animals and visitors in Gembira Loka](docs/screenshots/yogya/gembira-loka.jpg)<br>Gembira Loka zoo, in the city | ![Horse carriages along Malioboro](docs/screenshots/yogya/andong.jpg)<br>Andong on Malioboro |
+
+| Map | `?map=` | Places |
+|---|---|---|
+| Monjali | `monjali` | Monumen Jogja Kembali |
+| Sambisari, Kalasan | `kalasan` | Three temples |
+| Prambanan | `prambanan` | Prambanan, Sewu, Plaosan, Sojiwan, Ratu Boko, Tebing Breksi, Ijo |
+| Merapi | `merapi` | Merapi, Bunker Kaliadem, Kaliurang, Tlogo Putri, two museums |
+| Parangtritis | `parangtritis` | Parangtritis, Parangkusumo, Depok, Gumuk Pasir, the paragliding hill |
+| Imogiri | `imogiri` | Royal tombs, Mangunan, Puncak Becici |
+| Baron to Indrayanti | `baron` | Thirteen beaches and the Baron lighthouse |
+| Timang to Wediombo | `wediombo` | Timang, Jogan, Siung, Wediombo |
+| Ngobaran | `ngobaran` | Ngobaran, Ngrenehan, Nguyahan |
+| Nglanggeran | `nglanggeran` | The old volcano and its reservoir |
+| Glagah | `glagah` | The beach and Yogyakarta International Airport |
+| Waduk Sermo | `sermo` | The reservoir and Kalibiru |
+
+Coasts, roads, buildings and temple outlines come from OpenStreetMap, and hills from open elevation data. Photographs were used only to see what a place looks like. Animals, boats, stalls and plants stand at invented positions. [docs/research/diy-landmarks.md](docs/research/diy-landmarks.md) says what was seen in photographs and what was guessed.
+
 ## Run it
 
 ```bash
@@ -40,6 +70,8 @@ npm run play -- --sharp    # light mode at full resolution
 npm run play -- --kotagede # light mode for Kotagede instead of the heritage core
 npm run play -- --stasiun  # light mode for Tugu, both railway stations and Kridosono
 npm run play -- --ugm      # light mode for the UGM, UNY and Sanata Dharma campuses
+npm run play -- --zoo      # light mode for Gembira Loka zoo
+npm run play -- --merapi   # light mode for a separate map; use any name from the ?map= column
 npm run play -- --full     # whole map, full quality
 npm run play -- --build    # rebuild first, after changing the code
 ```
@@ -72,7 +104,7 @@ On the campuses of UGM, UNY, UIN Sunan Kalijaga, Sanata Dharma and others, about
 
 Three trains run on the mapped tracks: a long-distance train each way, and a Commuter Line set that shuttles between Tugu and the east. They stop at both stations. There is no real timetable behind them.
 
-Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed. Prambanan, Merapi and Parangtritis are outside the map.
+Most landmark heights are estimates from photographs. [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md) says which facts are sourced, seen or guessed.
 
 ## Disasters
 
@@ -104,6 +136,8 @@ python3 scripts/yogya/compile-kotagede.py   # Kotagede courts, gates and graves
 python3 scripts/yogya/fetch-places.py       # Overture Maps, needs duckdb
 node scripts/yogya/compile-kampus.mjs       # campus building list
 npm run compile:yogya
+python3 scripts/yogya/peta.py               # the separate maps: OpenStreetMap and terrain
+npm run compile:maps
 ```
 
 `scripts/yogya/area.json` sets the map bounds. `node scripts/yogya/shoot.mjs` opens the city in Chrome, lists errors and saves landmark views.
@@ -114,3 +148,5 @@ npm run compile:yogya
 - Map data © OpenStreetMap contributors, ODbL
 - Overture Maps Foundation
 - Copernicus DEM, ESA
+- Terrain Tiles on AWS (Mapzen), for the hills of the separate maps
+- Reference photographs from Wikimedia Commons, listed in `docs/research/`; none is included here

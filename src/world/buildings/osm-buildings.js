@@ -2764,6 +2764,11 @@ const LENGGANG_IDS = new Set(['w1160194171', 'w1160194172', 'w1160194174']);
           gb.hipRoof(o, o.u0 - effOv, o.u1 + effOv, o.v0 - effOv, o.v1 + effOv, r.h, r.h + rise, seed, rStyle, r.fl, true, r.st);
         } else {
           emitKernelHipRoof(gb, [rings[0]], r.h, rise, effOv, seed, rStyle, r.fl, id, r.hs, mh, -1);
+          /* Joglo: a steep peak on the middle of the low roof, for a few of the squarer Yogyakarta houses */
+          if (IS_YOGYA && sw > 8 && sw < 24 && L < W * 1.7 && W < L * 1.7 && r.h < 9 && (hs * 97.3) % 1 < 0.13) {
+            const du = L * 0.24, dv = W * 0.24, mu = (o.u0 + o.u1) / 2, mv = (o.v0 + o.v1) / 2;
+            gb.hipRoof(o, mu - du, mu + du, mv - dv, mv + dv, r.h + rise * 0.42, r.h + rise * 0.42 + sw * 0.27, seed, 6.0, r.fl, false, r.st);
+          }
         }
         if (!ctx.CFG?.mobileLite && kp && A > 22 && hs > 0.42 && r.h <= 5.5) { const cut = L >= W ? [o.u0, o.u0 + L * (0.44 + hs * 0.22), o.v0, o.v1] : [o.u0, o.u1, o.v0, o.v0 + W * (0.44 + hs * 0.22)];
           const sub = [o.P(cut[0], cut[2]), o.P(cut[1], cut[2]), o.P(cut[1], cut[3]), o.P(cut[0], cut[3])];

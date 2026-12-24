@@ -6,6 +6,7 @@ const STONE = [0x736d63, 0x625d54, 0x807a6e, 0x575249], DARK = 0x191715;
 
 /** h: height in metres. gaya: 'ratna' (Hindu, pinnacles) or 'stupa' (Buddhist). pintu: sides with a stair, as [x, z] directions. */
 export const CANDI = {
+  w1265472629: { n: 'Candi Kalasan', h: 24, tiers: 2, gaya: 'stupa', sayap: true, pintu: [[1, 0], [-1, 0], [0, 1], [0, -1]] },
   w555238515: { n: 'Candi Siwa', h: 47, tiers: 6, sayap: true, pintu: [[1, 0], [-1, 0], [0, 1], [0, -1]] },
   w488891940: { n: 'Candi Brahma', h: 33, tiers: 5, pintu: [[1, 0]] }, w488891938: { n: 'Candi Wisnu', h: 33, tiers: 5, pintu: [[1, 0]] },
   w488891936: { n: 'Candi Nandi', h: 25, tiers: 4, pintu: [[-1, 0]] }, w488891937: { n: 'Candi Angsa', h: 22, tiers: 4, pintu: [[-1, 0]] }, w488891942: { n: 'Candi Garuda', h: 22, tiers: 4, pintu: [[-1, 0]] },

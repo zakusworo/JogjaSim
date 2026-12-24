@@ -2408,6 +2408,10 @@ const WIDE_HIGHWAY_BAN_SP = new Set([0, 1, 6, 7, 10, 14]);
 // A final guard after the push-out passes: neither OSM nor synthetic trees
 // belong on the mapped playing surfaces. Keep the separate park/paths intact.
 let gbkPlayingSurfaceDrop = 0, gbkParkingStripDrop = 0;
+if (ctx.DIY?.beach) { // separate maps: no street or garden trees on open sand
+  const sand = ctx.DIY.beach.map(b => { const r = pts2(b.r), X = r.map(q => q[0]), Z = r.map(q => q[1]); return [r, Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; });
+  compactTrees(t => sand.some(([r, x0, x1, z0, z1]) => t[0] > x0 && t[0] < x1 && t[1] > z0 && t[1] < z1 && inRing(t[0], t[1], r)));
+}
 compactTrees(([x,z,sp,src,sc]) => {
   // After all position nudges, test the swept crown regardless of protection.
   if (x>-3948 && x<-3810 && z>-952 && z<-781 &&

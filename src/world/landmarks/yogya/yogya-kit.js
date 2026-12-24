@@ -189,5 +189,16 @@ export function yogyaKit(ctx) {
     FT[fid].top = p.h + 2;
   };
   const extent = (ring, k) => Math.max(...ring.map(q => q[k])) - Math.min(...ring.map(q => q[k]));
-  return { M, tint, put, keep, slope, wallBox, javaRoof, hall, colonial, frame };
+  /** Ground cover of the hills: tree crowns seen from above, one small repeating texture over the vertex colours. */
+  const tajuk = () => {
+    const N = 512, n = 26, d = new Uint8Array(N * N * 4), r = ctx.mulberry(4177), P = Array.from({ length: n * n }, (_, i) => [((i % n) + r()) / n, (Math.floor(i / n) + r()) / n, 0.55 + r() * 0.6, 0.78 + r() * 0.3]);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const u = (i + 0.5) / N, v = (j + 0.5) / N, a = Math.floor(u * n), b = Math.floor(v * n); let m = 9, lit = 0.5;
+      for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) { const c = P[((b + q + n) % n) * n + (a + p + n) % n], dx = (u - c[0] + 1.5) % 1 - 0.5, dy = (v - c[1] + 1.5) % 1 - 0.5, e = Math.hypot(dx, dy) * n / c[2]; if (e < m) { m = e; lit = c[3] - (dx + dy) * n * 0.22; } }
+      const g = Math.max(0.24, Math.min(1, lit * (1 - 0.72 * Math.min(1, m * m * 1.3)) * (0.8 + r() * 0.4) + 0.1)), k = (j * N + i) * 4; d[k] = (0.12 + 0.88 * g) * 226; d[k + 1] = (0.2 + 0.8 * g) * 255; d[k + 2] = g * 214; d[k + 3] = 255;
+    }
+    const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return archSolidPBR(new THREE.MeshStandardMaterial({ color: new THREE.Color(1.5, 1.5, 1.42), vertexColors: true, map: t, roughness: 0.96, metalness: 0 }), 'ygTajuk', { scale: 0.42, wetK: 0.2 });
+  };
+  return { M, tint, tajuk, put, keep, slope, wallBox, javaRoof, hall, colonial, frame };
 }

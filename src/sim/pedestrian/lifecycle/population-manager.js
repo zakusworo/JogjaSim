@@ -44,9 +44,11 @@ import {
   resolveJakartaRoleAndGear,
 } from './jakarta-wardrobe.js';
 
+import { WALK_AREA, YOGYA_WALK } from '../../../data/yogya-walk.js';
+
 export { resolveJakartaRoleAndGear };
 
-const GAMBIR_HOTSPOTS = Object.freeze([
+const GAMBIR_HOTSPOTS = Object.freeze(YOGYA_WALK?.spots ?? [
   { x: 318,  z: -770,  r: 34 }, // Stasiun Gambir West Forecourt & Drop-Off
   { x: 312,  z: -726,  r: 32 }, // KFC & Halte Stasiun Gambir
   { x: 392,  z: -740,  r: 32 }, // Stasiun Gambir East Canopy & Parkir
@@ -59,6 +61,8 @@ const GAMBIR_HOTSPOTS = Object.freeze([
   { x: 92,   z: -910,  r: 44 }, // Pelataran Monas Timur
   { x: 425,  z: -1410, r: 40 }, // Pelataran Masjid Istiqlal
 ]);
+
+const HOME_REGION = YOGYA_WALK ? 'yogya_core' : 'gambir_core';
 
 export function createPopulationManager({
   ctx, navWorld, CITY_INTEL, citizenLedger, catalog, pathPlanner, intentPlanner, spatialHash, stats, rng, targetPopulation,
@@ -116,7 +120,7 @@ export function createPopulationManager({
   for (let i = 0; i < targetPopulation; i++) {
     const cid = i < pickedCitizens.length ? pickedCitizens[i] : -1;
     let spawn = null;
-    let regionOrigin = 'gambir_core';
+    let regionOrigin = HOME_REGION;
     let crossRegionOrigin = false;
     let initialHalte = null;
     let initialRail = null;
@@ -216,9 +220,9 @@ export function createPopulationManager({
       st: ST_WALK_SURFACE, stT: 0, waitMaxT: 0,
       waitReasonCode: WAIT_NONE, waitReasonLabel: '',
       waitTargetX: 0, waitTargetZ: 0,
-      intentKind: INTENT_CIVIC_ERRAND, intentReason: 'Inisialisasi aktivitas Gambir',
+      intentKind: INTENT_CIVIC_ERRAND, intentReason: `Inisialisasi aktivitas ${WALK_AREA}`,
       goalType: 'none', goalObj: null, goalX: spawn.x, goalZ: spawn.z,
-      currentActivity: 'Menuju tujuan di Gambir',
+      currentActivity: `Menuju tujuan di ${WALK_AREA}`,
       insideAff: null, seatRef: null, locMode: LOC_WALK, healthState: HEALTH_ALIVE,
       reservedBayIdx: -1, drivenVehUid: -1, drivenBayIdx: -1,
       _portalTransitionTick: false,
@@ -240,7 +244,7 @@ export function createPopulationManager({
     // Persistent 24h Jakarta anchors (home region, office/school, favorite dining, commute mode)
     const officePool = catalog.venuesByKind?.get('office') || catalog.venues;
     const diningPool = catalog.venuesByKind?.get('dining') || catalog.venues;
-    h.homeRegion = crossRegionOrigin ? regionOrigin : 'gambir_core';
+    h.homeRegion = crossRegionOrigin ? regionOrigin : HOME_REGION;
     h.workVenueId = officePool.length ? officePool[seedU32 % officePool.length].id : -1;
     h.favDiningId = diningPool.length ? diningPool[(seedU32 >>> 4) % diningPool.length].id : -1;
     const cmRoll = (seedU32 >>> 8) % 10;
@@ -296,7 +300,7 @@ export function createPopulationManager({
         && (!ctx?.tripBridge?.reserveBayForDriver || ctx.tripBridge.reserveBayForDriver(initialParkBay.bayIdx, h.id, 0))) {
       h.reservedBayIdx = initialParkBay.bayIdx;
       h.intentKind = INTENT_PARKING_ACCESS;
-      h.intentReason = 'Mengambil kendaraan parkir Gambir';
+      h.intentReason = `Mengambil kendaraan parkir ${WALK_AREA}`;
       h.goalType = 'parking';
       h.goalObj = initialParkBay;
       h.currentActivity = 'Berjalan ke pintu kendaraan parkir';
@@ -305,7 +309,7 @@ export function createPopulationManager({
       initialSeat.occ = h.id;
       h.seatRef = initialSeat;
       h.intentKind = INTENT_PARK_REST;
-      h.intentReason = 'Istirahat duduk di taman Gambir';
+      h.intentReason = `Istirahat duduk di taman ${WALK_AREA}`;
       h.goalType = 'seat';
       h.goalObj = initialSeat;
       h.currentActivity = 'Menuju bangku taman';
@@ -327,7 +331,7 @@ export function createPopulationManager({
     } else if (crossRegionOrigin && i % 8 === 0 && navWorld.borderPortals.length) {
       const nearBp = catalog.pickBorderPortal(h.x, h.z, rng, true);
       if (nearBp && Math.hypot(nearBp.x - h.x, nearBp.z - h.z) < 95 && pathPlanner.planPath(h, nearBp.x, nearBp.z, 0)) {
-        h.intentKind = INTENT_CROSS_REGION; h.intentReason = `Keluar Gambir -> ${nearBp.targetRegion}`;
+        h.intentKind = INTENT_CROSS_REGION; h.intentReason = `Keluar ${WALK_AREA} -> ${nearBp.targetRegion}`;
         h.goalType = 'border_exit'; h.goalObj = nearBp; h.currentActivity = `Menuju ${nearBp.name}`;
         h.st = ST_WALK_SURFACE;
       } else {
@@ -338,8 +342,8 @@ export function createPopulationManager({
         intentPlanner.assignNextGoal(h, 0);
       } else {
         h.intentKind = INTENT_CIVIC_ERRAND;
-        h.intentReason = 'Menentukan rute awal di Gambir';
-        h.currentActivity = 'Menentukan rute di Gambir';
+        h.intentReason = `Menentukan rute awal di ${WALK_AREA}`;
+        h.currentActivity = `Menentukan rute di ${WALK_AREA}`;
         h.st = ST_WALK_SURFACE;
         h.needsReplan = true;
       }

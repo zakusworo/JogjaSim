@@ -175,7 +175,8 @@ function isBufferValid(buf, url, opts) {
   if (looksBinaryOrGz) {
     if (u8.length < 4) return false;
     // Reject HTML error / SPA fallback pages accidentally returned with HTTP 200
-    if (u8[0] === 0x3c) return false; // '<' (<!DOCTYPE / <html)
+    // (whole tag, because raw data the server already unzipped may itself begin with '<')
+    if (u8[0] === 0x3c && /^<(?:!doctype|html|\?xml)/i.test(String.fromCharCode(...u8.subarray(0, 9)))) return false;
     // If gzip magic is present, verify minimum valid gzip frame length (10B header + 8B trailer)
     if (u8[0] === 0x1f && u8[1] === 0x8b && u8.length < 18) return false;
   }

@@ -9,6 +9,7 @@
  *
  * Never ghost-boards: boarding only triggers when a real bus/train door opens nearby!
  */
+import { WALK_AREA } from '../../../data/yogya-walk.js';
 import {
   LOC_WALK,
   LOC_TRANSIT_TJ,
@@ -184,7 +185,7 @@ export function createTransitHandoff({ ctx, navWorld, citizenLedger, spatialHash
       driverPed.st = ST_WALK_SURFACE;
       driverPed.locMode = LOC_WALK;
       driverPed.currentActivity = arr.isDisasterEgress ? 'Evakuasi keluar dari kendaraan/kereta'
-        : arr.isDropoff ? 'Turun di drop-off Stasiun Gambir' : 'Keluar dari kendaraan parkir';
+        : arr.isDropoff ? `Turun di drop-off ${WALK_AREA === 'Gambir' ? 'Stasiun Gambir' : WALK_AREA}` : 'Keluar dari kendaraan parkir';
       spatialHash?.insertSingle?.(driverPed);
       if (arr.isDisasterEgress) {
         stats.disasterDriverEgress = (stats.disasterDriverEgress || 0) + 1;

@@ -7,7 +7,8 @@ self.onmessage = async (ev) => {
     const fetched = await fetchCachedArrayBuffer(url, {
       versionTag,
       namespace,
-      expectGzip: /\.gz(?:[?#]|$)/i.test(String(url || '')),
+      // raw data has no signature to recognise when the server already unzipped it (Content-Encoding: gzip)
+      expectGzip: kind !== 'raw' && /\.gz(?:[?#]|$)/i.test(String(url || '')),
       awaitPersist: true,
     });
     const tDec0 = performance.now();

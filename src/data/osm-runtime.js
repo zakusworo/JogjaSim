@@ -126,7 +126,7 @@ export async function initOsmData(ctx) {
     else if (r.k === 'trees') ctx.state.TREEDATA = LITE ? liteTrees(r.d) : r.d;
     else if (r.k === 'roof') ctx.state.ROOFD = r.d;
     else if (r.k === 'hi') ctx.state.HIREC = r;
-    else if (!IS_KOTA && /^(land|sea|situs|rocks)$/.test(r.k)) (ctx.DIY ||= {})[r.k] = r.k === 'situs' || r.k === 'rocks' ? r.d : r;
+    else if (!IS_KOTA && /^(land|sea|situs|rocks|beach)$/.test(r.k)) (ctx.DIY ||= {})[r.k] = r.d && r.k !== 'land' ? r.d : r;
     else DX[r.k] = r;
   }
   RAW = null; // Release parsed root array reference immediately for GC

@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { IS_YOGYA } from '../city.js';
 
 /* ============================================================================
    1. SKELETON TOPOLOGY & CLIP CONSTANTS
@@ -1111,7 +1112,7 @@ export function generateContinuousHumanTraits(seed, arch = 0, styleId = 0, cellI
   else if (styleId === PROFILE_EXECUTIVE) patternId = u4 < 0.72 ? 4 : 5;
   else if (styleId === PROFILE_OFFICE) patternId = isFriday ? (u4 < 0.56 ? 1 : 5) : (u4 < 0.34 ? 5 : u4 < 0.52 ? 4 : u4 < 0.66 ? 2 : u4 < 0.78 ? 1 : u4 < 0.88 ? 7 : 0);
   else if (styleId === PROFILE_WAITER || styleId === PROFILE_PKL || styleId === PROFILE_CONSTRUCTION || styleId === PROFILE_PARKING) patternId = 6;
-  else if (!isUniform) patternId = (isFriday && u4 < 0.34) ? 1 : (u4 < 0.16 ? 1 : u4 < 0.36 ? 7 : u4 < 0.54 ? 2 : u4 < 0.68 ? 3 : u4 < 0.80 ? 4 : 0);
+  else if (!isUniform) patternId = (isFriday && u4 < 0.34) ? 1 : (u4 < (IS_YOGYA ? 0.27 : 0.16) ? 1 : u4 < 0.36 ? 7 : u4 < 0.54 ? 2 : u4 < 0.68 ? 3 : u4 < 0.80 ? 4 : 0);
 
   let headgearId = u1 < 0.48 ? 0 : 1; // short hair vs 3D flowing long hair/ponytail
   if (styleId === PROFILE_OJOL || styleId === PROFILE_CYCLIST) headgearId = 5;
@@ -1163,7 +1164,7 @@ export function generateContinuousHumanTraits(seed, arch = 0, styleId = 0, cellI
       rgb[1] = ((hex >> 8) & 255) / 255;
       rgb[2] = (hex & 255) / 255;
     }
-  } else if (isFriday && patternId === 1) {
+  } else if ((isFriday || IS_YOGYA) && patternId === 1) {
     // Rich Jakarta Friday batik spectrum (sogan ochre, indigo, maroon, emerald, terracotta)
     const hue = u0 < 0.35 ? (0.06 + u1 * 0.06) : u0 < 0.60 ? (0.58 + u1 * 0.08) : u0 < 0.80 ? (0.96 + u1 * 0.06) : (0.38 + u1 * 0.10);
     _hslToRgbArr(hue, 0.36 + u2 * 0.34, 0.26 + u3 * 0.28, rgb);
@@ -2860,8 +2861,13 @@ export const PED_BAT_FRAG_COLOR_CHUNK = `#include <color_fragment>
           shC = mix(shC * 0.72, mix(shC, vec3(0.88, 0.70, 0.42), 0.55), motif);
         } else if (patId == 2u) {
           // Knit Sweater: crisp horizontal stripes + ribbed collar & waist hem
+          ${IS_YOGYA ? `if (h4 < 0.45) { // Lurik: narrow woven stripes that run down the shirt
+            float lr = fract(lp.z * 34.0 + lp.x * 9.0), lr2 = fract(lp.z * 68.0);
+            shC = mix(mix(vec3(0.20, 0.15, 0.12), vec3(0.16, 0.20, 0.30), step(0.22, h4)), vec3(0.78, 0.66, 0.46), smoothstep(0.62, 0.70, lr) * 0.85);
+            shC = mix(shC, vec3(0.52, 0.20, 0.14), smoothstep(0.86, 0.92, lr2) * 0.5);
+          } else ` : ''}{
           float band = smoothstep(0.45, 0.55, fract(lp.y * 15.0 + h4));
-          shC = mix(shC, shC * 0.68 + vec3(0.16), band * 0.52);
+          shC = mix(shC, shC * 0.68 + vec3(0.16), band * 0.52); }
           if (lp.y < 1.03 || lp.y > 1.445) shC *= 0.84;
         } else if (patId == 3u) {
           // Flannel Plaid overshirt: sharp woven crosshatch

@@ -6,7 +6,9 @@
  * or Senayan requires certifying rendered surfaces & flipping `active: true` — zero engine rewrites.
  */
 
-export const CERTIFIED_REGIONS = Object.freeze([
+import { YOGYA_WALK } from '../../../data/yogya-walk.js';
+
+export const CERTIFIED_REGIONS = Object.freeze(YOGYA_WALK?.regions ?? [
   {
     id: 'gambir_core',
     name: 'Gambir & Medan Merdeka Core',
@@ -64,7 +66,7 @@ export const GAMBIR_BOUNDS = CERTIFIED_REGIONS[0];
  * Verified global-coordinate border portals linking Gambir Validation Region #1
  * to neighboring Jakarta districts (macro <-> micro citizen handoffs with zero random pop).
  */
-export const GAMBIR_BORDER_PORTALS = Object.freeze([
+export const GAMBIR_BORDER_PORTALS = Object.freeze(YOGYA_WALK?.exits ?? [
   { id: 'border_thamrin_w',   name: 'Koridor Thamrin Barat (Patung Kuda)',   fromRegion: 'gambir_core', targetRegion: 'thamrin_hi',         mode: 'walk', x: -545, z: -215, dirX: 0,  dirZ: 1  },
   { id: 'border_thamrin_e',   name: 'Koridor Thamrin Timur (Indosat/ESDM)',  fromRegion: 'gambir_core', targetRegion: 'thamrin_hi',         mode: 'walk', x: -462, z: -215, dirX: 0,  dirZ: 1  },
   { id: 'border_kebon_sirih', name: 'Koridor Balai Kota / Kebon Sirih',      fromRegion: 'gambir_core', targetRegion: 'thamrin_hi',         mode: 'walk', x: 96,   z: -212, dirX: 0,  dirZ: 1  },
@@ -79,7 +81,7 @@ export const GAMBIR_BORDER_PORTALS = Object.freeze([
  * Progressive Inter-Regional Walk/Transit Portals linking certified precincts:
  *   gambir_core <-> thamrin_hi <-> senayan_scbd
  */
-export const INTER_REGIONAL_PORTALS = Object.freeze([
+export const INTER_REGIONAL_PORTALS = Object.freeze(YOGYA_WALK?.exits ?? [
   ...GAMBIR_BORDER_PORTALS,
   { id: 'link_thamrin_to_gambir_w',  name: 'Koridor Thamrin -> Patung Kuda Barat', fromRegion: 'thamrin_hi',   targetRegion: 'gambir_core',  mode: 'walk', x: -545, z: -175, dirX: 0,  dirZ: -1 },
   { id: 'link_thamrin_to_gambir_e',  name: 'Koridor Thamrin -> Patung Kuda Timur', fromRegion: 'thamrin_hi',   targetRegion: 'gambir_core',  mode: 'walk', x: -462, z: -175, dirX: 0,  dirZ: -1 },
@@ -96,7 +98,7 @@ export const INTER_REGIONAL_PORTALS = Object.freeze([
  */
 export const REGIONAL_CONNECTIVITY_GRAPH = Object.freeze({
   nodes: CERTIFIED_REGIONS,
-  edges: Object.freeze([
+  edges: Object.freeze(YOGYA_WALK ? [] : [
     { id: 'gambir_thamrin_walk',   from: 'gambir_core', to: 'thamrin_hi',         mode: 'walk',         corridor: 'Jl. M.H. Thamrin',     travelMin: 8  },
     { id: 'gambir_thamrin_tj1',    from: 'gambir_core', to: 'thamrin_hi',         mode: 'transjakarta', corridor: 'Koridor 1 Blok M-Kota', travelMin: 5  },
     { id: 'gambir_harmoni_walk',   from: 'gambir_core', to: 'harmoni_grogol',     mode: 'walk',         corridor: 'Jl. Majapahit/Juanda',  travelMin: 11 },

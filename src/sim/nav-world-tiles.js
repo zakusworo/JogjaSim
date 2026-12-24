@@ -15,6 +15,7 @@
  * first, connected to outer Jakarta via 6 verified Cross-Region Border Portals + TransJakarta
  * + KAI/KRL rail + persistent parked vehicles).
  */
+import { YOGYA_WALK } from '../data/yogya-walk.js';
 import {
   MONAS_CENTRE,
   MONAS_GATES,
@@ -1421,7 +1422,7 @@ export function createNavWorldTiles(ctx = {}, opts = {}) {
 
   // Verified Gambir rail station portals (Stasiun Gambir KAI & Stasiun Juanda KRL)
   const railPortals = [];
-  const rawRailStations = [
+  const rawRailStations = YOGYA_WALK?.stations ?? [
     { id: 'gambir_west', name: 'Stasiun Gambir (Pintu Barat Monas)', x: 312.5, z: -772.0, platX: 342.0, platZ: -778.0, yPlat: 7.4, svc: 'kai' },
     { id: 'gambir_east', name: 'Stasiun Gambir (Pintu Timur Merdeka Timur)', x: 394.5, z: -721.5, platX: 342.0, platZ: -778.0, yPlat: 7.4, svc: 'kai' },
     { id: 'juanda_krl',  name: 'Stasiun KRL Juanda', x: 332.0, z: -1856.0, platX: 330.0, platZ: -1859.0, yPlat: 6.4, svc: 'krl' },

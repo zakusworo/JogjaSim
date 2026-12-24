@@ -206,6 +206,8 @@ def build(key, m):
         extra.append({"k": "rocks", "d": rocks})
 
     # Sand: beaches and dunes become open sand ("sq", the ground kind of the alun-alun).
+    beaches = []
+
     def sandy(e):
         t = e.get("tags", {})
         return t.get("natural") in ("beach", "sand") or (t.get("name", "").startswith("Pantai") and e["nodes"][0] == e["nodes"][-1] and "building" not in t)
@@ -213,6 +215,9 @@ def build(key, m):
     for k, a in osm.compile_jaksel(nodes, sand, {})["a"].items():
         a["t"] = "sq"
         got["a"][k] = a
+        beaches.append({"id": k, "n": a.get("n", ""), "r": a["r"][0]})
+    if beaches:
+        extra.append({"k": "beach", "d": beaches})
     sea = None
     if m.get("sea"):
         sea, line, islets = coast(ways, nodes, osm.to_xz, slab)
@@ -297,7 +302,7 @@ def build(key, m):
             for i, r in list(got[kind].items()):
                 ring = r["p"] if kind == "w" else r["r"][0]
                 pts = flat(ring)
-                if i != "laut" and sum(high(*p) for p in pts) > len(pts) / 2:
+                if i != "laut" and r.get("t") != "sq" and sum(high(*p) for p in pts) > len(pts) / 2:
                     del got[kind][i]
         clear = Image.new("L", (gw * ss, gh * ss), 0)
         dr = ImageDraw.Draw(clear)

@@ -1264,7 +1264,7 @@ export async function initTraffic(ctx, {graphOnly=false}={}) {
     moto:      { front: 1.05, rear: 1.05, len: 2.10, hw: 0.42, v0: 15.4, a: 2.85, b: 3.6,  s0: 1.05, T: 0.78 },
     bus:       { front: 4.95, rear: 14.65,len: 19.60,hw: 1.30, v0: 12.4, a: 1.05, b: 2.15, s0: 2.95, T: 1.48 },
     coach:     { front: 5.80, rear: 5.80, len: 11.60,hw: 1.28, v0: 13.4, a: 1.15, b: 2.35, s0: 2.75, T: 1.38 },
-    bajaj:     { front: 1.45, rear: 1.45, len: 2.90, hw: 0.72, v0: 10.6, a: 1.60, b: 2.8,  s0: 1.35, T: 0.95 },
+    bajaj:     { front: 1.45, rear: 1.45, len: 2.90, hw: 0.72, v0: IS_YOGYA ? 6.2 : 10.6, a: 1.60, b: 2.8,  s0: 1.35, T: 0.95 },
     mikro:     { front: 2.38, rear: 2.38, len: 4.76, hw: 0.96, v0: 13.2, a: 1.65, b: 2.7,  s0: 1.85, T: 1.12 },
   };
   /* Exact physical lateral conflict check between two vehicles sharing a lane:

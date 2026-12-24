@@ -10,20 +10,19 @@ Rules, on top of those in `iconic-buildings.md`:
 
 | Stage | Content | State |
 |---|---|---|
-| 1 | Map registry, one data pipeline for every map, Places menu | registry and pipeline work, all 12 packs built; menu, launcher flags and `prebuild` step (`scripts/yogya/compile-maps.mjs`) open |
-| 2 | Land kit: hills and cliffs from elevation data, sea with surf, sand, coast vegetation | written in `lahan.js` and `tetumbuhan.js`; hills rendered; sea, surf, islets and most plants not rendered yet |
-| 3 | Sleman: Prambanan, Sewu, Plaosan, Ratu Boko, Tebing Breksi; Merapi, Kaliurang, Kaliadem | Prambanan map opens with `?map=prambanan`: Prambanan and Sewu inspected and good; the hills (Ratu Boko, Breksi, Ijo) are too dark and bare up close; Merapi open |
-| 4 | Bantul: Parangtritis, Gumuk Pasir, Depok; Imogiri, Mangunan | open |
-| 5 | Gunungkidul: Baron to Indrayanti, Timang, Wediombo, Nglanggeran | open |
-| 6 | Kulon Progo: Glagah, the airport, Waduk Sermo, Kalibiru | open |
-| 7 | City: Gembira Loka zoo with its animals, Monjali | open |
-| 8 | More variety: houses, cars, motorcycles, people, trees, animals | open |
-| 9 | Checks, load times, pictures, dossier, README | open |
+| 1 | Map registry, one data pipeline for every map, Places menu, launcher flags, `prebuild` step | done |
+| 2 | Land kit: hills from elevation data, sea with surf, sand, coast vegetation, fields | done, inspected on every map |
+| 3 | Sleman: Prambanan, Sewu, Plaosan, Sojiwan, Ratu Boko, Tebing Breksi, Ijo; Sambisari, Kalasan, Sari; Merapi, Kaliurang, Kaliadem; Monjali | done, inspected in light mode |
+| 4 | Bantul: Parangtritis, Gumuk Pasir, Depok; Imogiri, Mangunan, Becici | done, inspected in light mode |
+| 5 | Gunungkidul: Baron to Indrayanti, Timang to Wediombo, Ngobaran, Nglanggeran | done, inspected in light mode |
+| 6 | Kulon Progo: Glagah, the airport, Waduk Sermo, Kalibiru | done, inspected in light mode |
+| 7 | City: Gembira Loka zoo with its animals | done, inspected in light mode |
+| 8 | Variety: roofs, wall paint, joglo peaks, car and scooter colours, becak, andong, batik and lurik, walkers on the Tugu to Kraton axis, livestock | done, inspected in light mode |
+| 9 | Checks, load times, pictures, dossier, README | see the README for the numbers |
 
-## Next
+## Ideas left
 
-1. Hills: the shadows on houses, trees and the Ratu Boko gates are nearly black; check normals and the shadow range above the level ground. The gates stand at an angle to the view that has not been compared with the photographs.
-2. The packs of the other eleven maps were made before the last changes to `peta.py`: run `python3 scripts/yogya/peta.py`, then `node scripts/yogya/compile-maps.mjs`.
-3. Give each map a module like `peta-prambanan.js` and add it to `BUILD` in `stage1-diy.js`. Without one a map shows only streets, houses and ground.
-4. Places menu beside the home button: `window.__jaksimJump` within a map, a reload with `?map=` between maps. The home button still aims at Tugu on every map.
-5. Photographs looked at so far are Wikimedia Commons files; they still need entries in `docs/research/diy-landmarks.md`.
+1. Real plans for the zoo enclosures, once a map of the zoo can be compared.
+2. Aircraft and an apron at the airport.
+3. Reliefs on the temples, as a texture made for this project.
+4. The smaller beaches between the listed ones have sand and surf but no landmarks of their own.

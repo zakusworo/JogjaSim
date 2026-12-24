@@ -6,7 +6,9 @@
  * cross-region border portals — EVERY anchor verified walkable against `navWorld`.
  */
 
-const GAMBIR_RAW_LANDMARKS = Object.freeze([
+import { WALK_AREA, YOGYA_WALK } from '../../../data/yogya-walk.js';
+
+const GAMBIR_RAW_LANDMARKS = Object.freeze(YOGYA_WALK?.spots ?? [
   { id: 'monas_pelataran_s',   name: 'Pelataran Monas Selatan',            kind: 'park',    x: -42,  z: -775 },
   { id: 'monas_pelataran_n',   name: 'Pelataran Monas Utara',              kind: 'park',    x: -42,  z: -1045 },
   { id: 'monas_pelataran_e',   name: 'Pelataran Monas Timur',              kind: 'park',    x: 92,   z: -910 },
@@ -97,7 +99,7 @@ export function createSemanticCatalog(ctx, navWorld, CITY_INTEL) {
     const inferredKind = fused?.role || inferJakartaBuildingKind(aff, sem, semHour);
     const resolvedName = (aff.name && aff.name.length > 2)
       ? aff.name
-      : (fused?.name || (inferredKind === 'office' ? 'Perkantoran Gambir' : inferredKind === 'dining' ? 'Kuliner Gambir' : inferredKind === 'retail' ? 'Pertokoan Gambir' : 'Gedung Gambir'));
+      : (fused?.name || (inferredKind === 'office' ? `Perkantoran ${WALK_AREA}` : inferredKind === 'dining' ? `Kuliner ${WALK_AREA}` : inferredKind === 'retail' ? `Pertokoan ${WALK_AREA}` : `Gedung ${WALK_AREA}`));
     _addVenue({
       id: aff.id,
       osmId: aff.osmId || `aff_${aff.id}`,

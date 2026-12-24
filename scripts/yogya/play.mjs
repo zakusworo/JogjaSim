@@ -6,6 +6,8 @@
  *   npm run play -- --kotagede   light mode for Kotagede instead of the heritage core
  *   npm run play -- --stasiun    light mode for Tugu, both railway stations and Kridosono
  *   npm run play -- --ugm        light mode for the UGM, UNY and Sanata Dharma campuses
+ *   npm run play -- --zoo        light mode for Gembira Loka zoo
+ *   npm run play -- --merapi     a separate map; the names are the keys of src/data/yogya-maps.js (--prambanan, --baron, ...)
  *   npm run play -- --full       whole map, full quality
  *   npm run play -- --build      rebuild first (use after changing the code)
  *
@@ -16,10 +18,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { YOGYA_MAPS } from '../../src/data/yogya-maps.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2), take = n => { const i = args.indexOf(n); if (i >= 0) args.splice(i, 1); return i >= 0; };
-const full = take('--full'), build = take('--build'), sharp = take('--sharp'), kotagede = take('--kotagede'), stasiun = take('--stasiun'), ugm = take('--ugm'), port = 8098, base = `http://127.0.0.1:${port}/`;
+const full = take('--full'), build = take('--build'), sharp = take('--sharp'), kotagede = take('--kotagede'), stasiun = take('--stasiun'), ugm = take('--ugm'), zoo = take('--zoo'), map = Object.keys(YOGYA_MAPS).filter(k => k !== 'kota' && take(`--${k}`))[0], port = 8098, base = `http://127.0.0.1:${port}/`;
 const vite = path.join(root, 'node_modules/vite/bin/vite.js');
 const up = () => fetch(base).then(async r => r.ok && /JogjaSim/.test(await r.text()), () => false);
 
@@ -40,7 +43,8 @@ if (!await up()) {
   for (let i = 0; i < 60 && !await up(); i++) await new Promise(r => setTimeout(r, 250));
   if (!await up()) { server.kill(); console.error(`Could not start the server on port ${port}.`); process.exit(1); }
 }
-const url = full ? base : `${base}?lite=${kotagede ? 'kotagede' : stasiun ? 'stasiun' : ugm ? 'ugm' : 1}${sharp ? '&dpr=1' : ''}`;
+const query = [map && `map=${map}`, !full && `lite=${map ? 1 : kotagede ? 'kotagede' : stasiun ? 'stasiun' : ugm ? 'ugm' : zoo ? 'gembiraloka' : 1}`, !full && sharp && 'dpr=1'].filter(Boolean).join('&');
+const url = query ? `${base}?${query}` : base;
 console.log(`Opening ${url}\nClose the window to stop.`);
 const win = spawn(chrome, [
   `--user-data-dir=${path.join(root, '.cache/yogya/chrome-play')}`, '--no-first-run', '--no-default-browser-check',

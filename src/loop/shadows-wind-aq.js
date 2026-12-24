@@ -84,7 +84,7 @@ function renderCityShadow(L, shRefreshed = false) {
   const cityDist = Math.max(6000, Math.hypot(SW, SD) * 0.85);
   C.position.copy(ctr).addScaledVector(L, cityDist); C.up.set(0, 1, 0); if (Math.abs(L.y) > 0.98) C.up.set(0, 0, 1); C.lookAt(ctr); C.updateMatrixWorld();
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
-  for (const px of [SX0, SX1]) for (const pz of [SZ0, SZ1]) for (const py of [-5, 460]) { const v = CITYSH.v.set(px, py, pz).applyMatrix4(C.matrixWorldInverse);
+  for (const px of [SX0, SX1]) for (const pz of [SZ0, SZ1]) for (const py of [-5, Math.max(460, (ctx.relief?.top || 0) + 40)]) { const v = CITYSH.v.set(px, py, pz).applyMatrix4(C.matrixWorldInverse);
     x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); z0 = Math.min(z0, -v.z); z1 = Math.max(z1, -v.z); }
   const span = Math.max(x1 - x0, y1 - y0) + 40;
   const texW = span / CITYSH.size;
@@ -531,7 +531,8 @@ function fitShadow(L) {
   let pn = 0; const P = SH.pool;
   const vpW = Math.max(1, innerWidth), vpH = Math.max(1, innerHeight);
   const vh = viewH(CAM.cur.zoom), ppmS = vh / vpH; SH.ppm = ppmS;
-  SH.pl.constant = -Math.min(220, Math.max(12, vh * 0.38));
+  const lift = -groundPlane.constant; // height of the view's focus on maps with hills, otherwise 0
+  SH.pl.constant = -lift - Math.min(220, Math.max(12, vh * 0.38));
   { const M = Math.round(THREE.MathUtils.lerp(18, 64, THREE.MathUtils.smoothstep(vh, 40, 260))), lim = Math.max(24, Math.min(5400, vh * 2.10)), tc = SH.o.set(CAM.cur.x, 0, CAM.cur.z); ctx.state.cam.updateMatrixWorld();
     /* Always raycast shadow frustum corners with unjittered projection matrix when TAA jitter is active -> zero subpixel frustum wobble! */
     const _jitClean = ctx.JIT?.on && ctx.JIT?.had && ctx.JIT?.projClean ? ctx.JIT.projClean : null;
@@ -566,7 +567,7 @@ function fitShadow(L) {
   const extMax = Math.min(720, Math.max(42, vh * 0.78) * lowSunExt);
   const ext = Math.min(extMax, 300 / Math.max(Math.tan(Math.asin(Math.min(0.999, L.y))), 0.11)), lx = L.x, lz = L.z, ll = Math.hypot(lx, lz) || 1;
   const ex = lx / ll * ext, ez = lz / ll * ext, n0 = pn;
-  for (let i = 0; i < n0; i++) if (P[i].y < 1 && pn < P.length) P[pn++].set(Math.max(SX0 - 40, Math.min(SX1 + 40, P[i].x + ex)), P[i].y, Math.max(SZ0 - 40, Math.min(SZ1 + 40, P[i].z + ez)));
+  for (let i = 0; i < n0; i++) if (P[i].y < lift + 1 && pn < P.length) P[pn++].set(Math.max(SX0 - 40, Math.min(SX1 + 40, P[i].x + ex)), P[i].y, Math.max(SZ0 - 40, Math.min(SZ1 + 40, P[i].z + ez)));
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < pn; i++) { const p = P[i], u = p.dot(SH.ax), v = p.dot(SH.ay), dL = p.dot(L); x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); z0 = Math.min(z0, dL); z1 = Math.max(z1, dL); }
   /* Dekat/menengah ketat untuk texel tajam (<1 px/texel di close-up); saat overview (200m-500m) melebar penuh menutup 100% slab agar NOL garis batas kotak saat drag! */
@@ -583,7 +584,7 @@ function fitShadow(L) {
   if (!SH.A) { SH.A = sun; SH.B = null; SH.S = nextS; SH.SA = nextS; SH.f = 0; }
   SH.I0 = sun.intensity;
   const S = nextS, tex = S / CFG.shadow;
-  const dMin = z0 - 30, dMax = z1 + 390 * L.y + 90, lk = L.x.toFixed(3) + ',' + L.y.toFixed(3) + ',' + L.z.toFixed(3), F0 = SH.fit;
+  const dMin = z0 - 30, dMax = z1 + Math.max(390, (ctx.relief?.top || 0) - lift + 60) * L.y + 90, lk = L.x.toFixed(3) + ',' + L.y.toFixed(3) + ',' + L.z.toFixed(3), F0 = SH.fit;
   const gm = Math.max(tex * 6, Math.min(S * 0.09, Math.max(tex * 6, (S - w) * 0.35)));
   const same = F0 && F0.S === S && F0.lk === lk;
   const pdx = SH.pm ? mx - SH.pm[0] : 0, pdy = SH.pm ? my - SH.pm[1] : 0;

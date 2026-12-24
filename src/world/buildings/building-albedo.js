@@ -2,6 +2,31 @@
 // overview proxy (osm-buildings.js bldLod2). Both evaluate these functions on the same
 // identity (seed, style code, roof code, OSM colour, tier top), so a LOD swap changes
 // geometry only. Moved verbatim from building-mat.js; do not fork a far-only palette.
+import { IS_YOGYA } from '../../city.js';
+
+/* Yogyakarta: seven ages of clay tile, tiles replaced in patches, and painted plaster over a tiled skirting. */
+const GENTENG_YOGYA = !IS_YOGYA ? '' : /* glsl */`
+        { float gh = hash11(seed * 23.7), gv = hash11(seed * 31.1);
+          tile = gh < 0.24 ? mix(vec3(0.74, 0.37, 0.21), vec3(0.66, 0.31, 0.18), gv)
+               : gh < 0.44 ? mix(vec3(0.55, 0.29, 0.19), vec3(0.47, 0.25, 0.17), gv)
+               : gh < 0.60 ? mix(vec3(0.40, 0.26, 0.19), vec3(0.33, 0.23, 0.18), gv)
+               : gh < 0.72 ? mix(vec3(0.72, 0.49, 0.36), vec3(0.64, 0.45, 0.35), gv)
+               : gh < 0.82 ? mix(vec3(0.53, 0.22, 0.16), vec3(0.45, 0.19, 0.15), gv)
+               : gh < 0.92 ? mix(vec3(0.33, 0.31, 0.25), vec3(0.42, 0.37, 0.29), gv)
+               : mix(vec3(0.27, 0.29, 0.33), vec3(0.37, 0.38, 0.41), gv);
+          float lumut = smoothstep(0.50, 0.86, vnoise(bpos.xz * 0.30 + seed * 2.1)) * step(0.35, hash11(seed * 17.9));
+          float tambal = step(0.62, hash11(seed * 53.1)) * smoothstep(0.62, 0.68, vnoise(floor(roofUv * vec2(0.9, 1.4)) * 0.43 + seed));
+          tile = mix(mix(tile, tile * vec3(0.52, 0.58, 0.52), lumut * 0.62), tile * 1.13 + 0.02, tambal * 0.6 * roofNoiseAA); }`;
+const CAT_YOGYA = !IS_YOGYA ? '' : /* glsl */`
+        if (!ruko && yTop < 11.0 && mMetal < 0.2) {
+          float ch = hash11(seed * 67.9), cv = 0.90 + 0.14 * hash11(seed * 71.3);
+          vec3 cat = ch < 0.20 ? vec3(0.90, 0.86, 0.74) : ch < 0.34 ? vec3(0.60, 0.76, 0.66) : ch < 0.45 ? vec3(0.62, 0.74, 0.82) : ch < 0.55 ? vec3(0.86, 0.68, 0.44)
+                   : ch < 0.64 ? vec3(0.86, 0.66, 0.62) : ch < 0.71 ? vec3(0.42, 0.62, 0.52) : ch < 0.77 ? vec3(0.78, 0.50, 0.34) : vec3(0.88, 0.88, 0.85);
+          float polos = step(0.24, hash11(seed * 73.7));
+          bCol = mix(bCol, srgb(cat * cv), wallM * polos * 0.72);
+          float plint = (1.0 - smoothstep(0.82, 0.82 + max(0.03, fwU), yb2)) * step(0.0, yb2) * step(0.45, hash11(seed * 79.1));
+          bCol = mix(bCol, srgb(mix(cat * 0.46, vec3(0.36, 0.30, 0.27), hash11(seed * 83.3))), wallM * plint * 0.8);
+        }`;
 export const BLD_ALBEDO_GLSL = /* glsl */`
       /* Analytical box-filtered periodic square wave of duty w in [0,1] centered at 0.5 over pixel footprint fw.
          Mathematically alias-free at every zoom/pan phase and strictly energy-conserving (converges smoothly to w). */
@@ -184,7 +209,7 @@ void bldRoofSurf(float seed, float sty, float isRoof, float glass, bool marbleS,
           ? mix(vec3(0.71, 0.35, 0.20), vec3(0.56, 0.27, 0.16), hash11(seed * 3.9))
           : rtI < 0.88
             ? mix(vec3(0.32, 0.22, 0.17), vec3(0.42, 0.28, 0.20), hash11(seed * 4.7))
-            : mix(vec3(0.22, 0.24, 0.27), vec3(0.34, 0.35, 0.37), hash11(seed * 5.1));
+            : mix(vec3(0.22, 0.24, 0.27), vec3(0.34, 0.35, 0.37), hash11(seed * 5.1));${GENTENG_YOGYA}
         float _rCell = (sty > 6.48 || (sty > 6.29 && sty < 6.48 && hash11(seed * 13.3) >= (sty > 6.35 ? 0.08 : 0.03) && hash11(seed * 13.3) < (sty > 6.35 ? 0.85 : 0.66))) ? 2.0 : ((sty > 6.05 && sty <= 6.29) ? 1.0 : 0.0);
         #ifdef MOBILE_SHADER
         vec4 tp = sampleWallPBRFilt(roofUv * 0.26 + vec2(seed * 0.13, 0.0), 0.0);
@@ -434,6 +459,7 @@ void bldWallTypology(float seed, float sty, float yTop, float yBase, vec2 uvw, f
             bumpH -= (1.0 - smoothstep(0.0, 0.016, pj)) * 0.28 * wallM * det;
           }
         }
+        ${CAT_YOGYA}
         if (kamp || ruko) bCol *= 1.0 - 0.16 * (1.0 - smoothstep(0.1, 0.9, yb2)) * smoothstep(0.35, 0.65, fbm(vec2(uvw.x * 0.3, seed)));
 }
 vec3 bldGlassTint(float seed, float glass) {

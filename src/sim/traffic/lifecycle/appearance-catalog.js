@@ -7,6 +7,14 @@
  *   - Zero `Math.random()`: driven exclusively by the traffic engine's seeded PRNG `R`.
  */
 
+import * as THREE from 'three';
+import { IS_YOGYA } from '../../../city.js';
+
+/* Paint seen on Yogyakarta's scooters and family cars, wider than the capital's white, black and silver. */
+const lacquer = hex => hex.map(h => new THREE.Color(h));
+const MOTO_DIY = IS_YOGYA && lacquer(['#c62828', '#1b1c1f', '#e9ecee', '#1f4fa3', '#d8781f', '#6d4b34', '#e3c9a6', '#2f6f63', '#8a1538', '#5b8fb9', '#8b9096', '#d9b62c', '#d68aa4', '#3a4250']);
+const CAR_DIY = IS_YOGYA && lacquer(['#eceeee', '#1c1e22', '#a9aeb3', '#5a5f66', '#8f1d22', '#1f3f78', '#7a5a3c', '#c9b48e', '#3f6f5a', '#d86a1e', '#e6d9be', '#5e86a8', '#eceeee', '#1c1e22', '#a9aeb3']);
+
 export function canMotoSplit(e) {
   return !e.isAlley && !e.isNarrow && ((e.lanes.length >= 2 && e.lw >= 3.0) || e.lw >= 3.6);
 }
@@ -126,7 +134,7 @@ export function createVehicleAppearanceCatalog(deps) {
   }
 
   function pickVehicleAppearance(type, e, s) {
-    const palCols = PAL_COL[type];
+    const palCols = IS_YOGYA && type === 'moto' ? MOTO_DIY : IS_YOGYA && type === 'car' ? CAR_DIY : PAL_COL[type];
     let sub = type, baseCol = _pickCol(palCols), colHex = null, trailerCol = null, isOjol = false, busRow = 0, contRow = 0;
     if (type === 'car') {
       sub = pickCarSub(e);
@@ -170,7 +178,7 @@ export function createVehicleAppearanceCatalog(deps) {
         baseCol = _pickCol(palCols);
       }
     } else if (type === 'bajaj') {
-      sub = R() < 0.72 ? 'bajaj' : 'bajajOrg';
+      sub = R() < (IS_YOGYA ? 0.6 : 0.72) ? 'bajaj' : 'bajajOrg';
     } else if (type === 'mikro') {
       sub = R() < 0.54 ? 'mikro' : 'angkot';
       if (sub === 'angkot') baseCol = _pickCol(ANGKOT_COL);

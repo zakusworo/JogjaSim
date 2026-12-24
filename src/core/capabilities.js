@@ -23,6 +23,9 @@ const SMALL_SCREEN = Math.min(window.screen?.width || innerWidth, window.screen?
 
 const IS_PHONE = IS_IPHONE || (IS_ANDROID && SMALL_SCREEN) || (COARSE && SMALL_SCREEN);
 const IS_TABLET = IS_IPAD || (IS_ANDROID && !SMALL_SCREEN);
+/** The place to open at: `?at=<index>` in the loaded map's list, or the first place of a separate map. */
+const AT = IS_YOGYA ? YOGYA_MAPS[MAP].places[new URLSearchParams(location.search).get('at') ?? (IS_KOTA ? -1 : 0)] : null;
+
 export const MOBILE = IS_PHONE; // Touch phone form factor (iPad Pro M-series is NOT treated as weak mobile)
 export const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -320,9 +323,9 @@ export function createConfig(gpu) {
     mobileShader,
     pitch: Math.atan(1 / Math.SQRT2),
     frustumH: 900,
-    zoom: { min: 0.18, max: 36, start: 1.5 },
-    start: LITE_KOTAGEDE ? [110.39845, -7.82960] : IS_YOGYA && !IS_KOTA ? YOGYA_MAPS[MAP].places[0].slice(1, 3) : IS_YOGYA ? [110.367069, -7.782912] : [106.82714, -6.17539],
-    yaw: Math.PI / 4,
+    zoom: { min: 0.18, max: 36, start: AT ? AT[3] : 1.5 },
+    start: LITE_KOTAGEDE ? [110.39845, -7.82960] : AT ? [AT[1], AT[2]] : IS_YOGYA ? [110.367069, -7.782912] : [106.82714, -6.17539],
+    yaw: AT ? AT[4] : Math.PI / 4, proj: AT?.[5] ?? 0,
     hour: 8,
     shadow: mobileLite ? (mobileUltra ? 1024 : (gpu.isIPad ? 1536 : 1024)) : T4(1024, 1536, 2048, 3072),
     dynShadow: mobileLite ? 0 : T4(512, 512, 512, 768),
