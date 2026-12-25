@@ -53,11 +53,11 @@ Buildings with a shape of their own, read from photographs that are listed in [d
 | ![A white corner bastion with guard turrets](docs/screenshots/ringan/pojok-beteng.jpg)<br>Pojok Beteng Wetan | ![A Chinese temple with dragons on its roof](docs/screenshots/ringan/klenteng.jpg)<br>Klenteng Fuk Ling Miau, Gondomanan |
 | ![White bank front with two domed towers](docs/screenshots/ringan/bank-indonesia.jpg)<br>Former Javasche Bank | ![The oval stadium with two curved roofs](docs/screenshots/ringan/mandala-krida.jpg)<br>Stadion Mandala Krida |
 
-The rest are from the JakSim engine:
+More of the city, also from the light engine:
 
 | | |
 |---|---|
-| ![East front of Stasiun Tugu between its platform roofs](docs/screenshots/yogya/stasiun-tugu.jpg)<br>Stasiun Yogyakarta (Tugu) | ![A train crossing the bridge at Kewek](docs/screenshots/yogya/kewek.jpg)<br>Railway bridge at Kewek, over Kali Code |
+| ![East front of Stasiun Tugu between its platform roofs](docs/screenshots/yogya/stasiun-tugu.jpg)<br>Stasiun Yogyakarta (Tugu) | ![The railway bridge over the river at Kewek](docs/screenshots/yogya/kewek.jpg)<br>Railway bridge at Kewek, over Kali Code |
 | ![Kridosono with its painted wall, stand and pool](docs/screenshots/yogya/kridosono.jpg)<br>Stadion Kridosono | ![The Titik Nol crossing](docs/screenshots/yogya/titik-nol.jpg)<br>Titik Nol, with BNI 1946 and the post office |
 | ![The presidential palace and its garden](docs/screenshots/yogya/gedung-agung.jpg)<br>Gedung Agung | ![Fort Vredeburg inside its walls](docs/screenshots/yogya/vredeburg.jpg)<br>Fort Vredeburg |
 | ![The three red roofs of Masjid Gedhe Kauman](docs/screenshots/yogya/masjid-gedhe-kauman.jpg)<br>Masjid Gedhe Kauman | ![The Kraton front hall beside the sand square](docs/screenshots/yogya/pagelaran.jpg)<br>Bangsal Pagelaran and Alun-Alun Utara |
@@ -69,7 +69,7 @@ The city around Malioboro and Kali Code, with the railway behind:
 
 ![Rooftops around Malioboro and Kali Code](docs/screenshots/yogya/malioboro-code.jpg)
 
-The pictures are from the full map (`npm run play -- --full`), except the last two rows of the table, which are from light mode. The controls are hidden. Footprints are real; most heights and many details are estimates.
+All pictures on this page were taken in the light engine on 25 December 2026. In most of them the controls are hidden and the hour is set to the morning. Footprints are real; most heights and many details are estimates.
 
 ## The rest of the province
 
@@ -81,18 +81,16 @@ In the light engine, open the Places tab; in the JakSim engine, click the pin bu
 |---|---|
 | ![The ash cone of Merapi above forest](docs/screenshots/yogya/merapi.jpg)<br>Gunung Merapi, Sleman | ![The main temples of Prambanan](docs/screenshots/yogya/prambanan.jpg)<br>Candi Prambanan, Sleman |
 | ![The white cone of Monjali in its pond](docs/screenshots/yogya/monjali.jpg)<br>Monumen Jogja Kembali, Sleman | ![Terraced temple of Kalasan in its yard](docs/screenshots/yogya/kalasan.jpg)<br>Candi Kalasan, Sleman |
-| ![Surf and dark sand at Parangtritis](docs/screenshots/yogya/parangtritis.jpg)<br>Pantai Parangtritis, Bantul | ![The long stair to the royal tombs](docs/screenshots/yogya/imogiri.jpg)<br>Imogiri, Bantul |
+| ![Surf and dark sand at Parangtritis](docs/screenshots/yogya/parangtritis.jpg)<br>Pantai Parangtritis, Bantul | ![Walled courts of the royal tombs on their hill](docs/screenshots/yogya/imogiri.jpg)<br>Imogiri, Bantul |
 | ![Boats and an islet at Drini](docs/screenshots/yogya/drini.jpg)<br>Pantai Drini, Gunungkidul | ![The rock island of Timang](docs/screenshots/yogya/timang.jpg)<br>Pantai Timang, Gunungkidul |
-| ![Rock domes above the forest](docs/screenshots/yogya/nglanggeran.jpg)<br>Nglanggeran, Gunungkidul | ![Moles with tetrapods at Glagah](docs/screenshots/yogya/glagah.jpg)<br>Pantai Glagah, Kulon Progo |
-| ![Animals and visitors in Gembira Loka](docs/screenshots/yogya/gembira-loka.jpg)<br>Gembira Loka zoo, in the city | ![A horse carriage waiting beside Jalan Malioboro](docs/screenshots/yogya/andong.jpg)<br>Andong on Malioboro |
+| ![Domes of brown rock on a green ridge](docs/screenshots/yogya/nglanggeran.jpg)<br>Nglanggeran, Gunungkidul | ![Moles with tetrapods at Glagah](docs/screenshots/yogya/glagah.jpg)<br>Pantai Glagah, Kulon Progo |
+| ![Animals and visitors in Gembira Loka](docs/screenshots/yogya/gembira-loka.jpg)<br>Gembira Loka zoo, in the city | ![Horse carriages on Jalan Malioboro](docs/screenshots/yogya/andong.jpg)<br>Andong on Malioboro |
 | ![Rows of small temples around Candi Sewu](docs/screenshots/yogya/sewu.jpg)<br>Candi Sewu, Sleman | ![The twin monasteries of Plaosan](docs/screenshots/yogya/plaosan.jpg)<br>Candi Plaosan, Sleman |
 | ![Candi Sambisari between grass terraces](docs/screenshots/yogya/sambisari.jpg)<br>Candi Sambisari, Sleman | ![Umbrellas on the dark sand of Parangkusumo](docs/screenshots/yogya/parangkusumo.jpg)<br>Pantai Parangkusumo, Bantul |
-| ![The river mouth and fishing boats at Baron](docs/screenshots/yogya/baron.jpg)<br>Pantai Baron, Gunungkidul | ![Kukup with its two islets](docs/screenshots/yogya/kukup.jpg)<br>Pantai Kukup, Gunungkidul |
+| ![The bay of Baron between green hills](docs/screenshots/yogya/baron.jpg)<br>Pantai Baron, Gunungkidul | ![Kukup with its two islets](docs/screenshots/yogya/kukup.jpg)<br>Pantai Kukup, Gunungkidul |
 | ![The beach road at Indrayanti](docs/screenshots/yogya/indrayanti.jpg)<br>Pantai Indrayanti, Gunungkidul | ![The rock pillar at Siung](docs/screenshots/yogya/siung.jpg)<br>Pantai Siung, Gunungkidul |
 | ![The temple above the beach at Ngobaran](docs/screenshots/yogya/ngobaran.jpg)<br>Pantai Ngobaran, Gunungkidul | ![The round reservoir on the Nglanggeran ridge](docs/screenshots/yogya/embung.jpg)<br>Embung Nglanggeran, Gunungkidul |
 | ![The wavy white roof of the airport terminal](docs/screenshots/yogya/bandara-yia.jpg)<br>Yogyakarta International Airport, Kulon Progo |  |
-
-These pictures are from light mode.
 
 | Map | `?map=` | Places |
 |---|---|---|
@@ -189,7 +187,7 @@ In the light engine the attackers and the meteor are modelled in Blender for thi
 |---|---|
 | ![A horned monster with glowing cracks in its skin above the roofs](docs/screenshots/ringan/kaiju.jpg)<br>Kaiju, 70 m | ![A larger monster breathing fire over the city](docs/screenshots/ringan/kaiju-titan.jpg)<br>Kaiju Titan, 140 m |
 | ![A three-legged machine standing over streets](docs/screenshots/ringan/tripod.jpg)<br>Tripod | ![A huge round ship with a light under it](docs/screenshots/ringan/mothership.jpg)<br>Mothership |
-| ![A small saucer with green lights above roofs](docs/screenshots/ringan/scouts.jpg)<br>One of three scouts | ![A tornado raising dust between buildings](docs/screenshots/ringan/tornado.jpg)<br>Tornado |
+| ![Three saucers over the roofs, one firing a beam](docs/screenshots/ringan/scouts.jpg)<br>The three scouts | ![A tornado raising dust between buildings](docs/screenshots/ringan/tornado.jpg)<br>Tornado |
 
 ![A burning rock falling towards the city](docs/screenshots/ringan/meteor.jpg)
 

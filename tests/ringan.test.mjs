@@ -136,6 +136,10 @@ for (const m of Object.keys(YOGYA_MAPS)) test(`baked map ${m}`, { skip: !fs.exis
   if (P.land) assert.equal(P.land.d.length, P.land.w * P.land.h); assert.ok(P.petak.length); let tri = 0; for (const [i, j, top] of P.petak) { const u = baca(m, `t_${i}_${j}.bin.gz`), f = buka(Uint8Array.from(u).buffer); assert.ok(Number.isFinite(top)); for (const cs of Object.values(f.l)) for (const c of cs) { const [ab, at, len] = f.buf(c.b), [, ia, il] = f.buf(c.b + 1); assert.equal(len, c.n * 16); const ix = new Uint16Array(ab, ia, il / 2); assert.equal(ix.length, c.i); let mx = 0; for (const v of ix) if (v > mx) mx = v; assert.ok(mx < c.n); assert.equal(at % 4, 0); tri += c.i / 3; } } assert.ok(tri > 1000, `${tri} triangles`);
 });
 
+test('no placed shape reaches the largest size its byte can hold', () => { // the rock domes of Nglanggeran once shrank to 6 m
+  for (const m of Object.keys(YOGYA_MAPS)) { if (!fs.existsSync(new URL(`${m}/peta.json.gz`, PETA))) continue; for (const [i, j] of JSON.parse(baca(m, 'peta.json.gz')).petak) { const f = buka(Uint8Array.from(baca(m, `t_${i}_${j}.bin.gz`)).buffer); for (const [id, n, b] of f.t) { const [ab, at] = f.buf(b), u = new Uint8Array(ab, at, n * 12); for (let k = 0; k < n; k++) assert.ok(u[k * 12 + 7] < 255, `${m} ${i},${j} shape ${id}`); } } }
+});
+
 /** Header and binary part of a .glb file. */
 const glb = id => { const b = fs.readFileSync(new URL(`../ringan/public/model/${id}.glb`, import.meta.url)), n = b.readUInt32LE(12); return { j: JSON.parse(b.subarray(20, 20 + n)), d: b.subarray(28 + n), besar: b.length }; };
 const larik = ({ j, d }, i) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], T = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType], n = a.count * { SCALAR: 1, VEC3: 3 }[a.type], o = (v.byteOffset || 0) + (a.byteOffset || 0); return new T(d.buffer.slice(d.byteOffset + o, d.byteOffset + o + n * T.BYTES_PER_ELEMENT)); };
