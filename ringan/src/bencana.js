@@ -36,12 +36,12 @@ export const DAFTAR = [
 ];
 
 export class Bencana {
-  constructor(app) { const s = app.M.scene; this.app = app; this.rusak = new Rusak(app); this.zarah = new Zarah(s); this.awan = new Zarah(s, 700); this.gunung = new Gunung(app); this.gel = []; this.api = []; this.getar = []; this.kawah = []; this.jadwal = []; this.aktor = []; this.lubang = []; this.aktif = null; this.umur = 0; this.waktu = 0; this.slot = 0; this.nyala = 0; this.rgb = [1, 0.9, 0.7]; this.tik = 0; this.nomor = 0; this.info = null; this.laga = null; this.sudah = []; try { this.sudah = JSON.parse(localStorage.getItem('jogjasim.akhir') || '[]').filter(k => AKHIR[k]); } catch { /* nothing remembered */ } app.armada.putus = (x, z) => this.lubang.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]); }
+  constructor(app) { const s = app.M.scene; this.app = app; this.rusak = new Rusak(app); this.zarah = new Zarah(s); this.awan = new Zarah(s, 700); this.gunung = new Gunung(app); this.gel = []; this.api = []; this.getar = []; this.kawah = []; this.jadwal = []; this.aktor = []; this.lubang = []; this.aktif = null; this.umur = 0; this.waktu = 0; this.slot = 0; this.nyala = 0; this.rgb = [1, 0.9, 0.7]; this.tik = 0; this.nomor = 0; this.info = null; this.laga = null; this.sudah = []; try { this.sudah = JSON.parse(localStorage.getItem('jogjarama.akhir') || '[]').filter(k => AKHIR[k]); } catch { /* nothing remembered */ } app.armada.putus = (x, z) => this.lubang.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]); }
   get ada() { return this.rusak.pernah || !!this.aktif || this.gunung.abu > 0.01; }
 
   /** The kind of attacker that walks the city now, if the robot can fight it. */
   get penyerang() { const k = this.aktif?.id === 'incursion' ? 'titan' : this.aktif?.id; return LAWAN[k] && this.aktor.length ? k : null; }
-  tercatat(k) { this.sudah = [...this.sudah.filter(q => q !== k), k]; try { localStorage.setItem('jogjasim.akhir', JSON.stringify(this.sudah)); } catch { /* private window: remembered until reload */ } this.app.antar.ulangi('bencana'); }
+  tercatat(k) { this.sudah = [...this.sudah.filter(q => q !== k), k]; try { localStorage.setItem('jogjarama.akhir', JSON.stringify(this.sudah)); } catch { /* private window: remembered until reload */ } this.app.antar.ulangi('bencana'); }
   /** `o` sets up a battle: opponent, result or one ending; `kini` keeps the attacker that is there where it stands. */
   async mulai(id, x, z, o = {}) {
     const d = DAFTAR.find(q => q.id === id), n = this.app.K.now, nomor = this.pinta = (this.pinta || 0) + 1; if (!d) return; const lawan = d.jenis === 'laga' ? (o.kini && this.penyerang) || (LAWAN[o.lawan] ? o.lawan : 'kaiju') : null, rupa = lawan || id; let kini = null; if (!o.kini) this.usai(); this.menunggu = true;

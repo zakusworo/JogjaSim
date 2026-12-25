@@ -1,14 +1,18 @@
-# JogjaSim
+# Jogjarama
 
-![Tugu Pal Putih in JogjaSim, with traffic circling the monument](docs/screenshots/yogya/tugu.jpg)
+![Tugu Pal Putih in Jogjarama, with traffic circling the monument](docs/screenshots/yogya/tugu.jpg)
 
-Yogyakarta in 3D, in the browser. The city from UGM to the southern wall of the Kraton and Kotagede stands here at full scale, with its streets, buses, trains, weather, days and nights. Twelve smaller maps cover the rest of the province, from Gunung Merapi to the south coast. You can also let a kaiju loose on it.
+Jogjarama is a living model of Yogyakarta that runs in the browser. The name joins Jogja with panorama and diorama, and the page works like both: look over the whole city, or lean in until it seems to be a miniature on a table.
+
+The city map runs from UGM to the southern wall of the Kraton and Kotagede, at full scale, with traffic, buses, trains, weather, day and night. Twelve smaller maps cover the rest of the province, from Gunung Merapi to the south coast. There is also a kaiju, and a robot to stop it.
 
 ## Start
 
 You need [Node.js](https://nodejs.org) 22 and Chrome or Chromium.
 
 ```bash
+git clone --depth 1 https://github.com/zakusworo/Jogjarama.git
+cd Jogjarama
 npm install
 npm run play
 ```
@@ -24,13 +28,17 @@ npm run play -- --merapi     # any name from the table of maps below
 
 ![The city around Tugu with the Now page and the day chart](docs/screenshots/ringan/dashboard.jpg)
 
-**Watch the traffic.** The transport page lists every Trans Jogja bus on the map with its next stop, speed and delay, the next arrivals at any stop or station, and a camera over each junction with traffic lights. Follow a bus, or ride along behind it. The chart under the map is the whole day; drag along it to change the hour.
+### Watch the city move
+
+The Transport page lists every Trans Jogja bus on the map with its next stop, speed and delay. It also shows the next arrivals at a stop or station, and a camera over each junction with traffic lights. Follow a bus from above, or ride along behind it. The chart under the map is the whole day; drag along it to change the hour.
 
 | | |
 |---|---|
 | ![Following a Trans Jogja bus with its next stops](docs/screenshots/ringan/follow-bus.jpg)<br>Following a bus | ![A camera view over the junction at Titik Nol](docs/screenshots/ringan/junction-camera.jpg)<br>Junction camera |
 
-**Visit 66 places.** The Places page lists them from north to south along the line that joins Merapi, Tugu, the Kraton and the sea. Each has its own sound: waves along the coast, gamelan in the Kraton before noon, silversmiths in Kotagede. Quiet places are quiet.
+### Visit 66 places
+
+The Places page lists them from north to south, along the line that joins Merapi, Tugu, the Kraton and the sea. Each has its own sound: waves along the coast, gamelan in the Kraton before noon, silversmiths in Kotagede. Quiet places are quiet.
 
 | | |
 |---|---|
@@ -39,11 +47,15 @@ npm run play -- --merapi     # any name from the table of maps below
 
 More pictures are in the [gallery](docs/gallery.md).
 
-**Change the day.** Choose the hour, rain or a thunderstorm, and one of eight kinds of day, such as Ramadan, Lebaran or car-free Malioboro. The lens makes the city look like a model on a table; K turns it off.
+### Change the day
 
-**Break it.** There are nineteen disasters: four earthquakes, among them the one of 27 May 2006, an eruption of Merapi, two storms, three meteors, two nuclear explosions and seven invented attacks. One button repairs the city.
+Choose the hour, rain or a thunderstorm, and one of eight kinds of day, such as Ramadan, Lebaran or car-free Malioboro. The miniature look comes from a lens that blurs what is near and far; K turns it off.
 
-**Send the robot.** Jagabaya, a giant robot in the manner of tokusatsu series, fights the kaiju, the tripods, the saucers or the mothership. The kaiju rises from the sea, falls from the sky or breaks out of the ground. Five machines join in the sky in time with the music, and there are 17 endings. Choose who wins, or leave it open.
+### Break it, then send the robot
+
+There are nineteen disasters: four earthquakes, among them the one of 27 May 2006, an eruption of Merapi, two storms, three meteors, two nuclear explosions and seven invented attacks. One button repairs the city.
+
+Jagabaya, a giant robot in the manner of tokusatsu series, fights the kaiju, the tripods, the saucers or the mothership. The kaiju rises from the sea, falls from the sky or breaks out of the ground. Five machines join in the sky in time with the music, and there are 17 endings. Choose who wins, or leave it open.
 
 ![The robot fires a beam at the kaiju over the roofs around Tugu](docs/screenshots/ringan/robot-beam.jpg)
 
@@ -140,9 +152,9 @@ python3 scripts/yogya/peta.py               # the twelve other maps, with their 
 
 The code is under the [MIT licence](LICENSE).
 
-- JogjaSim began as a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist (MIT). It has its own engine now; 26 code files and 17 sound recordings still come from there and are listed in [docs/jaksim.md](docs/jaksim.md).
+- Jogjarama is a separate project with its own engine. It grew out of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist (MIT), and 26 code files and 17 sound recordings still come from there. [docs/jaksim.md](docs/jaksim.md) lists the code, the sound credits list the recordings.
 - The idea of baking the city beforehand came from [Dijawa](https://dijawa.github.io/). None of its code is used.
 - Map data © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/). Hills from Terrain Tiles on AWS (Mapzen).
-- The robot, the attackers and the music are original work for JogjaSim. The instruments come from the FluidR3 sound font by Frank Wen.
+- The robot, the attackers and the music are original work for Jogjarama. The instruments come from the FluidR3 sound font by Frank Wen.
 - Sound recordings keep their own licences: [ringan/public/audio/CREDITS.md](ringan/public/audio/CREDITS.md).
 - The photographs used as references are listed in `docs/research/`; none is included.

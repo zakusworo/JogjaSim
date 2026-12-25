@@ -1,6 +1,6 @@
 # Goals: the whole of Daerah Istimewa Yogyakarta, one place at a time
 
-This list was written while JogjaSim still ran on the JakSim engine, which was removed on 26 December 2026. "Light mode" means a mode of that engine.
+This list was written while Jogjarama still ran on the JakSim engine, which was removed on 26 December 2026. "Light mode" means a mode of that engine.
 
 From Gunung Merapi to the south coast, in separate small maps that load quickly, with one menu to move between them.
 

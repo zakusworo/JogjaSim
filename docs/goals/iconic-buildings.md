@@ -1,6 +1,6 @@
 # Goals: recognisable buildings, then more disasters
 
-This list was written while JogjaSim still ran on the JakSim engine, which was removed on 26 December 2026. "Light mode" means a mode of that engine.
+This list was written while Jogjarama still ran on the JakSim engine, which was removed on 26 December 2026. "Light mode" means a mode of that engine.
 
 A person who knows Yogyakarta should recognise its notable buildings without reading a label. Ordinary houses stay procedural.
 

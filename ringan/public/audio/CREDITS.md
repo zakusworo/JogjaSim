@@ -1,10 +1,10 @@
-# Sounds of JogjaSim: sources and licences
+# Sounds of Jogjarama: sources and licences
 
 Most sounds were made for this project. Seventeen are edited excerpts of open-licensed field recordings that came with JakSim; each keeps the licence of its recording. Several were recorded outside Indonesia and only stand in for the sound of Yogyakarta.
 
 ## Sounds of places
 
-`ringan/public/audio/jogja/*.mp3`: **synthesis, not recordings**. Made for JogjaSim by `ringan/bake/suara.mjs` (seeded; needs ffmpeg), MIT like the code. What each one follows, and which places use it, is in `docs/research/yogya-sound.md`.
+`ringan/public/audio/jogja/*.mp3`: **synthesis, not recordings**. Made for Jogjarama by `ringan/bake/suara.mjs` (seeded; needs ffmpeg), MIT like the code. What each one follows, and which places use it, is in `docs/research/yogya-sound.md`.
 
 - Water and air: `ombak-besar`, `ombak-teluk`, `ombak-karang`, `air`, `riak`, `angin`, `daun`, `pinus`, `kawah`.
 - Animals: `satwa` (siamang, peacock, parrots), `perkutut`, `ayam`, `sawah` (frogs, crickets), `serangga-siang`.
@@ -13,7 +13,7 @@ Most sounds were made for this project. Seventeen are edited excerpts of open-li
 
 ## Robot battle
 
-`ringan/public/audio/laga/*.mp3`: **original composition**. Made for JogjaSim, MIT like the code.
+`ringan/public/audio/laga/*.mp3`: **original composition**. Made for Jogjarama, MIT like the code.
 
 - Music: `tiba`, `gabung`, `tema`, `menang`, `kalah`, `seri`. Composed and mixed in `ringan/bake/tema.py`; it quotes no existing tune. The instruments are samples of the sound font **FluidR3 GM**, Copyright (c) 2000-2002, 2008 Frank Wen, under the permissive licence that comes with it (the text of the MIT licence). Gongs and bonang are synthesised.
 - Blows, beams and voices: all other files. Synthesis without samples by `ringan/bake/musik.mjs` (seeded; needs ffmpeg).

@@ -1,6 +1,6 @@
-# JogjaSim: rules for contributors and coding agents
+# Jogjarama: rules for contributors and coding agents
 
-JogjaSim shows Yogyakarta in 3D in the browser: the city and twelve smaller maps of the province, with traffic, a transport monitor, weather, day and night, sound and disasters. Maps are baked in Node to compressed tiles; the page only draws them. It began as a fork of JakSim; what is left of that is listed in `docs/jaksim.md`.
+Jogjarama shows Yogyakarta in 3D in the browser: the city and twelve smaller maps of the province, with traffic, a transport monitor, weather, day and night, sound and disasters. Maps are baked in Node to compressed tiles; the page only draws them. It began as a fork of JakSim; what is left of that is listed in `docs/jaksim.md`.
 
 ## Read before you edit
 

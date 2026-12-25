@@ -1,10 +1,10 @@
 # The engine
 
-The engine of JogjaSim is in the folder `ringan/` (Indonesian for "light"). It does the heavy work before the page is opened. The page is served on port 8099 and built into `dist-ringan/`. The landmark builders and the registry of maps are in `src/`. Until 26 December 2026 the JakSim engine was here as well; [jaksim.md](jaksim.md) lists the files of it that are still used.
+The engine of Jogjarama is in the folder `ringan/` (Indonesian for "light"). It does the heavy work before the page is opened. The page is served on port 8099 and built into `dist-ringan/`. The landmark builders and the registry of maps are in `src/`. Until 26 December 2026 the JakSim engine was here as well; [jaksim.md](jaksim.md) lists the files of it that are still used.
 
 ## Why it is faster
 
-The JakSim engine read map data in the browser, built every mesh there, compiled about 110 shader programs and drew several passes per frame. The idea to bake the city into tiles beforehand came from studying [Dijawa](https://dijawa.github.io/), another project based on JakSim. Its repository has no licence, so nothing was copied from it: no code, models or map files. The tile format, shaders, simulation and interface here were written for JogjaSim.
+The JakSim engine read map data in the browser, built every mesh there, compiled about 110 shader programs and drew several passes per frame. The idea to bake the city into tiles beforehand came from studying [Dijawa](https://dijawa.github.io/), another project based on JakSim. Its repository has no licence, so nothing was copied from it: no code, models or map files. The tile format, shaders, simulation and interface here were written for Jogjarama.
 
 | Step | What is done |
 |---|---|
@@ -60,7 +60,7 @@ blender -b --python ringan/blender/robot.py -- robot ringan/public/model/robot.g
 
 ## The robot battle
 
-Jagabaya is a giant robot in the manner of tokusatsu series. Its shape, name and music were made for JogjaSim and copy no existing robot or tune. It fights one of six attackers, chosen on the Disasters page or already walking through the city. It is built as tall as the opponent asks for, from 62 m against the saucers to 386 m against the 450 m tripod.
+Jagabaya is a giant robot in the manner of tokusatsu series. Its shape, name and music were made for Jogjarama and copy no existing robot or tune. It fights one of six attackers, chosen on the Disasters page or already walking through the city. It is built as tall as the opponent asks for, from 62 m against the saucers to 386 m against the 450 m tripod.
 
 `ringan/src/laga.js` is the director. A battle is one generator that yields once a frame: the attacker arrives, five machines join in the sky, four or five exchanges follow, the robot draws its keris, and one of 17 endings closes the story. Seven endings let the robot win, seven let the enemy win and three are a draw. `ringan/src/akhir.js` lists them with the opponents that can play them. Endings not seen yet come first, and the same one never comes twice in a row. The browser remembers which ones were seen, and those can be played again.
 

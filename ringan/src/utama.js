@@ -23,7 +23,7 @@ import { Udara } from './udara.js';
 import { el, tombol } from './unsur.js';
 
 const Q = new URLSearchParams(location.search), MAP = Q.get('map') || 'kota', wib = () => (Date.now() / 1000 + 7 * 3600) % 86400, muat = document.getElementById('muat'), teks = document.getElementById('muatTeks'), batang = document.getElementById('muatBatang'), LEBAR = matchMedia('(min-width:1000px)'); teks.textContent = T('muat');
-const simpan = (k, v) => { try { localStorage.setItem(`jogjasim.${k}`, v); } catch { /* private window: the choice lasts until reload */ } }, ingat = k => { try { return localStorage.getItem(`jogjasim.${k}`); } catch { return null; } };
+const simpan = (k, v) => { try { localStorage.setItem(`jogjarama.${k}`, v); } catch { /* private window: the choice lasts until reload */ } }, ingat = k => { try { return localStorage.getItem(`jogjarama.${k}`); } catch { return null; } };
 /** Heights of hills over the level ground of the map: samples every 24 m from its north-west corner. */
 function tanah(P) { if (!P.land) return () => 0; const { w, h, d } = P.land, [X0, Z0] = P.slab; return (x, z) => { const u = Math.max(0, Math.min(w - 1.001, (x - X0) / 24)), v = Math.max(0, Math.min(h - 1.001, (z - Z0) / 24)), i = u | 0, j = v | 0, f = u - i, g = v - j, k = j * w + i; return ((d[k] * (1 - f) + d[k + 1] * f) * (1 - g) + (d[k + w] * (1 - f) + d[k + w + 1] * f) * g) / 10; }; }
 
@@ -103,7 +103,7 @@ class App {
 
 async function mulai() {
   if (!document.createElement('canvas').getContext('webgl2')) { teks.textContent = T('tanpaGL'); batang.hidden = true; return; }
-  const M = new Mesin(document.getElementById('kanvas')), P = await M.muat(MAP, './'), app = new App(M, P); window.__j = { M, K: app.K, P, U, app, berikutnya, judul, DAFTAR }; document.title = `${P.nama} | JogjaSim`; let last = performance.now(); const cukup = Math.min(6, M.petak.size), B = Q.get('bencana');
+  const M = new Mesin(document.getElementById('kanvas')), P = await M.muat(MAP, './'), app = new App(M, P); window.__j = { M, K: app.K, P, U, app, berikutnya, judul, DAFTAR }; document.title = `${P.nama} | Jogjarama`; let last = performance.now(); const cukup = Math.min(6, M.petak.size), B = Q.get('bencana');
   requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; app.bingkai(t, dt); if (!window.__awal) batang.value = M.siap / cukup; if (M.siap >= cukup && !window.__awal) { window.__awal = performance.now(); muat.classList.add('usai'); if (DAFTAR.some(d => d.id === B)) { app.antar.jenis = B; app.antar.ulangi('bencana'); app.mulaiBencana(B, undefined, undefined, { ...app.pilihanLaga(), ...Object.fromEntries(['lawan', 'hasil', 'akhir', 'datang'].filter(k => Q.has(k)).map(k => [k, Q.get(k)])) }); } } if (M.semua && !window.__siap) window.__siap = performance.now(); });
 }
 mulai().catch(e => { console.error(e); batang.hidden = true; const ada = Object.hasOwn(YOGYA_MAPS, MAP); teks.replaceChildren(T(ada ? 'gagal' : 'petaSalah'), el('br'), tombol({ teks: T(ada ? 'ulang' : 'bukaKota'), onclick: () => (ada ? location.reload() : location.assign(location.pathname)) })); });

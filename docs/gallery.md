@@ -1,6 +1,6 @@
 # Gallery
 
-All pictures were taken in JogjaSim on 25 December 2026. In most of them the controls are hidden and the hour is set to the morning. Outlines are real; most heights and many details are estimates. What each building is based on is in [research/yogya-landmarks.md](research/yogya-landmarks.md) and [research/diy-landmarks.md](research/diy-landmarks.md).
+All pictures were taken in Jogjarama on 25 December 2026. In most of them the controls are hidden and the hour is set to the morning. Outlines are real; most heights and many details are estimates. What each building is based on is in [research/yogya-landmarks.md](research/yogya-landmarks.md) and [research/diy-landmarks.md](research/diy-landmarks.md).
 
 ## City
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Opens JogjaSim in its own Chrome window.
+ * Opens Jogjarama in its own Chrome window.
  *   npm run play                 the whole city
  *   npm run play -- --merapi     another map; the names are the keys of src/data/yogya-maps.js (--prambanan, --baron, ...)
  *   npm run play -- --kotagede   start in Kotagede; also --stasiun, --ugm and --zoo
@@ -16,7 +16,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const args = process.argv.slice(2), take = n => { const i = args.indexOf(n); if (i >= 0) args.splice(i, 1); return i >= 0; };
 const build = take('--build'), kotagede = take('--kotagede'), stasiun = take('--stasiun'), ugm = take('--ugm'), zoo = take('--zoo'), map = Object.keys(YOGYA_MAPS).filter(k => k !== 'kota' && take(`--${k}`))[0], port = 8099, base = `http://127.0.0.1:${port}/`;
 const vite = path.join(root, 'node_modules/vite/bin/vite.js');
-const up = () => fetch(base).then(async r => r.ok && /JogjaSim/.test(await r.text()), () => false);
+const up = () => fetch(base).then(async r => r.ok && /Jogjarama/.test(await r.text()), () => false);
 
 const WIN = process.platform === 'win32';
 const installed = WIN

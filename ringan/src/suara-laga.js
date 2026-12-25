@@ -1,5 +1,5 @@
 /** Music and blows of the robot battle (ringan/bake/tema.py, ringan/bake/musik.mjs). It has its own switch, so the theme plays while the city is silent. */
-const TIBA = 12, GABUNG = 12, PUTARAN = 72, KUNCI = 'jogjasim.laga', STING = { menang: 'menang', kalah: 'kalah', seri: 'seri' };
+const TIBA = 12, GABUNG = 12, PUTARAN = 72, KUNCI = 'jogjarama.laga', STING = { menang: 'menang', kalah: 'kalah', seri: 'seri' };
 const EFEK = ['hantam', 'tinju', 'tebas', 'kunci', 'langkah', 'ledakan', 'sinar', 'isi', 'mati', 'lontar', 'auman', 'piring'];
 const ingat = () => { try { return localStorage.getItem(KUNCI) !== 'mati'; } catch { return true; } };
 

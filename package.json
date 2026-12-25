@@ -1,5 +1,5 @@
 {
-  "name": "jogjasim",
+  "name": "jogjarama",
   "version": "2.0.0",
   "description": "Yogyakarta in 3D in the browser: traffic, buses, trains, weather, day and night, disasters.",
   "author": "zakusworo",
@@ -9,7 +9,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zakusworo/JogjaSim.git"
+    "url": "https://github.com/zakusworo/Jogjarama.git"
   },
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 # What comes from JakSim
 
-JogjaSim began in December 2026 as a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist, an MIT-licensed simulation of Jakarta. It has had its own engine since 25 December 2026. The JakSim engine and the Jakarta data were removed on 26 December 2026; the last version that has them is commit `d04226c`.
+Jogjarama began in December 2026 as a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist, an MIT-licensed simulation of Jakarta. It has had its own engine since 25 December 2026. The JakSim engine and the Jakarta data were removed on 26 December 2026; the last version that has them is commit `d04226c`.
 
 26 code files are still theirs, from JakSim commit [`e3985e71`](https://github.com/alexandephilia/JakSim/tree/e3985e71266cfe8767d741f878751410de3b1711). They stay under the copyright of 0xNihilist and the MIT licence in [LICENSE](../LICENSE). Keep that notice as long as any of them, or code adapted from them, is here.
 

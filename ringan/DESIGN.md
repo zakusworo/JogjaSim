@@ -1,4 +1,4 @@
-# JogjaSim interface
+# Jogjarama interface
 
 Design source for the light engine (`ringan/`). Read it before changing HTML, CSS or interface code there.
 
