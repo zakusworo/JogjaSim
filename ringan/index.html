@@ -6,17 +6,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>JogjaSim</title>
   <meta name="description" content="A 3D map of Yogyakarta with a running bus and train timetable, weather and disaster simulation">
-  <meta name="theme-color" content="#1a2151">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231a2151' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M4 0h2v32H4zM9 0h1v32H9zM22 0h1v32h-1zM26 0h2v32h-2z'/%3E%3Cpath fill='%23c8202b' d='M15 0h3v32h-3z'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#e4e8e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315191a'/%3E%3Cpath fill='%23fff' d='M8 27v-3h16v3zM10.5 23v-3h11v3zM13 19l.8-9h4.4l.8 9z'/%3E%3Cpath fill='%23ff8f57' d='M14 9l2-6 2 6z'/%3E%3C/svg%3E">
 </head>
 <body>
   <h1 class="samar">JogjaSim</h1>
-  <header id="pita"></header>
-  <nav id="rel"></nav>
-  <main id="bidang"><canvas id="kanvas" tabindex="0"></canvas></main>
   <nav id="indeks"></nav>
+  <header id="pita"></header>
+  <main id="bidang"><canvas id="kanvas" tabindex="0"></canvas></main>
+  <section id="waktu"></section>
   <aside id="laci" hidden></aside>
-  <div id="muat" role="status"><p><b>JogjaSim</b><span id="muatTeks"></span></p></div>
+  <div id="muat" role="status"><div><b>JogjaSim</b><p id="muatTeks"></p><progress id="muatBatang" max="1" value="0" aria-labelledby="muatTeks"></progress></div></div>
   <script type="module" src="./src/utama.js"></script>
 </body>
 </html>

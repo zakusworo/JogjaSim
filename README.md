@@ -10,9 +10,11 @@ JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNi
 
 JogjaSim now opens in a light engine written for this fork. It draws the whole city at full resolution on a laptop with integrated graphics. Since 25 December 2026 it also has the disasters, weather, kinds of day, sound, inspector and drawing styles of the JakSim engine. The JakSim engine is still included; it has finer materials and lighting, and people with daily trips.
 
-![The city around Tugu with the list of running buses](docs/screenshots/ringan/monitor.jpg)
+![The city around Tugu with the Now page and the day chart](docs/screenshots/ringan/dashboard.jpg)
 
-The left edge of the page is the line from Merapi through Tugu and the Kraton to the south sea: places stand in their real order, and the red mark is the camera. The top edge shows the day as a lurik cloth. Each thread is five minutes of the timetable in the colour of the busiest line; drag along it to set the clock.
+The page is a dashboard around the map. Now shows the hour, street traffic, buses by line, the next trains and the longest queues. The chart under the map is the whole day: each bar is five minutes of the timetable, dark when it has passed; drag along it to set the clock. Places lists the landmarks in their real order on the line from Merapi through Tugu and the Kraton to the south sea.
+
+The city looks like a miniature on a table: one place is sharp, and everything before and behind it is blurred. The sharp place follows the pointer. K or the lens button turns this off.
 
 The transport monitor:
 
@@ -22,17 +24,13 @@ The transport monitor:
 
 | | |
 |---|---|
-| ![Following a line 11 bus with its next stops](docs/screenshots/ringan/follow-bus.jpg)<br>Following a bus | ![A camera view over a junction near Titik Nol](docs/screenshots/ringan/junction-camera.jpg)<br>Junction camera |
+| ![Following a line 1A bus with its next stops](docs/screenshots/ringan/follow-bus.jpg)<br>Following a bus | ![A camera view over the junction at Titik Nol](docs/screenshots/ringan/junction-camera.jpg)<br>Junction camera |
 
-![Malioboro and its street lamps at night](docs/screenshots/ringan/night.jpg)
-
-![A crater at Tugu with fires around it and the count of damaged buildings](docs/screenshots/ringan/disaster.jpg)
-
-Nineteen disasters can be started, most of them at a place you click, among them the earthquake of 27 May 2006, an eruption of Merapi, meteors, a tornado and invented attacks. All damage is simulated, and one button repairs the city.
+![Lit streets and windows around Tugu at night](docs/screenshots/ringan/night.jpg)
 
 These positions are not GPS. Bus lines, stops, service hours and most intervals come from OpenStreetMap, and the page computes where each bus should be. Street traffic, delays and traffic light timing are simulated, and train times are estimates, not the KAI timetable. Where OpenStreetMap has gaps in a bus line, the order of its pieces is inferred, so some lines are longer than in reality.
 
-Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 December 2026, other programs running):
+Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 December 2026, other programs running). This was before the dashboard, when the map still filled the window:
 
 | | Light engine | JakSim engine, light mode |
 |---|---|---|
@@ -43,7 +41,7 @@ Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 Decembe
 | Memory of Chrome | 920 MB | 1,615 MB |
 | JavaScript memory | 147 MB | 562 MB |
 
-With the whole city in view the light engine draws about 40 fps, and about 26 to 30 fps while a large explosion fills the picture. [docs/ringan.md](docs/ringan.md) explains how it works.
+With the dashboard and the miniature lens, in a 1280 x 800 window where the map is 1166 x 616, the same laptop draws 60 fps at Tugu by day and in night rain, 56 fps with the whole city in view, 48 fps just after a large meteor and 38 fps in a nuclear explosion. Without the lens the last three are 60, 51 and 42 fps. [docs/ringan.md](docs/ringan.md) explains how it works.
 
 ## Landmarks
 
@@ -125,7 +123,7 @@ npm run play -- --build    # bake and build first, after changing the code
 
 The first run bakes the 13 maps, which takes about a minute. `npm run dev:ringan` starts a development server at http://127.0.0.1:8099/, and `npm run build:ringan` writes a static site to `dist-ringan/`.
 
-Keys: W A S D move, Q E turn, R F zoom, T G tilt, Space pauses, L returns to live time, 1 to 6 open the tabs, M opens transport, P opens the places, I inspects, O changes the projection, C the drawing style, N turns on sound, U hides the interface, H shows help.
+Keys: W A S D move, Q E turn, R F zoom, T G tilt, Space pauses, L returns to live time, 1 to 7 open the pages, / searches, K turns the miniature lens on or off, M opens transport, P opens the places, I inspects, O changes the projection, C the drawing style, N turns on sound, U hides the interface, H shows help.
 
 ### The JakSim engine
 
@@ -183,21 +181,17 @@ Most landmark heights are estimates from photographs. [docs/research/yogya-landm
 
 ## Disasters
 
-Disasters run in the JakSim engine only (`npm run play -- --lama`). Open the Disasters menu, choose one, then click a place on the map. JakSim's meteors, nuclear blasts, earthquakes and alien tripods are still there. This fork adds three that move through the city:
+Nineteen disasters can be started, most of them at a place you click: four earthquakes, among them the one of 27 May 2006, an eruption of Merapi, two storms, three meteors, two nuclear explosions and seven invented attacks. Both engines have them. All damage is simulated, and one button repairs the city.
 
-| | Choices | What it does |
-|---|---|---|
-| Tornado | Whirlwind, Tornado | Wanders along a path, tears roofs and trees, carries debris |
-| UFO | Scouts, Mothership | Scouts fire bolts at roofs; the mothership hovers over a block and burns it |
-| Kaiju | 70 m, 140 m | An original giant monster that walks through buildings and breathes fire |
+In the light engine the attackers and the meteor are modelled in Blender for this fork, and a storm is a volume of dust. The camera moves back when an attack starts and stays with the attacker until you move the map. The scripts are in `ringan/blender/`.
 
 | | |
 |---|---|
-| ![A 70 m monster breathing fire down a street](docs/screenshots/yogya/kaiju-fire.jpg)<br>Kaiju, 70 m | ![A 140 m horned monster among the roofs](docs/screenshots/yogya/kaiju.jpg)<br>Kaiju, 140 m |
-| ![A huge saucer lowering a beam onto the city](docs/screenshots/yogya/ufo-mothership.jpg)<br>Mothership | ![Two small saucers over a street](docs/screenshots/yogya/ufo-scouts.jpg)<br>Scouts |
-| ![A dark funnel among the buildings](docs/screenshots/yogya/tornado.jpg)<br>Tornado | |
+| ![A horned monster with glowing cracks in its skin above the roofs](docs/screenshots/ringan/kaiju.jpg)<br>Kaiju, 70 m | ![A larger monster breathing fire over the city](docs/screenshots/ringan/kaiju-titan.jpg)<br>Kaiju Titan, 140 m |
+| ![A three-legged machine standing over streets](docs/screenshots/ringan/tripod.jpg)<br>Tripod | ![A huge round ship with a light under it](docs/screenshots/ringan/mothership.jpg)<br>Mothership |
+| ![A small saucer with green lights above roofs](docs/screenshots/ringan/scouts.jpg)<br>One of three scouts | ![A tornado raising dust between buildings](docs/screenshots/ringan/tornado.jpg)<br>Tornado |
 
-These pictures were taken in light mode near Malioboro.
+![A burning rock falling towards the city](docs/screenshots/ringan/meteor.jpg)
 
 ## Rebuild the data
 

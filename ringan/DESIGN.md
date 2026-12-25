@@ -2,61 +2,74 @@
 
 Design source for the light engine (`ringan/`). Read it before changing HTML, CSS or interface code there.
 
-**Design read:** a public transport and city map for people who live in or visit Yogyakarta, in the visual language of a printed city atlas and of lurik cloth, not of a game menu.
+**Design read:** a live operations dashboard for one city. The visitor keeps asking the same thing: what is moving in Yogyakarta at this minute, and where. The map is the largest tile, and everything around it answers that question or changes it.
 
 **Dials:** ENERGY 2, RHYTHM 2, MOTION 1. The city moves; the interface does not. Panels appear at once, controls change colour in 120 ms, nothing loops.
 
-## What makes it JogjaSim
+## The frame
 
-1. **The axis rail.** Yogyakarta is laid out on a line from Merapi through Tugu and the Kraton to Panggung Krapyak and the south sea. The left edge of the screen is that line. Places of the open map sit at their true north to south position, the marker is the camera, and both ends lead to the next map north or south. No other city map can use this control.
-2. **The day as lurik.** Lurik is the striped handwoven cloth of the region. The top edge shows 24 hours as threads: every thread is five minutes, its colour is the line with most departures in that time, its strength is how many buses and trains leave. The ribbon is the timetable, and dragging along it sets the clock.
-3. **The index drawer.** Everything else lives behind six written tabs in one drawer on the right. There is no row of unlabelled icons.
+Tiles on a stone-coloured ground, 10 px apart. Nothing floats over the map except what belongs to a place on it.
 
-Restricted court patterns (parang, kawung and others) are not used as decoration. Lurik was everyday cloth.
+1. **Navigation** on the left: seven destinations, each with its own drawing and its name. The Tugu stands for places, Merapi for disasters.
+2. **Header** along the top: map, search, weather, clock and the speed of the clock.
+3. **Map** in the middle, drawn only as large as its tile, so an open panel costs no hidden pixels.
+4. **Departures through the day** under the map. Every bar is five minutes of the timetable, its height is the number of buses and trains that leave. What has gone is dark, what is to come is pale. Dragging along it sets the clock, so the chart is also the time control.
+5. **Panel** on the right. It opens on **Now**: what the hour means in the city, buses by line, the next trains at the nearest station, and the longest queues at traffic lights near the view. Each row leads to the thing itself.
 
-## Rules of the layout
+Kept from the earlier design because no other map has it: the **axis**. Yogyakarta lies on a line from Merapi through Tugu and the Kraton to the south sea. The Places page draws that line with every place at its true north to south position, the camera as a marker on it, and the next map at each end.
 
-- Panels are solid and attached to an edge of the window. No floating cards, no rounded dock, no blur.
-- The map is drawn only in the free area between the panels, so opening the drawer costs no hidden pixels.
-- One caption at the bottom left names the place, the street, the scale and the coordinates.
-- Three layouts, each drawn on its own:
-  - **Wide** (from 1000 px): rail 148 px, ribbon 64 px, drawer 392 px beside the map. Below 1180 px the view buttons stand on the caption, because the map is narrow then.
-  - **Middle** (620 to 999 px): rail 108 px, the drawer (372 px) lies over the right side of the map. Following a bus or opening a camera closes the drawer. Turn and zoom buttons leave below 800 px while the drawer is open; drag and pinch do the same.
-  - **Phone** (below 620 px): ribbon with clock on top, tabs as a bar at the bottom, the drawer rises as a sheet over the lower half, the rail becomes the ordered list of places.
+## Layouts
+
+- **Wide** (from 1000 px): navigation 84 px, map, panel 372 px. The chart lies under the map.
+- **Middle** (620 to 999 px): navigation 76 px, the panel lies over the right side of the map. Following a bus or opening a camera closes the panel.
+- **Phone** (below 620 px): clock on top, chart above the navigation bar at the bottom, the panel rises as a sheet over the lower half. Search moves into Places, Help into View.
 
 ## Colour
 
-| Role | Day | Night | Why |
+Two materials of the city: andesite, the grey volcanic stone of its temples, and fired roof clay.
+
+| Role | Day | Night | Use |
 |---|---|---|---|
-| Ground | `#ffffff` | `#141a3c` | clean paper; indigo dye (wedel) at night |
-| Second ground | `#eef0f6` | `#1f2750` | rows under the pointer, fields |
-| Ink | `#1a2151` | `#eef0fb` | indigo instead of black |
-| Quiet ink | `#545b84` | `#aab1d8` | notes and units |
-| Line | `#c5cadd` | `#3b4478` | borders between rows, never the only edge of a control |
-| Edge | `#7078a6` | `#7e88c0` | outline of buttons, fields and switches |
-| Soga | `#7a3e16` | `#e3aa7c` | brown dye: selected tab, pressed control, links |
-| Now | `#c8202b` | `#ff6a62` | one accent, only for the present moment and the camera marker |
+| Ground | `#e4e8e6` | `#0c0f10` | between the tiles |
+| Tile | `#ffffff` | `#171b1c` | every panel |
+| Field | `#f0f2f1` | `#232a2b` | buttons, rows under the pointer |
+| Ink | `#15191a` | `#eef2f1` | text; also the fill of whatever is selected |
+| Quiet ink | `#57605f` | `#a3adab` | notes and units |
+| Line | `#dde2e0` | `#2b3233` | between rows, never the only edge of a control |
+| Edge | `#7f8987` | `#76827f` | outline of fields and switches |
+| Clay | `#b5410f` | `#ff8f57` | one accent: the present moment, the camera marker, and the one button that starts something |
 
-Lowest measured contrast, on either background: text 4.98:1 by day and 5.12:1 at night; control edges 3.74:1 by day and 4.21:1 at night. Text on a line colour is black or white, whichever reads better.
+Lowest measured contrast: text 4.56:1 by day (clay on the ground) and 6.35:1 at night; edges 3.60:1 by day and 4.36:1 at night. Text on a line colour is black or white, whichever reads better.
 
-Colours of bus and train lines, traffic lights and disaster reach are data, not theme. The theme follows day and night in the simulation; the View tab can fix it to light or dark.
+Colours of bus and train lines, traffic lights and disaster reach are data, not theme. The theme follows day and night in the simulation; the View page can fix it to light or dark.
 
 ## Type
 
-- **TeX Gyre Heros Condensed Bold** for names, numbers and tabs: the condensed grotesque of Indonesian street signs and vehicle plates, and narrow enough for the rail.
-- **Hanken Grotesk** 400 and 700 for text.
-- Sizes: 13, 14, 16, 20, 28 px. Numbers are tabular. Sentence case everywhere.
+Hanken Grotesk, one variable file, weights 400 to 700. Sizes 12, 13, 14, 16, 20 and 28 px. Numbers are tabular, so the clock and the lists do not jump. Sentence case everywhere.
+
+## Shape
+
+- Tiles 14 px, controls and cards 9 px, line codes and map names 5 px. No pills.
+- One shadow, only on the cards that lie on the map. No blur, no glass, no gradients.
+- A selected control is filled with ink, so the state does not depend on hue.
+- Icons are drawn for this project on a 24 px grid. Words stay beside or under them; only turn, tilt, zoom, north, play and close stand alone, with a name for screen readers.
+
+## Pictures
+
+The seven invented attacks are chosen by picture, because their names say little about what they are. The pictures are photos from the simulation itself, 320 x 240, each with its name and reach below it. The real disasters stay a plain list. When an attack starts, the camera frames the attacker, names keep clear of it, and the first move of the map gives the camera back.
 
 ## Controls
 
-- Native buttons, inputs and links. A pressed or selected control is filled with soga, so the state does not depend on hue alone.
-- Hit area at least 44 px, with a gap or a line between neighbours. Focus ring 3 px in the ink colour with a ground-coloured gap.
-- Icons only where a word does not fit: turn, tilt, zoom, north, close, play, pause. They are drawn for this project on a 24 px grid with square ends.
+- Native buttons, inputs, selects and links. Hit area at least 44 px. Focus ring 3 px in ink with a gap in the ground colour.
 - Every list has an empty state that names the cause and the next step.
-- Keys: `1` to `6` tabs, `Space` pause, `L` live, `M` transport, `P` places, `H` help, `O` projection, `C` drawing style, `I` inspect, `B` labels, `V` wind, `N` sound, `U` hide the interface, `Esc` close.
+- Keys: `1` to `7` pages, `/` search, `Space` pause, `L` live, `M` transport, `P` places, `H` help, `O` projection, `C` drawing style, `K` miniature look, `I` inspect, `B` names, `V` wind, `N` sound, `U` hide the interface, `Esc` close.
+
+## Miniature look
+
+The map can look like a photo of a scale model: sharp where you look, soft in front and behind, with discs of light at night. The focus follows the pointer, stays on a place after a click, and rides along with a followed vehicle. Interface text is never blurred.
 
 ## Honesty
 
 - Bus and train positions come from a timetable. The interface says so wherever they are listed.
-- Weather, crowds, damage counts and disasters are simulated and labelled so.
+- Weather, crowds, queues, damage counts and disasters are simulated and labelled so.
 - Real events that hurt people, such as the earthquake of 27 May 2006, are described soberly, with a source and without score or reward.

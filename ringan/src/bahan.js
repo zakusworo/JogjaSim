@@ -1,24 +1,25 @@
 import * as THREE from 'three';
 
 /**
- * Every material of the light engine. Four small programs draw the whole picture: the city, the flat ground, instanced
- * shapes and the sky; two more fill the shadow map. They share one set of uniforms and tone-map in place, so there is no
- * post-processing pass and the canvas always runs at its full resolution.
+ * Every material of the light engine. Four small programs draw the city: buildings, the flat ground, instanced shapes and
+ * the sky; two more fill the shadow map, and the modelled attackers and storms have their own. They share one set of
+ * uniforms and tone-map in place, so the picture is finished before the optional miniature lens (lensa.js) touches it.
  */
 export const U = {
   uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, uSunC: { value: new THREE.Color(1, 0.95, 0.85) }, uSky: { value: new THREE.Color(0.45, 0.55, 0.7) }, uGnd: { value: new THREE.Color(0.3, 0.27, 0.22) },
   uFog: { value: new THREE.Color(0.7, 0.78, 0.85) }, uFogD: { value: 1 / 9000 }, uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uExp: { value: 1 },
-  uShM: { value: new THREE.Matrix4() }, uShT: { value: null }, uShOn: { value: 1 }, uShP: { value: 1 / 2048 },
+  uShM: { value: new THREE.Matrix4() }, uShT: { value: null }, uShOn: { value: 1 }, uShP: { value: 1 / 2048 }, uShB: { value: 0.0006 },
   uDekat: { value: 1 }, uAbu: { value: 0 }, uAwan: { value: 0 }, uRusak: { value: 0 }, uRusT: { value: null }, uRusB: { value: new THREE.Vector3(0, 0, 1) }, uGetar: { value: new THREE.Vector3() }, uRebah: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uHangus: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
   uTeduh: { value: null }, uTeduhB: { value: new THREE.Vector4(0, 0, 1, 1) }, uSlab: { value: new THREE.Vector4() },
 };
 
 const SAMA = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DShadow;
-uniform mat4 viewMatrix; uniform vec3 uSun, uSunC, uSky, uGnd, uFog; uniform float uFogD, uNight, uTime, uWet, uExp, uShOn, uShP, uDekat, uAbu, uAwan; uniform sampler2DShadow uShT;
+uniform mat4 viewMatrix; uniform vec3 uSun, uSunC, uSky, uGnd, uFog; uniform float uFogD, uNight, uTime, uWet, uExp, uShOn, uShP, uShB, uDekat, uAbu, uAwan; uniform sampler2DShadow uShT;
 float h1(float n){ return fract(sin(n * 91.3458) * 47453.5453); }
 float h2(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float condong(float nl){ return uShB * (1. + min(5., (1. - nl) / max(nl, .12))); } // steeper to the sun, further off the surface
 float bayang(vec3 s){ // four hardware-filtered taps; light everywhere outside the map
   if (uShOn < .5 || s.x < .002 || s.y < .002 || s.x > .998 || s.y > .998 || s.z > 1.) return 1.;
   float e = uShP * .75, a = texture(uShT, vec3(s.xy + vec2(-e, -e), s.z)) + texture(uShT, vec3(s.xy + vec2(e, -e), s.z)) + texture(uShT, vec3(s.xy + vec2(-e, e), s.z)) + texture(uShT, vec3(s.xy + vec2(e, e), s.z));
@@ -85,7 +86,7 @@ void main(){
   else a = hijau(a) * mix(.95, 1.04, vn(vW.xz * 1.7 + y));
   if (vR.x > .02) { float q = smoothstep(.2, .85, vR.x); a = mix(a, mix(vec3(.17, .14, .11), vec3(.36, .33, .29), vn(vW.xz * 1.9 + y * 2.)), q * .85); kilap *= 1. - q; }
   if (vR.y > .02) { a = mix(a, vec3(.022, .02, .019), vR.y * (.55 + .4 * vn(vW.xz * .7 + y))); kilap *= 1. - vR.y; } glow *= 1. - clamp(max(vR.x * 1.6, vR.z), 0., 1.); a = debu(a, N.y, vW.xz);
-  float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = nl > 0. ? bayang(vS + vec3(0., 0., -.0006 - .0012 * (1. - nl))) : 0., ao = mix(vAo, 1., clamp(y * .22, 0., 1.)); if (dinding) ao *= mix(.72, 1., clamp(y * .3, 0., 1.));
+  float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = nl > 0. ? bayang(vS + vec3(0., 0., -condong(nl))) : 0., ao = mix(vAo, 1., clamp(y * .22, 0., 1.)); if (dinding) ao *= mix(.72, 1., clamp(y * .3, 0., 1.));
   if (N.y > .5) a *= 1. - uWet * .3;
   vec3 c = a * (uSunC * nl * sh + mix(uGnd, uSky, N.y * .5 + .5) * ao);
   if (kilap > 0.) { vec3 R = reflect(-E, N); float fr = .06 + .6 * pow(1. - max(0., dot(E, N)), 4.); c += kilap * (uSky * fr * 1.4 + uSunC * sh * pow(max(0., dot(R, uSun)), 60.) * 1.6); }
@@ -101,7 +102,7 @@ void main(){
   else if (K == 4. || K == 5.) a *= .84 + .18 * h1(S); else if (K == 6.) a *= .94; else if (K == 12.) a = mix(a * .35, uSky * .3, .45); else if (K == 13.) glow = a * (.12 + uNight * 2.6); else if (K != 7. && K != 11.) a = hijau(a);
   if (vR.x > .02) { float q = smoothstep(.2, .85, vR.x); a = mix(a, mix(vec3(.17, .14, .11), vec3(.36, .33, .29), vn(vW.xz * 1.9 + y * 2.)), q * .85); }
   if (vR.y > .02) { a = mix(a, vec3(.022, .02, .019), vR.y * (.55 + .4 * vn(vW.xz * .7 + y))); } glow *= 1. - clamp(max(vR.x * 1.6, vR.z), 0., 1.); a = debu(a, N.y, vW.xz);
-  float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = 1.; if (nl > 0. && uShOn > .5 && vS.x > .002 && vS.y > .002 && vS.x < .998 && vS.y < .998 && vS.z < 1.) { vec2 b = abs(vS.xy - .5) * 2.; sh = mix(texture(uShT, vS + vec3(0., 0., -.0006 - .0012 * (1. - nl))), 1., smoothstep(.9, 1., max(b.x, b.y))); }
+  float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = 1.; if (nl > 0. && uShOn > .5 && vS.x > .002 && vS.y > .002 && vS.x < .998 && vS.y < .998 && vS.z < 1.) { vec2 b = abs(vS.xy - .5) * 2.; sh = mix(texture(uShT, vS + vec3(0., 0., -condong(nl))), 1., smoothstep(.9, 1., max(b.x, b.y))); }
   float ao = mix(vAo, 1., clamp(y * .22, 0., 1.)); if (dinding) ao *= mix(.72, 1., clamp(y * .3, 0., 1.)); if (N.y > .5) a *= 1. - uWet * .3;
   o = vec4(akhir(a * (uSunC * nl * sh + mix(uGnd, uSky, N.y * .5 + .5) * ao) + glow, length(vV) * uDekat), 1.);
 }`;
@@ -133,7 +134,7 @@ void main(){
   else if (K == 11.) { float x = abs(vA - .5) * 3.4, f = fwidth(x) + .001, r = smoothstep(.49 - f, .49 + f, x) - smoothstep(.58 - f, .58 + f, x), z = smoothstep(.3, .36, fract(vU / .65)) * step(x, 1.05) * clamp(1. - fwidth(vU), 0., 1.); a *= .75 + .5 * g3; a = mix(a, vec3(.16, .13, .11), z * .55); a = mix(a, vec3(.46, .43, .4), r * min(1., .1 / f)); }
   else if (K == 15.) { float s = abs(fract(vA * 5.) - .5), f = fwidth(vA * 5.) + .001; float u = fract(vU / 1.1), fu = fwidth(vU / 1.1); alpha = mix(smoothstep(.5 - fu, .5 + fu, abs(u - .5) * 2.), .5, clamp(fu * 1.5, 0., 1.)) * .85; }
   if (uRusak > .5 && K != 9. && K != 17. && K != 18.) { vec4 r = texelFetch(uRusT, ivec2((p + (g3 - .5) * 4. - uRusB.xy) * uRusB.z), 0); float h = r.g * .8; for (int i = 0; i < 6; i++) { vec4 u = uHangus[i]; if (u.w > .01) h = max(h, u.w * (1. - smoothstep(u.z * .35, u.z, distance(p, u.xy) * (.86 + .28 * g2)))); } a = mix(a, vec3(.035, .031, .028), h * .88); glow *= 1. - max(h, step(.5, r.a)); }
-  if (K != 9. && K != 17. && K != 18.) a = debu(a, 1., p); float nl = max(0., uSun.y) * mega(p), sh = bayang(vS + vec3(0., 0., -.0008)); if (K != 9. && K != 17.) a *= 1. - uWet * .42;
+  if (K != 9. && K != 17. && K != 18.) a = debu(a, 1., p); float nl = max(0., uSun.y) * mega(p), sh = bayang(vS + vec3(0., 0., -uShB)); if (K != 9. && K != 17.) a *= 1. - uWet * .42;
   vec3 c = a * (uSunC * nl * sh * mix(.86, 1., ses) + uSky * ses);
   if (kilap > 0.) { vec3 R = reflect(-E, N); float fr = .03 + .72 * pow(1. - max(0., dot(E, N)), 5.); c = mix(c, uFog * .85 + uSky * .25, fr * kilap); c += kilap * uSunC * sh * pow(max(0., dot(R, uSun)), 140.) * 1.5; }
   o = vec4(akhir(c + glow, dist), alpha);
@@ -157,7 +158,7 @@ void main(){ float r = iRot * uB.x, s = sin(r), c = cos(r), k = iSc * uB.y; vec3
 const F_BENDA = /* glsl */`${SAMA}
 in vec3 vV, vC, vS, vN; in float vY, vK; out vec4 o; uniform vec4 uB;
 void main(){ vec3 n = normalize(cross(dFdx(vV), dFdy(vV))), N = normalize(n * mat3(viewMatrix)), a = lin(min(vC, vec3(1.))), glow = vec3(0.); bool daun = uB.w > .5; if (daun) { N = normalize(mix(N, vN, .62)); a = hijau(a); }
-  a = debu(a, daun ? N.y * .8 : N.y, vec2(vY)); float nl = max(0., dot(N, uSun)), sh = bayang(vS + vec3(0., 0., -.0012)); if (daun) nl = nl * .82 + .1; vec3 c = a * (uSunC * nl * mix(daun ? .25 : 0., 1., sh) + mix(uGnd, uSky, N.y * .5 + .5) * (daun ? mix(.55, 1.1, clamp(vY * .16, 0., 1.)) : mix(.7, 1., clamp(vY, 0., 1.))));
+  a = debu(a, daun ? N.y * .8 : N.y, vec2(vY)); float nl = max(0., dot(N, uSun)), sh = bayang(vS + vec3(0., 0., -uShB * 1.6)); if (daun) nl = nl * .82 + .1; vec3 c = a * (uSunC * nl * mix(daun ? .25 : 0., 1., sh) + mix(uGnd, uSky, N.y * .5 + .5) * (daun ? mix(.55, 1.1, clamp(vY * .16, 0., 1.)) : mix(.7, 1., clamp(vY, 0., 1.))));
   if (vK > 11.5 && vK < 12.5) { c = mix(c * .5, uSky * .5, .35); glow = uNight * vec3(1., .78, .5) * .35; } else if (vK > 12.5 && vK < 13.5) glow = a * (.15 + uNight * 3.); else if (vK > 18.5) { vec3 E = normalize(-vV) * mat3(viewMatrix), R = reflect(-E, N); c += uSky * .16 * pow(1. - max(0., dot(E, N)), 3.) + uSunC * sh * pow(max(0., dot(R, uSun)), 40.) * .5; }
   o = vec4(akhir(c + glow, length(vV) * uDekat), 1.); }`;
 
@@ -194,3 +195,53 @@ export function bahanTapak(sorot) { return buat(V_TAPAK, F_TAPAK, { transparent:
 
 const F_GAYA = `precision highp float; in vec2 q; out vec4 o; uniform sampler2D uC; uniform highp sampler2D uD; uniform vec4 uP; uniform float uNight; float z(vec2 p){ float d = texture(uD, p).r; return uP.z * uP.w / (uP.w - d * (uP.w - uP.z)); } void main(){ vec2 e = uP.xy * 1.2; float c = z(q), g = abs(z(q + vec2(e.x, 0.)) + z(q - vec2(e.x, 0.)) - 2. * c) + abs(z(q + vec2(0., e.y)) + z(q - vec2(0., e.y)) - 2. * c), t = smoothstep(.0016, .007, g / c) * (1. - .8 * smoothstep(1.15, 3., c / z(vec2(.5)))); vec3 a = texture(uC, q).rgb; float l = dot(a, vec3(.3, .59, .11)), b = (floor(l * 5.) + smoothstep(.35, .65, fract(l * 5.))) / 5.; a = mix(vec3(l), a, .82) * (b + .04) / (l + .04); a = mix(a, mix(vec3(.98, .95, .87), vec3(.1, .12, .25), uNight), .16); o = vec4(mix(a, mix(vec3(.1, .13, .32), vec3(.75, .78, .95), uNight * .6), t * .85), 1.); }`;
 export const bahanGaya = () => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, vertexShader: 'in vec3 position; out vec2 q; void main(){ q = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: F_GAYA, uniforms: { uC: { value: null }, uD: { value: null }, uP: { value: new THREE.Vector4() }, uNight: U.uNight } });
+
+/** Modelled actors: skinned if `kulit`, relief from a tangent-space map, the same sun, shadows, haze and tone curve as the city. */
+const V_AKTOR = kulit => /* glsl */`
+precision highp float; precision highp int; precision highp sampler2D;
+in vec3 position, normal; in vec4 tangent; in vec2 uv; ${kulit ? 'in vec4 skinIndex, skinWeight; uniform mat4 bindMatrix, bindMatrixInverse; uniform sampler2D boneTexture; mat4 tulang(float i){ int w = textureSize(boneTexture, 0).x, j = int(i) * 4, x = j % w, y = j / w; return mat4(texelFetch(boneTexture, ivec2(x, y), 0), texelFetch(boneTexture, ivec2(x + 1, y), 0), texelFetch(boneTexture, ivec2(x + 2, y), 0), texelFetch(boneTexture, ivec2(x + 3, y), 0)); }' : ''}
+uniform mat4 modelMatrix, viewMatrix, projectionMatrix, uShM; uniform vec3 uEye; uniform float uBias; out vec3 vV, vS, vW, vN, vT, vB; out vec2 vU;
+void main(){ mat4 m = modelMatrix; ${kulit ? 'm = modelMatrix * bindMatrixInverse * (tulang(skinIndex.x) * skinWeight.x + tulang(skinIndex.y) * skinWeight.y + tulang(skinIndex.z) * skinWeight.z + tulang(skinIndex.w) * skinWeight.w) * bindMatrix;' : ''}
+  vec4 w = m * vec4(position, 1.); vN = normalize(mat3(m) * normal); vT = normalize(mat3(m) * tangent.xyz); vB = cross(vN, vT) * tangent.w; vW = w.xyz; vU = uv; vS = (uShM * vec4(w.xyz + vN * uBias, 1.)).xyz; vV = w.xyz - uEye; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const F_AKTOR = /* glsl */`${SAMA}
+in vec3 vV, vS, vW, vN, vT, vB; in vec2 vU; out vec4 o; uniform sampler2D uTW, uTN, uTO, uTE; uniform float uNyala, uLogam; uniform vec3 uCorak;
+void main(){
+  vec3 a = lin(texture(uTW, vU).rgb) * uCorak, r = texture(uTO, vU).rgb, n = texture(uTN, vU).xyz * 2. - 1., N = normalize(vT * n.x + vB * n.y + vN * n.z), G = normalize(vN), E = normalize(-vV); if (!gl_FrontFacing) { N = -N; G = -G; }
+  a = debu(a, N.y, vW.xz * .2); float ao = r.r, g = clamp(r.g, .08, 1.), m = r.b * uLogam, nl = max(0., dot(N, uSun)), ne = max(.001, dot(N, E)), sh = nl > 0. ? bayang(vS + vec3(0., 0., -condong(nl))) * smoothstep(-.05, .12, dot(G, uSun)) : 0.;
+  vec3 F0 = mix(vec3(.04), a, m), D = a * (1. - m), H = normalize(uSun + E); float nh = max(0., dot(N, H)), k = g * g, q = nh * nh * (k * k - 1.) + 1., kil = min(9., k * k / (3.1416 * q * q) * .25 / mix(ne * nl + .02, 1., .5 * k));
+  vec3 F = F0 + (1. - F0) * pow(1. - max(0., dot(H, E)), 5.), R = reflect(-E, N), langit = mix(uGnd * .8, mix(uFog * .9, uSky * 1.15, smoothstep(.05, .7, R.y)), smoothstep(-.25, .12, R.y)), tepi = F0 + (max(vec3(1. - g), F0) - F0) * pow(1. - ne, 5.);
+  vec3 c = (D + F * kil * 3.1416) * uSunC * nl * sh * mix(1., ao, .35) + D * mix(uGnd, uSky, N.y * .5 + .5) * ao * 1.5 + tepi * langit * ao * mix(1., .55, g);
+  vec3 e = lin(texture(uTE, vU).rgb); c += e * uNyala * (1. + uNight * .8); if (uWet > .5) c += uSky * .22 * pow(1. - ne, 3.) * max(0., N.y + .3);
+  o = vec4(akhir(c, length(vV) * uDekat), 1.); }`;
+const putih = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
+export function bahanAktor(asal, { kulit = false, bias = 0.4, nyala = 1.6, corak = 0xffffff, logam = 1 } = {}) {
+  return buat(V_AKTOR(kulit), F_AKTOR, { side: THREE.FrontSide }, { uEye, uTW: { value: asal.map }, uTN: { value: asal.normalMap }, uTO: { value: asal.roughnessMap }, uTE: { value: asal.emissiveMap || putih() }, uNyala: { value: nyala }, uLogam: { value: logam }, uCorak: { value: new THREE.Color(corak) }, uBias: { value: bias } });
+}
+
+/** Noise block that repeats in every direction; one small texture for every storm. */
+let derau3 = null;
+function derauBlok() {
+  if (derau3) return derau3; const n = 32, d = new Uint8Array(n ** 3), h = (x, y, z, s) => { let a = (x * 374761393 + y * 668265263 + z * 1103515245 + s * 974634777) | 0; a = Math.imul(a ^ a >>> 13, 1274126177); return ((a ^ a >>> 16) >>> 0) / 4294967295; }, k = v => v * v * (3 - 2 * v);
+  const oktaf = (x, y, z, g) => { const f = n / g, X = x / f, Y = y / f, Z = z / f, i = X | 0, j = Y | 0, l = Z | 0, u = k(X - i), v = k(Y - j), w = k(Z - l), q = (a, b, c) => h((i + a) % g, (j + b) % g, (l + c) % g, g), m = (a, b, t) => a + (b - a) * t; return m(m(m(q(0, 0, 0), q(1, 0, 0), u), m(q(0, 1, 0), q(1, 1, 0), u), v), m(m(q(0, 0, 1), q(1, 0, 1), u), m(q(0, 1, 1), q(1, 1, 1), u), v), w); };
+  for (let z = 0, i = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) d[i++] = 255 * (oktaf(x, y, z, 4) * 0.55 + oktaf(x, y, z, 8) * 0.3 + oktaf(x, y, z, 16) * 0.15);
+  derau3 = new THREE.Data3DTexture(d, n, n, n); derau3.format = THREE.RedFormat; derau3.minFilter = derau3.magFilter = THREE.LinearFilter; derau3.wrapS = derau3.wrapT = derau3.wrapR = THREE.RepeatWrapping; derau3.unpackAlignment = 1; derau3.needsUpdate = true; return derau3;
+}
+/** Radius of the funnel at a height from 0 to 1, in core radii. The same in the shader below. */
+export const jariPusaran = h => 0.62 + 0.75 * Math.exp(-h * 16) + 1.9 * h ** 1.7 + 3.4 * Math.max(0, (h - 0.72) / 0.28) ** 2.2;
+/** Funnel of a storm as a volume of dust: marched from the front of its hull to the back, turning faster inside than outside. */
+export function bahanPusaran(core, top) {
+  return buat(/* glsl */`precision highp float; in vec3 position; uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform vec3 uEye; out vec3 vL, vV; void main(){ vL = position; vec4 w = modelMatrix * vec4(position, 1.); vV = w.xyz - uEye; gl_Position = projectionMatrix * viewMatrix * w; }`, /* glsl */`${SAMA.replace('precision highp sampler2DShadow;', 'precision highp sampler2DShadow; precision highp sampler3D;')}
+in vec3 vL, vV; out vec4 o; uniform sampler3D uD3; uniform vec2 uUk; uniform float uUmur, uKuat;
+float jari(float h){ return .62 + .75 * exp(-h * 16.) + 1.9 * pow(h, 1.7) + 3.4 * pow(max(0., (h - .72) / .28), 2.2); }
+vec2 sumbu(vec2 p, float h){ return p - vec2(sin(uUmur * .7 + h * 4.), cos(uUmur * .53 + h * 3.3)) * uUk.x * .8 * h * (1.2 - h); }
+float isi(vec3 p, out vec3 d){ float h = clamp(p.y / uUk.y, 0., 1.), R = jari(h) * uUk.x; vec2 q = sumbu(p.xz, h); float r = length(q) / R; d = vec3(q / max(1., R * r), r);
+  if (r > 1.25) return 0.; float a = -uUmur * mix(3.2, 1.1, clamp(r, 0., 1.)) * mix(1., .35, h) + h * 9., c = cos(a), s = sin(a); vec3 u = vec3(mat2(c, s, -s, c) * q / (uUk.x * 2.6), p.y / (uUk.x * 7.) - uUmur * .05);
+  float n = texture(uD3, u).r * .62 + texture(uD3, u * vec3(2.7, 2.7, 1.9) + .37).r * .38; return clamp((1. - r) * 2.1 + (n - .5) * 4., 0., 1.) * smoothstep(1.22, .92, r) * smoothstep(0., .03, h) * smoothstep(1., .82, h); }
+void main(){ vec3 D = normalize(vV), p = vL; float h = clamp(p.y / uUk.y, 0., 1.), l2 = max(1e-4, dot(D.xz, D.xz)), jalan = clamp(-2. * dot(p.xz, D.xz) / l2, 0., uUk.x * 14.); if (D.y < 0.) jalan = min(jalan, p.y / -D.y);
+  const int N = 40; float T = 1., t0 = 0., acak = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); vec3 c = vec3(0.), d; float pekat = 2.8 / uUk.x;
+  for (int i = 1; i < 14; i++) { float t = jalan * float(i) / 28.; p = vL + D * t; float y = clamp(p.y / uUk.y, 0., 1.); if (length(sumbu(p.xz, y)) < jari(y) * uUk.x * 1.25) break; t0 = t; } // walk to the dust first, then short steps at its surface and longer ones behind
+  jalan -= t0; float awal = t0;
+  for (int i = 0; i < N && T > .03; i++) { float t = awal + jalan * pow((float(i) + 1.) / float(N), 1.7), ds = t - t0; p = vL + D * (t0 + ds * acak); t0 = t; float k = isi(p, d); if (k < .01) continue; float y = p.y / uUk.y, a = 1. - exp(-k * pekat * ds), sisi = dot(d.xy, uSun.xz) * d.z, dalam = isi(p + uSun * uUk.x * .45, d);
+    vec3 w = mix(vec3(.17, .12, .082), vec3(.2, .205, .22), smoothstep(0., .42, y)); c += T * a * w * (uSunC * exp(-dalam * 2.2) * (.55 + .45 * sisi) + mix(uGnd, uSky, .45 + .4 * y) * (1. - .45 * k)); T *= 1. - a; }
+  float A = 1. - T; if (A < .004) discard; o = vec4(akhir(c / A, length(vV) * uDekat), A * uKuat); }`, { transparent: true, depthWrite: false, side: THREE.FrontSide }, { uEye, uD3: { value: derauBlok() }, uUk: { value: new THREE.Vector2(core, top) }, uUmur: { value: 0 }, uKuat: { value: 0 } });
+}

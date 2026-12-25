@@ -1,6 +1,6 @@
 import { el } from './unsur.js';
 
-const WARNA = { terang: { dasar: '#eef0f6', kecil: '#c5cadd', sedang: '#9aa2c6', besar: '#545b84', rel: '#1a2151', laut: '#a9c4dc', bukit: '84,110,78', tepi: '#fff', pandang: '#c8202b' }, gelap: { dasar: '#1f2750', kecil: '#3b4478', sedang: '#5d68a4', besar: '#aab1d8', rel: '#eef0fb', laut: '#30507a', bukit: '120,160,120', tepi: '#141a3c', pandang: '#ff6a62' } };
+const WARNA = { terang: { dasar: '#f0f2f1', kecil: '#d3d9d6', sedang: '#a9b2af', besar: '#6b7573', rel: '#15191a', laut: '#a8c6d6', bukit: '92,112,84', tepi: '#fff', pandang: '#b5410f' }, gelap: { dasar: '#232a2b', kecil: '#38413f', sedang: '#56615f', besar: '#a3adab', rel: '#eef2f1', laut: '#2c4b5b', bukit: '120,150,116', tepi: '#171b1c', pandang: '#ff8f57' } };
 /** Overview map: streets and railway once per theme, then view, buses and trains a few times a second. */
 export class PetaKecil {
   constructor(app) {

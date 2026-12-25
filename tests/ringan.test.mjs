@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import { berikutnya, berjalan, jamTeks, kedatangan, Lintasan, posisi, susunLayanan } from '../ringan/src/angkutan.js';
 import { Lalin, ramai } from '../ringan/src/lalin.js';
 import { buka } from '../ringan/src/muat.js';
+import { kontras } from '../ringan/src/unsur.js';
 import { JENIS, pack } from '../ringan/bake/jala.mjs';
 import { haluskanPasir } from '../ringan/bake/tengara.mjs';
 import { YOGYA_MAPS } from '../src/data/yogya-maps.js';
@@ -109,4 +110,39 @@ for (const m of Object.keys(YOGYA_MAPS)) test(`baked map ${m}`, { skip: !fs.exis
   const P = JSON.parse(baca(m, 'peta.json.gz')), [X0, Z0, X1, Z1] = P.slab, N = P.simpul.length / 3, dalam = (x, z, e = 400) => x > X0 - e && x < X1 + e && z > Z0 - e && z < Z1 + e; assert.equal(P.map, m); assert.equal(P.tempat.length, YOGYA_MAPS[m].places.length); for (const a of P.tempat) assert.ok(dalam(a[1], a[2], 0), a[0]);
   for (let i = 0; i < N; i++) assert.ok(dalam(P.simpul[i * 3] / 2, P.simpul[i * 3 + 1] / 2), `joint ${i}`); for (const r of P.ruas) assert.ok(r[0] < N && r[1] < N && r[2] >= 0 && r[2] < 8 && r[3] > 0, JSON.stringify(r).slice(0, 80)); for (const r of P.rute) { assert.match(r.warna || '#000000', /^#[0-9a-f]{6}$/i); let s = -1; for (const h of r.h) { assert.ok(h[1] >= s, r.nama); s = h[1]; } }
   if (P.land) assert.equal(P.land.d.length, P.land.w * P.land.h); assert.ok(P.petak.length); let tri = 0; for (const [i, j, top] of P.petak) { const u = baca(m, `t_${i}_${j}.bin.gz`), f = buka(Uint8Array.from(u).buffer); assert.ok(Number.isFinite(top)); for (const cs of Object.values(f.l)) for (const c of cs) { const [ab, at, len] = f.buf(c.b), [, ia, il] = f.buf(c.b + 1); assert.equal(len, c.n * 16); const ix = new Uint16Array(ab, ia, il / 2); assert.equal(ix.length, c.i); let mx = 0; for (const v of ix) if (v > mx) mx = v; assert.ok(mx < c.n); assert.equal(at % 4, 0); tri += c.i / 3; } } assert.ok(tri > 1000, `${tri} triangles`);
+});
+
+/** Header and binary part of a .glb file. */
+const glb = id => { const b = fs.readFileSync(new URL(`../ringan/public/model/${id}.glb`, import.meta.url)), n = b.readUInt32LE(12); return { j: JSON.parse(b.subarray(20, 20 + n)), d: b.subarray(28 + n), besar: b.length }; };
+const larik = ({ j, d }, i) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], T = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType], n = a.count * { SCALAR: 1, VEC3: 3 }[a.type], o = (v.byteOffset || 0) + (a.byteOffset || 0); return new T(d.buffer.slice(d.byteOffset + o, d.byteOffset + o + n * T.BYTES_PER_ELEMENT)); };
+
+test('every attacker has a model with the parts and pictures the engine asks for', () => {
+  const bagian = { kaiju: ['rahang', 'ekor8', 'telapakKi'], titan: ['rahang', 'ekor8', 'telapakKi'], tripod: ['badan', 'paha', 'betis', 'lutut', 'telapak'], induk: ['Induk'], piring: ['Piring'], meteor: ['Meteor'] };
+  for (const [id, nama] of Object.entries(bagian)) {
+    const m = glb(id), ada = m.j.nodes.map(n => n.name); for (const n of nama) assert.ok(ada.includes(n), `${id} has no part ${n}`); assert.ok(m.besar < 5e6, `${id} is ${m.besar} bytes`); assert.equal(m.j.images.length, 4, `${id}: colour, relief, surface and glow`);
+  }
+  assert.equal(glb('induk').j.nodes[0].extras.iris, 16); assert.equal(glb('piring').j.nodes[0].extras.iris, 8);
+});
+
+/** Share of the separate pieces of a mesh whose faces look inward. Pieces are joined by position, since seams split the points. */
+const terbalik = (m, p) => {
+  const P = larik(m, p.attributes.POSITION), I = larik(m, p.indices), titik = new Map(), id = [], induk = []; for (let i = 0; i < P.length / 3; i++) { const k = [0, 1, 2].map(q => Math.round(P[i * 3 + q] * 2e4)).join(); if (!titik.has(k)) { titik.set(k, induk.length); induk.push(induk.length); } id.push(titik.get(k)); }
+  const akar = i => { while (induk[i] !== i) i = induk[i] = induk[induk[i]]; return i; }; for (let i = 0; i < I.length; i += 3) for (const q of [1, 2]) induk[akar(id[I[i + q]])] = akar(id[I[i]]);
+  const keping = new Map(); for (let i = 0; i < I.length; i += 3) { const k = akar(id[I[i]]); if (!keping.has(k)) keping.set(k, []); keping.get(k).push(i); }
+  let salah = 0; for (const f of keping.values()) {
+    if (f.length < 4) continue; // fewer cannot enclose anything
+    const c = [0, 0, 0]; for (const i of f) for (let q = 0; q < 9; q++) c[q % 3] += P[I[i + (q / 3 | 0)] * 3 + q % 3] / (f.length * 3); let v = 0;
+    for (const i of f) { const [a, b, d] = [0, 1, 2].map(q => [0, 1, 2].map(k => P[I[i + q] * 3 + k] - c[k])); v += a[0] * (b[1] * d[2] - b[2] * d[1]) + a[1] * (b[2] * d[0] - b[0] * d[2]) + a[2] * (b[0] * d[1] - b[1] * d[0]); } if (v < 0) salah++;
+  }
+  return [salah, keping.size];
+};
+
+test('no piece of an attacker is turned inside out', () => { // such pieces are baked black
+  for (const id of ['kaiju', 'titan', 'tripod', 'meteor']) { const m = glb(id); for (const { name, primitives: [p] } of m.j.meshes) { const [salah, semua] = terbalik(m, p); assert.ok(salah <= semua * 0.02, `${id} ${name}: ${salah} of ${semua} pieces`); } }
+});
+
+test('the text on a line code is readable on every line colour', () => {
+  const L = h => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, n = parseInt(h.slice(1), 16); return 0.2126 * f(n >> 16) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255); };
+  const { rute } = JSON.parse(fs.readFileSync(new URL('../ringan/data/rute-osm.json', import.meta.url))), warna = new Set(rute.map(r => r.warna).filter(c => /^#[0-9a-f]{6}$/i.test(c || '')));
+  assert.ok(warna.size > 8); for (const c of warna) { const a = L(c), b = L(kontras(c)); assert.ok((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5, c); }
 });

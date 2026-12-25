@@ -30,11 +30,13 @@ export class Pantau {
   pasang(wadah) { wadah.append(this.daftarTab, this.ringkas, this.isi); this.segar(); }
   /** Opens the drawer on one list; the rows are built again only when the list changes. */
   buka(tab, papan = null) { if (tab !== this.tab || papan !== this.papan || !this.isi.firstChild) this.bersih(); this.tab = tab; this.papan = papan; if (!this.tampak) this.app.antar.buka('angkutan'); this.app.antar.hal.scrollTop = 0; this.segar(); }
+  /** Opens the bus list on one line and draws that line on the map. */
+  jalur(k) { this.rute = k; this.app.garisRute(this.app.layanan.filter(l => l.bus && kode(l) === k)); this.buka('bus'); }
   bersih() { this.isi.replaceChildren(); this.badan = null; }
   bahasa() { this.bersih(); this.segar(); }
   hitung(n, k) { this.ringkas.replaceChildren(el('b', { teks: n }), T(n === 1 ? `${k}1` : k)); }
   baris(klik) { const r = el('button', { type: 'button', class: 'baris', onclick: () => klik(r._d) }); r.k = el('span', { class: 'kode' }); r.a = el('b'); r.b = el('small'); r.c = el('span', { class: 'kanan' }); r.d = el('small'); r.append(r.k, r.a, r.c, r.b, r.d); return r; }
-  segar() { this.daftarTab.setAttribute('aria-label', T('angkutan')); this.tabs.forEach((b, i) => { const on = TAB[i] === this.tab; tulis(b, T(TAB[i])); b.setAttribute('aria-selected', on); b.setAttribute('aria-pressed', on); b.tabIndex = on ? 0 : -1; if (on) this.isi.setAttribute('aria-labelledby', b.id); }); if (this.tampak) this[this.tab](); }
+  segar() { this.daftarTab.setAttribute('aria-label', T('angkutan')); this.tabs.forEach((b, i) => { const on = TAB[i] === this.tab; tulis(b, T(TAB[i])); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) this.isi.setAttribute('aria-labelledby', b.id); }); if (this.tampak) this[this.tab](); }
   kosong(t) { this.ringkas.replaceChildren(); this.isi.replaceChildren(el('p', { class: 'kosong', teks: t })); this.badan = null; }
   jarak(q) { const n = this.app.K.now; return Math.hypot(q.x - n.x, q.z - n.z); }
 
@@ -44,25 +46,25 @@ export class Pantau {
     for (const c of this.chip.children) c.setAttribute('aria-pressed', c.dataset.k === this.rute); this.hitung(jalan.length, 'busJalan'); daftar(this.badan, jalan.slice(0, 40), b => b.id, () => this.baris(b => this.app.ikuti(b.id)), (r, b) => this.isiKendaraan(r, b)); tulis(this.kaki, jalan.length ? T('jadwal') : this.rute ? T('tidakAdaRute', this.rute) : T('tidakAda'));
   }
   isiKendaraan(r, b) {
-    const h = berikutnya(b.lay, b.t); r.k.style.cssText = warnaKode(b.lay.warna); tulis(r.k, kode(b.lay)); tulis(r.a, judul(b.lay)); tulis(r.b, h ? (h.di ? `${h.h.p?.n || h.h.n || T('halte')}, ${T(b.lay.bus ? 'tiba' : 'stasiunTiba')}` : `${T('menuju')}: ${h.h.p?.n || h.h.n || '·'}`) : T('akhir')); tulis(r.c, h ? (h.di ? T('kini') : sisaTeks(h.sisa)) : ''); const m = Math.round((b.tunda || 0) / 60); r.d.className = m ? 'telat' : ''; tulis(r.d, m ? `+${m} ${T('mnt')} ${T('telat')}` : `${Math.round((b.v || 0) * 3.6)} km/h`);
+    const h = berikutnya(b.lay, b.t); r.k.style.cssText = warnaKode(b.lay.warna); tulis(r.k, kode(b.lay)); tulis(r.a, judul(b.lay)); tulis(r.b, h ? (h.di ? `${h.h.p?.n || h.h.n || T('luarPeta')}, ${T(b.lay.bus ? 'tiba' : 'stasiunTiba')}` : `${T('menuju')}: ${h.h.p?.n || h.h.n || T('luarPeta')}`) : T('akhir')); tulis(r.c, h ? (h.di ? T('kini') : sisaTeks(h.sisa)) : ''); const m = Math.round((b.tunda || 0) / 60); r.d.className = m ? 'telat' : ''; tulis(r.d, m ? `+${m} ${T('mnt')} ${T('telat')}` : `${Math.round((b.v || 0) * 3.6)} km/h`);
   }
   ka() {
     const { armada, layanan, detik } = this.app; if (!layanan.some(l => !l.bus)) return this.kosong(T('tanpaRute')); const jalan = armada.ka.filter(b => b.dalam).sort((a, b) => this.jarak(a) - this.jarak(b));
     if (!this.badan) { this.badan = el('div'); this.kepala = el('h3', { class: 'baris-judul' }); this.datang = el('div'); this.kaki = el('p', { class: 'kosong' }); this.isi.replaceChildren(this.badan, this.kepala, this.datang, this.kaki); }
     this.hitung(jalan.length, 'kaJalan'); daftar(this.badan, jalan, b => b.id, () => this.baris(b => this.app.ikuti(b.id)), (r, b) => this.isiKendaraan(r, b)); const st = this.app.perhentian.filter(p => !p.bus).sort((a, b) => this.jarak(a) - this.jarak(b))[0]; this.kepala.hidden = !st; if (st) { tulis(this.kepala, st.n); this.isiPapan(this.datang, st, detik); } tulis(this.kaki, T('jadwalKa'));
   }
-  isiPapan(wadah, p, detik) {
-    const list = kedatangan(this.app.layanan, h => h.p === p, detik, 10); daftar(wadah, list, (d => `${d.lay.r.nama}|${Math.round((detik + d.sisa) / 60)}`), () => { const r = this.baris(() => {}); r.disabled = true; return r; }, (r, d) => { r.k.style.cssText = warnaKode(d.lay.warna); tulis(r.k, kode(d.lay)); tulis(r.a, judul(d.lay)); tulis(r.b, d.lay.jeda ? T('tiapMenit', d.lay.jeda) : ''); tulis(r.c, sisaTeks(d.sisa)); tulis(r.d, jamTeks(detik + d.sisa)); }); return list.length;
+  isiPapan(wadah, p, detik, n = 10) {
+    const list = kedatangan(this.app.layanan, h => h.p === p, detik, n); daftar(wadah, list, (d => `${d.lay.r.nama}|${Math.round((detik + d.sisa) / 60)}`), () => { const r = this.baris(() => {}); r.disabled = true; return r; }, (r, d) => { r.k.style.cssText = warnaKode(d.lay.warna); tulis(r.k, kode(d.lay)); tulis(r.a, judul(d.lay)); tulis(r.b, d.lay.jeda ? T('tiapMenit', d.lay.jeda) : ''); tulis(r.c, sisaTeks(d.sisa)); tulis(r.d, jamTeks(detik + d.sisa)); }); return list.length;
   }
   halte() {
     const { perhentian, detik } = this.app; if (!perhentian.length) return this.kosong(T('tanpaRute'));
-    if (this.papan) { const p = this.papan; if (!this.badan) { this.badan = el('div'); this.kaki = el('p', { class: 'kosong' }); this.isi.replaceChildren(el('div', { class: 'baris-judul' }, el('h3', { teks: p.n, gaya: 'font:inherit;margin:0' }), tombol({ teks: T('semuaHalte'), onclick: () => this.buka('halte') })), this.badan, this.kaki); } tulis(this.ringkas, T('papanTiba')); const n = this.isiPapan(this.badan, p, detik); tulis(this.kaki, n ? T(p.bus ? 'jadwal' : 'jadwalKa') : T('kosongTiba')); return; }
+    if (this.papan) { const p = this.papan; if (!this.badan) { this.badan = el('div'); this.kaki = el('p', { class: 'kosong' }); this.isi.replaceChildren(el('div', { class: 'baris-judul' }, el('h3', { teks: p.n }), tombol({ teks: T('semuaHalte'), onclick: () => this.buka('halte') })), this.badan, this.kaki); } tulis(this.ringkas, T('papanTiba')); const n = this.isiPapan(this.badan, p, detik); tulis(this.kaki, n ? T(p.bus ? 'jadwal' : 'jadwalKa') : T('kosongTiba')); return; }
     if (!this.badan) { this.badan = el('div'); this.isi.replaceChildren(this.badan); } tulis(this.ringkas, T('dekatSini'));
     daftar(this.badan, [...perhentian].sort((a, b) => this.jarak(a) - this.jarak(b)).slice(0, 25), p => p.i, () => this.baris(p => { this.app.pergi(p.x, p.z, 260); this.buka('halte', p); }), (r, p) => { const w = [...p.ref]; r.k.style.cssText = warnaKode(w[0][1]); tulis(r.k, w[0][0]); tulis(r.a, p.n); tulis(r.b, w.map(q => q[0]).sort(urut).join(', ')); tulis(r.c, jauh(this.jarak(p))); });
   }
   simpang() {
     const { lalin, cctv } = this.app, S = lalin.simpang; if (!S.length) return this.kosong(T('tanpaSimpang')); if (!this.badan) { this.badan = el('div'); this.isi.replaceChildren(this.badan); } this.hitung(S.length, 'simpangSini'); const n = this.app.K.now, R = n.d < 3200 ? Math.max(260, n.d * 1.25) : 0;
-    daftar(this.badan, [...S].sort((a, b) => this.jarak(a) - this.jarak(b)).slice(0, 30), s => s.id, () => { const r = this.baris(s => cctv.buka(s)); r.k.replaceChildren(ikon('kamera')); r.k.style.cssText = '--w:var(--tinta);--t:var(--dasar)'; r.lampu = el('small', { class: 'deret-lampu' }); r.b.replaceWith(r.lampu); return r; }, (r, s) => {
+    daftar(this.badan, [...S].sort((a, b) => this.jarak(a) - this.jarak(b)).slice(0, 30), s => s.id, () => { const r = this.baris(s => cctv.buka(s)); r.k.replaceChildren(ikon('kamera')); r.k.style.cssText = '--w:var(--dasar2);--t:var(--tinta)'; r.lampu = el('small', { class: 'deret-lampu' }); r.b.replaceWith(r.lampu); return r; }, (r, s) => {
       tulis(r.a, s.nama); while (r.lampu.children.length < s.fase) r.lampu.append(el('i', { class: 'lampu' })); for (let f = 0; f < s.fase; f++) { const a = s.masuk.find(m => m.fase === f); if (a) r.lampu.children[f].className = `lampu ${lalin.lampu(a).w}`; }
       const near = this.jarak(s) < R; tulis(r.c, near ? lalin.antrean(s).reduce((a, b) => a + b, 0) : jauh(this.jarak(s))); tulis(r.d, near ? T('antre') : '');
     });
@@ -77,8 +79,8 @@ export class Ikut {
   }
   segar() {
     const b = this.app.sasaran(); this.e.hidden = !b; if (!b) return; const { lay } = b, w = lay.warna, i = lay.stops.findIndex(h => h.t + lay.henti > b.t), at = i < 0 ? lay.stops.length - 1 : Math.max(0, i - 1), S = lay.stops.slice(at, at + 5), h = i < 0 ? null : lay.stops[i], m = Math.round((b.tunda || 0) / 60); this.tutup.setAttribute('aria-label', T('tutup')); this.tutup.title = T('tutup'); this.e.setAttribute('aria-label', `${kode(lay)} ${judul(lay)}`); this.k.style.cssText = warnaKode(w); this.g.style.setProperty('--w', w); tulis(this.k, kode(lay)); tulis(this.a, judul(lay)); tulis(this.mode, T(this.app.naik ? 'ikutAtas' : 'ikutBelakang'));
-    tulis(this.b, [b.v < 0.2 && h && b.t < h.t - 3 ? T('tertahan') : h && b.t >= h.t ? `${h.p?.n || h.n || T('halte')}, ${T(lay.bus ? 'tiba' : 'stasiunTiba')}` : h ? `${T('menuju')}: ${h.p?.n || h.n || T('halte')}` : T('akhir'), m ? `+${m} ${T('mnt')} ${T('telat')}` : ''].filter(Boolean).join(', ')); tulis(this.v, Math.round((b.v || 0) * 3.6));
-    daftar(this.g, S, q => `${lay.r.nama}|${lay.stops.indexOf(q)}`, () => { const r = el('li'); r.j = el('span', { class: 'plat' }); r.n = el('span'); r.append(r.j, r.n); return r; }, (r, q) => { const lewat = q.t + lay.henti < b.t; r.className = lewat ? 'lewat' : ''; tulis(r.j, jamTeks(this.app.detik + q.t - b.t)); tulis(r.n, (q.p?.n || q.n || T('halte')).replace(/^Halte /, '')); });
+    tulis(this.b, [b.v < 0.2 && h && b.t < h.t - 3 ? T('tertahan') : h && b.t >= h.t ? `${h.p?.n || h.n || T('luarPeta')}, ${T(lay.bus ? 'tiba' : 'stasiunTiba')}` : h ? `${T('menuju')}: ${h.p?.n || h.n || T('luarPeta')}` : T('akhir'), m ? `+${m} ${T('mnt')} ${T('telat')}` : '', innerWidth < 620 ? `${Math.round((b.v || 0) * 3.6)} km/h` : ''].filter(Boolean).join(', ')); tulis(this.v, Math.round((b.v || 0) * 3.6));
+    daftar(this.g, S, q => `${lay.r.nama}|${lay.stops.indexOf(q)}`, () => { const r = el('li'); r.j = el('span', { class: 'plat' }); r.n = el('span'); r.append(r.j, r.n); return r; }, (r, q) => { const lewat = q.t + lay.henti < b.t; r.className = lewat ? 'lewat' : ''; tulis(r.j, jamTeks(this.app.detik + q.t - b.t)); tulis(r.n, (q.p?.n || q.n || T('luarPeta')).replace(/^Halte /, '')); });
     const s0 = S[0].s, s1 = S[1]?.s ?? s0 + 1, f = Math.max(0, Math.min(1, (b.s - s0) / (s1 - s0 || 1))), lama = this.app.W < 620 ? 4 : 5; this.titik.style.left = `${f * 100 / Math.min(lama, S.length)}%`; if (this.titik.parentNode !== this.g) this.g.append(this.titik);
   }
 }

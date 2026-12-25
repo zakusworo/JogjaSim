@@ -10,11 +10,12 @@ import { mulberry } from '../../src/core/math.js';
 import { U } from './bahan.js';
 import { Gunung } from './gunung.js';
 import { Rusak } from './rusak.js';
+import { batuMeteor, muatModel, pasangModel, tajamkan } from './model.js';
 import { createTripod, TRIPOD } from './tripod.js';
 import { bahanPolos } from './udara.js';
 import { Z, Zarah } from './zarah.js';
 
-const J = 12, R3 = Math.random;
+const J = 12, R3 = Math.random, ARAH = new THREE.Vector3(), ATAS = new THREE.Vector3(0, 1, 0);
 /**
  * Everything that can happen to the city. `titik`: the visitor chooses the place; `jangkau`: radius of clear damage in
  * metres. Sizes are scales for play, except the earthquake of 2006, which uses the published source.
@@ -22,11 +23,11 @@ const J = 12, R3 = Math.random;
 export const DAFTAR = [
   { id: 'gempa2006', grup: 'gempa', jenis: 'gempa', nyata: true }, { id: 'crustal', grup: 'gempa', jenis: 'gempa', titik: true, jangkau: 2500 }, { id: 'megathrust', grup: 'gempa', jenis: 'gempa' }, { id: 'intraslab', grup: 'gempa', jenis: 'gempa' },
   { id: 'merapi', grup: 'gunung', jenis: 'gunung', nyata: true },
-  { id: 'whirlwind', grup: 'angin', jenis: 'roam', titik: true, jangkau: 55 }, { id: 'tornado', grup: 'angin', jenis: 'roam', titik: true, jangkau: 140 },
-  { id: 'meteorKecil', grup: 'langit', jenis: 'meteor', titik: true, jangkau: 120, o: { R: 120, luar: 420, kawah: 17, dalam: 5, laju: 190, panas: 40, api: 5, besar: 7 } }, { id: 'meteorBesar', grup: 'langit', jenis: 'meteor', titik: true, jangkau: 430, o: { R: 430, luar: 1600, kawah: 85, dalam: 24, laju: 210, panas: 190, api: 18, besar: 22 } }, { id: 'meteorRaksasa', grup: 'langit', jenis: 'meteor', titik: true, jangkau: 1400, o: { R: 1400, luar: 4300, kawah: 300, dalam: 70, laju: 240, panas: 800, api: 44, besar: 70 } },
-  { id: 'nuklirLokal', grup: 'ledakan', jenis: 'nuklir', titik: true, jangkau: 740, o: { R: 740, luar: 2770, kawah: 90, dalam: 22, laju: 200, panas: 900, api: 36, H: 950 } }, { id: 'nuklirWilayah', grup: 'ledakan', jenis: 'nuklir', titik: true, jangkau: 1530, o: { R: 1530, luar: 4460, kawah: 150, dalam: 36, laju: 230, panas: 1900, api: 60, H: 1750 } },
-  { id: 'colossus', grup: 'khayal', jenis: 'tripod', titik: true, jangkau: 320 }, { id: 'titan', grup: 'khayal', jenis: 'tripod', titik: true, jangkau: 640 }, { id: 'incursion', grup: 'khayal', jenis: 'tripod', titik: true, jangkau: 1100 },
-  { id: 'scouts', grup: 'khayal', jenis: 'roam', titik: true, jangkau: 260 }, { id: 'mothership', grup: 'khayal', jenis: 'roam', titik: true, jangkau: 420 }, { id: 'kaiju', grup: 'khayal', jenis: 'roam', titik: true, jangkau: 240 }, { id: 'kaijuTitan', grup: 'khayal', jenis: 'roam', titik: true, jangkau: 430 },
+  { id: 'whirlwind', pandang: 700, grup: 'angin', jenis: 'roam', titik: true, jangkau: 55 }, { id: 'tornado', pandang: 1700, grup: 'angin', jenis: 'roam', titik: true, jangkau: 140 },
+  { id: 'meteorKecil', pandang: 650, grup: 'langit', jenis: 'meteor', titik: true, jangkau: 120, o: { R: 120, luar: 420, kawah: 17, dalam: 5, laju: 190, panas: 40, api: 5, besar: 7 } }, { id: 'meteorBesar', pandang: 1700, grup: 'langit', jenis: 'meteor', titik: true, jangkau: 430, o: { R: 430, luar: 1600, kawah: 85, dalam: 24, laju: 210, panas: 190, api: 18, besar: 22 } }, { id: 'meteorRaksasa', pandang: 4500, grup: 'langit', jenis: 'meteor', titik: true, jangkau: 1400, o: { R: 1400, luar: 4300, kawah: 300, dalam: 70, laju: 240, panas: 800, api: 44, besar: 70 } },
+  { id: 'nuklirLokal', pandang: 3800, grup: 'ledakan', jenis: 'nuklir', titik: true, jangkau: 740, o: { R: 740, luar: 2770, kawah: 90, dalam: 22, laju: 200, panas: 900, api: 36, H: 950 } }, { id: 'nuklirWilayah', pandang: 6500, grup: 'ledakan', jenis: 'nuklir', titik: true, jangkau: 1530, o: { R: 1530, luar: 4460, kawah: 150, dalam: 36, laju: 230, panas: 1900, api: 60, H: 1750 } },
+  { id: 'colossus', pandang: 920, grup: 'khayal', jenis: 'tripod', titik: true, jangkau: 320 }, { id: 'titan', pandang: 2050, grup: 'khayal', jenis: 'tripod', titik: true, jangkau: 640 }, { id: 'incursion', pandang: 3300, grup: 'khayal', jenis: 'tripod', titik: true, jangkau: 1100 },
+  { id: 'scouts', pandang: 520, grup: 'khayal', jenis: 'roam', titik: true, jangkau: 260 }, { id: 'mothership', pandang: 2600, grup: 'khayal', jenis: 'roam', titik: true, jangkau: 420 }, { id: 'kaiju', pandang: 330, grup: 'khayal', jenis: 'roam', titik: true, jangkau: 240 }, { id: 'kaijuTitan', pandang: 650, grup: 'khayal', jenis: 'roam', titik: true, jangkau: 430 },
 ];
 
 export class Bencana {
@@ -34,12 +35,24 @@ export class Bencana {
   get ada() { return this.rusak.pernah || !!this.aktif || this.gunung.abu > 0.01; }
 
   async mulai(id, x, z) {
-    const d = DAFTAR.find(q => q.id === id), n = this.app.K.now; if (!d) return; x ??= n.x; z ??= n.z; this.usai(); this.menunggu = true; await this.rusak.muat(); this.menunggu = false; this.aktif = d; this.umur = 0; this.lama = 60; this.pusat = { x, z }; this.jangkau = d.jangkau || 0; this.info = null; this.nomor++; this.app.armada.panik = 0;
+    const d = DAFTAR.find(q => q.id === id), n = this.app.K.now; if (!d) return; x ??= n.x; z ??= n.z; this.usai(); this.menunggu = true; const [M] = await Promise.all([muatModel(id), this.rusak.muat()]); this.menunggu = false; this.model = M; this.aktif = d; this.umur = 0; this.lama = 60; this.pusat = { x, z }; this.jangkau = d.jangkau || 0; this.info = null; this.nomor++; this.app.armada.panik = 0;
     if (d.jenis === 'gempa') this.gempa(d, x, z); else if (d.jenis === 'meteor') this.meteor(d, x, z); else if (d.jenis === 'nuklir') { this.ledak({ ...d.o, x, z, nuklir: true }); this.lama = 170; } else if (d.jenis === 'gunung') { this.gunung.meletus(true); this.lama = 125; this.gunung.hadapi(); this.info = { k: 'letus' }; if (this.app.peta.map === 'merapi') this.awanPanas(); this.app.suara.ledak(n.x, n.z, 0.8, 9, 70); } else this.pelaku(d, x, z);
-    this.app.K.goyang.fill(0);
+    this.app.K.goyang.fill(0); if (d.pandang) this.bingkai(d.pandang, x, z);
+  }
+  /** Moves the camera back until the attacker fits, and keeps it in view until the user moves the map. */
+  bingkai(jauh, x, z) { const K = this.app.K, w = this.aktor[0]?.S.yaw; K.pergi({ ...(w === undefined ? {} : { yaw: w + 0.55 }), x, z, d: Math.min(jauh * 1.8, Math.max(jauh, K.to.d)), pitch: Math.min(0.34, K.to.pitch) }); this.lacak = K.gerakTerakhir; }
+  /** Room an attacker takes in the scene: middle, half width, foot and top. */
+  *ruang() {
+    const u = this.tubuh; if (!u) return; for (const { S } of this.aktor) { const y = this.app.K.tinggi(S.x, S.z); if (u.R) { const h = S.y ?? y + u.alt; yield [S.x, S.z, u.R, h - u.R * 0.25, h + u.R * 0.35]; } else yield [S.x, S.z, u.H ? u.H * 0.3 : u.core * 1.6, y, y + (u.H || u.top)]; }
+  }
+  majuBingkai(dt) {
+    // Saucers fly apart, so the camera stays with the first one
+    const K = this.app.K, A = this.tubuh?.R ? this.aktor.slice(0, 1) : this.aktor, k = 1 - Math.exp(-dt * (A.length && this.tubuh.speed > 30 ? 3 : 1.2)); if (!A.length || !this.lacak) return; if (K.ikut || K.gerakTerakhir > this.lacak) { this.lacak = 0; return; }
+    let x = 0, z = 0; for (const { S } of A) { x += S.x / A.length; z += S.z / A.length; } K.to.x += (x - K.to.x) * k; K.to.z += (z - K.to.z) * k;
   }
   /** Ends what is moving; the damage stays. */
-  usai() { for (const a of this.aktor) { this.app.M.scene.remove(a.S.root); a.buang.forEach(q => q.dispose()); } this.aktor = []; this.app.M.aktor = null; this.jadwal = []; this.gunung.meletus(false); if (this.lampu) this.lampu.visible = this.langit.visible = false; this.aktif = null; this.getar = []; U.uGetar.value.set(0, 0, 0); this.app.K.goyang.fill(0); }
+  buangBatu() { if (this.batu) { this.app.M.scene.remove(this.batu); this.batu.material.dispose(); this.batu = null; } }
+  usai() { this.buangBatu(); this.kejar = null; for (const a of this.aktor) { this.app.M.scene.remove(a.S.root); a.buang.forEach(q => q.dispose()); } this.aktor = []; this.app.M.aktor = null; this.jadwal = []; this.gunung.meletus(false); if (this.lampu) this.lampu.visible = this.langit.visible = false; this.aktif = null; this.getar = []; U.uGetar.value.set(0, 0, 0); this.app.K.goyang.fill(0); }
   pulih() { this.usai(); this.gel = []; this.api = []; this.nyala = 0; for (const m of this.kawah) { this.app.M.scene.remove(m); m.geometry.dispose(); } this.kawah = []; this.lubang = []; this.app.lalin.sambung(); this.app.armada.bangkai = []; this.app.armada.panik = 0; this.rusak.pulih(); this.zarah.kosong(); this.awan.kosong(); this.gunung.abu = 0; this.info = null; }
 
   // blast: a front that runs outwards and damages what it reaches
@@ -62,10 +75,10 @@ export class Bencana {
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = [t(i, j), t(i, j + 1), t(i + 1, j + 1), t(i + 1, j)], w = j < 5 ? [0.2, 0.17, 0.15] : j < 9 ? [0.36, 0.3, 0.24] : [0.45, 0.39, 0.31]; for (const k of [0, 2, 1, 0, 3, 2]) { p.push(...q[k]); c.push(...w.map(v => v * (0.88 + 0.24 * Math.abs(Math.sin(i * 3.7 + j * 1.9))))); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const m = new THREE.Mesh(g, this.bKawah ||= bahanPolos({ side: THREE.FrontSide })); m.frustumCulled = false; m.renderOrder = 45; this.app.M.scene.add(m); m.updateMatrixWorld(true); this.kawah.push(m); this.lubang.push([x, z, R * 1.1]); this.app.lalin.putuskan(x, z, R * 1.15); this.app.lalin.buang(x, z, R * 1.2);
   }
-  meteor(d, x, z) { const o = d.o, T = 4.2, a = R3() * 6.283, jauh = 2600, y0 = this.app.K.tinggi(x, z); this.lama = T + 40 + o.R / 20; this.kejar = { t: 0, T, x, z, y0, o, dx: Math.cos(a) * jauh, dz: Math.sin(a) * jauh, h: 3400, sisa: 0 }; this.app.suara.dengung(420, 60, T, 0.14); }
+  meteor(d, x, z) { if (this.model) { this.batu = batuMeteor(this.model, d.o.besar * 0.62); this.app.M.scene.add(this.batu); } const o = d.o, T = 4.2, a = R3() * 6.283, jauh = 2600, y0 = this.app.K.tinggi(x, z); this.lama = T + 40 + o.R / 20; this.kejar = { t: 0, T, x, z, y0, o, dx: Math.cos(a) * jauh, dz: Math.sin(a) * jauh, h: 3400, sisa: 0 }; this.app.suara.dengung(420, 60, T, 0.14); }
   majuMeteor(dt) {
-    const m = this.kejar; if (!m) return; m.t += dt; const u = Math.min(1, m.t / m.T), s = 1 - u, x = m.x + m.dx * s, z = m.z + m.dz * s, y = m.y0 + m.h * s, b = m.o.besar, B = this.zarah; B.tambah(Z.bola, x, y, z, 0, 0, 0, 0.16, b * 1.2, b * 1.4); for (let i = 0; i < 3; i++) B.tambah(Z.api, x + (R3() - 0.5) * b, y + (R3() - 0.5) * b, z + (R3() - 0.5) * b, m.dx * 0.03, m.h * 0.02, m.dz * 0.03, 0.8 + R3() * 0.6, b * 1.1, b * 0.4); if (R3() < 0.7) B.tambah(Z.asap, x, y, z, 0, 2, 0, 9, b * 0.8, b * 3); this.kilat(0.03 + u * 0.07, [1, 0.75, 0.45]);
-    if (u >= 1) { this.kejar = null; this.ledak({ ...m.o, x: m.x, z: m.z }); }
+    const m = this.kejar; if (!m) return; m.t += dt; const u = Math.min(1, m.t / m.T), s = 1 - u, x = m.x + m.dx * s, z = m.z + m.dz * s, y = m.y0 + m.h * s, b = m.o.besar, B = this.zarah; if (this.batu) { this.batu.position.set(x, y, z); this.batu.rotation.set(m.t * 1.3, m.t * 0.9, m.t * 0.5); this.batu.updateMatrixWorld(true); } else B.tambah(Z.bola, x, y, z, 0, 0, 0, 0.16, b * 1.2, b * 1.4); for (let i = 0; i < 3; i++) B.tambah(Z.api, x + (R3() - 0.5) * b, y + (R3() - 0.5) * b, z + (R3() - 0.5) * b, m.dx * 0.03, m.h * 0.02, m.dz * 0.03, 0.8 + R3() * 0.6, b * 1.1, b * 0.4); if (R3() < 0.7) B.tambah(Z.asap, x, y, z, 0, 2, 0, 9, b * 0.8, b * 3); this.kilat(0.03 + u * 0.07, [1, 0.75, 0.45]);
+    if (u >= 1) { this.kejar = null; this.buangBatu(); this.ledak({ ...m.o, x: m.x, z: m.z }); }
   }
 
   // earthquakes
@@ -89,9 +102,9 @@ export class Bencana {
 
   // actors that walk, fly or spin
   pelaku(d, x, z) {
-    const M = this.app.M; if (!this.lampu) { this.lampu = new THREE.DirectionalLight(0xffffff, Math.PI); this.langit = new THREE.HemisphereLight(0xffffff, 0x888888, Math.PI); M.scene.add(this.lampu, this.lampu.target, this.langit); } this.lampu.visible = this.langit.visible = true; const tri = TRIPOD[d.id], prof = tri || ROAMER_PROFILES[d.id], n = tri ? tri.n : prof.count || 1; this.lama = (tri ? tri.umur : prof.lifetime) + 8;
-    for (let i = 0; i < n; i++) { const seed = (Date.now() + i * 7919) >>> 0, buang = [], u = { id: i + 1, spec: prof, seed: seed % 1000, rand: mulberry(seed), events: 0, scope: { trackGeometry: g => (buang.push(g), g), trackMaterial: m => (buang.push(m), m) } }, a = i * 2.1 + 0.4, p = i ? { x: x + Math.cos(a) * d.jangkau * 0.8, z: z + Math.sin(a) * d.jangkau * 0.8 } : { x, z }, S = (tri ? createTripod : prof.roam === 'ufo' ? createUfo : prof.roam === 'kaiju' ? createKaiju : createTornado)(u, p, this.alat()); S.root.traverse(o => { if (o.isMesh && !o.renderOrder) o.renderOrder = o.material.transparent ? 56 : 7; }); S.root.traverse(o => { const m = o.material, w = m?.uniforms; if (m?.metalness) m.metalness = 0; if (m?.blending === THREE.AdditiveBlending) o.layers.set(1); // no reflections here, so metal would be black; beams cast no shadow
-       if (!w || m._disesuaikan) return; m._disesuaikan = true; m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, '\n#include <colorspace_fragment>\n}'); if (w.uLow) { m._warna = [w.uLow.value.clone(), w.uHigh.value.clone()]; } }); M.scene.add(S.root); this.aktor.push({ S, buang, u }); }
+    const M = this.app.M, M3 = this.model; if (!this.lampu) { this.lampu = new THREE.DirectionalLight(0xffffff, Math.PI); this.langit = new THREE.HemisphereLight(0xffffff, 0x888888, Math.PI); M.scene.add(this.lampu, this.lampu.target, this.langit); } this.lampu.visible = this.langit.visible = true; const tri = TRIPOD[d.id], prof = tri || ROAMER_PROFILES[d.id], n = tri ? tri.n : prof.count || 1; this.tubuh = prof; this.lama = (tri ? tri.umur : prof.lifetime) + 8;
+    for (let i = 0; i < n; i++) { const seed = (Date.now() + i * 7919) >>> 0, buang = [], u = { id: i + 1, spec: prof, seed: seed % 1000, rand: mulberry(seed), events: 0, scope: { trackGeometry: g => (buang.push(g), g), trackMaterial: m => (buang.push(m), m) } }, a = i * 2.1 + 0.4, p = i ? { x: x + Math.cos(a) * d.jangkau * 0.8, z: z + Math.sin(a) * d.jangkau * 0.8 } : { x, z }, S = (tri ? createTripod : prof.roam === 'ufo' ? createUfo : prof.roam === 'kaiju' ? createKaiju : createTornado)(u, p, this.alat(), M3); buang.push(...pasangModel(d.id, S, M3, prof)); tajamkan(S.root); S.root.traverse(o => { if (o.isMesh && !o.renderOrder) o.renderOrder = o.material.transparent ? 56 : 7; }); S.root.traverse(o => { const m = o.material, w = m?.uniforms; if (m?.metalness) m.metalness = 0; if (m?.blending === THREE.AdditiveBlending) o.layers.set(1); // no reflections here, so metal would be black; beams cast no shadow
+       if (!w || m.isRawShaderMaterial || m._disesuaikan) return; m._disesuaikan = true; m.fragmentShader = m.fragmentShader.replace(/\}\s*$/, '\n#include <colorspace_fragment>\n}'); if (w.uLow) { m._warna = [w.uLow.value.clone(), w.uHigh.value.clone()]; } }); M.scene.add(S.root); this.aktor.push({ S, buang, u }); }
   }
   /** What an actor may do to the world. The names are those of the shared actor modules in src/disaster. */
   alat() {
@@ -103,6 +116,15 @@ export class Bencana {
   pukul(i, s, { hot = false, again = 0 }) { const r = this.rusak, b = r.kena(i, s, { panas: hot, lagi: again, waktu: this.waktu }); if (b >= 3) { this.zarah.debu(r.x[i], r.y[i], r.z[i], 4 + r.L[i] * 0.4, 6, 0.7); this.app.suara.ledak(r.x[i], r.z[i], 0.45, 1.6, 200); } if (b >= 2) r.cat(r.x[i], r.z[i], r.L[i] + 30, r.W[i] + 30, r.a[i], 3, 1); }
 
   // shared effects
+  /** Fire from the mouth: every puff keeps the direction it left with, so the jet bends when the head turns. */
+  sembur(ray, H, dt) {
+    const { x, z } = ray.position, k = ray.scale.x, d = ARAH.set(0, ray.scale.y, 0).applyQuaternion(ray.quaternion), naik = H * 0.042, y = ray.position.y + naik, L = Math.hypot(d.x, d.y -= naik, d.z), Q = this.zarah; this.sisa = Math.min(30, (this.sisa || 0) + dt * 420 * k); d.divideScalar(L); ray.position.y = y; ray.scale.y = L; ray.quaternion.setFromUnitVectors(ATAS, d);
+    for (; this.sisa >= 1; this.sisa--) {
+      const T = 0.5 + R3() * 0.35, inti = R3() < 0.5, v = L * 0.6 / (1 - Math.exp(-0.6 * T)) * (inti ? 0.62 + R3() * 0.2 : 0.9 + R3() * 0.14), s = v * (inti ? 0.03 : 0.085), g = R3() * dt * v, a = (R3() - 0.5) * s, b = (R3() - 0.5) * s, c = (R3() - 0.5) * s;
+      Q.tambah(inti ? Z.bola : Z.api, x + d.x * g, y + d.y * g, z + d.z * g, d.x * v + a, d.y * v + b, d.z * v + c, T, H * (inti ? 0.011 : 0.018), H * (inti ? 0.02 : 0.1 + R3() * 0.06));
+    }
+    const e = [x + d.x * L, y + d.y * L, z + d.z * L]; if (R3() < dt * 26) Q.tambah(Z.api, e[0] + (R3() - 0.5) * H * 0.14, e[1] + H * 0.02, e[2] + (R3() - 0.5) * H * 0.14, 0, H * 0.09, 0, 1.1, H * 0.09, H * 0.04); if (R3() < dt * 7) Q.tambah(Z.asap, e[0], e[1] + H * 0.08, e[2], 0, H * 0.11, 0, 9 + R3() * 6, H * 0.07, H * 0.36);
+  }
   bakar(x, z, r, umur, tunda = 0) { if (this.api.length < 70) this.api.push({ x, z, r, y: this.app.K.tinggi(x, z), t: -tunda, umur, n: 0 }); }
   kilat(k, rgb) { if (k > this.nyala) { this.nyala = k; this.rgb = rgb; } }
   gemetar(x, z, a, hz, td) { if (this.getar.length < 14) this.getar.push({ t: 0, td, a, hz, x, z }); }
@@ -110,10 +132,10 @@ export class Bencana {
   sapu(x, z, r) { const B = this.app.armada.bangkai; for (const b of this.app.lalin.buang(x, z, r)) if (B.length < 150 && !this.lubang.some(q => Math.hypot(q[0] - b.x, q[1] - b.z) < q[2])) B.push({ j: b.j, x: b.x, y: b.y, z: b.z, ry: b.ry + (R3() - 0.5) * 1.6 }); }
 
   maju(dt, angin) {
-    this.gunung.maju(dt, angin); this.zarah.uAngin.value.set(...angin); this.awan.uAngin.value.set(angin[0] * 1.6, angin[1] * 1.6); this.zarah.maju(dt); this.awan.maju(dt); this.nyala *= Math.exp(-dt * (this.nyala > 2 ? 1.5 : 5)); if (!this.ada) return; this.waktu += dt; this.umur += dt; const K = this.app.K, n = K.now;
+    this.gunung.maju(dt, angin); this.zarah.uAngin.value.set(...angin); this.awan.uAngin.value.set(angin[0] * 1.6, angin[1] * 1.6); this.zarah.maju(dt); this.awan.maju(dt); this.nyala *= Math.exp(-dt * (this.nyala > 2 ? 1.5 : 5)); if (!this.ada) return; this.majuBingkai(dt); this.waktu += dt; this.umur += dt; const K = this.app.K, n = K.now;
     for (const q of this.jadwal) if (this.umur > q[0]) q[1](); this.jadwal = this.jadwal.filter(q => this.umur <= q[0]); this.majuMeteor(dt);
     if (this.lampu?.visible) { this.lampu.position.copy(U.uSun.value).multiplyScalar(100); this.lampu.color.copy(U.uSunC.value); this.langit.color.copy(U.uSky.value); this.langit.groundColor.copy(U.uGnd.value); this.app.M.r.toneMappingExposure = U.uExp.value * 0.9; for (const a of this.aktor) for (const m of a.buang) if (m._warna) { const k = Math.min(1.6, (U.uSky.value.g + U.uSunC.value.g * 0.35) * U.uExp.value * 1.1) + 0.03; m.uniforms.uLow.value.copy(m._warna[0]).multiplyScalar(k); m.uniforms.uHigh.value.copy(m._warna[1]).multiplyScalar(k); } this.lampu.updateMatrixWorld(); this.lampu.target.updateMatrixWorld(); this.langit.updateMatrixWorld(); }
-    this.app.M.aktor = this.aktor; for (const a of this.aktor) { const h = Math.min(dt, 0.05); a.S.step(h, a.umur = (a.umur || 0) + h); if (a.S.done) continue; a.S.render(a.umur); a.S.root.updateMatrixWorld(true); this.pusat = { x: a.S.x, z: a.S.z }; } if (this.aktor.length) { this.app.M.dirty = true; for (const a of this.aktor.filter(q => q.S.done)) { this.app.M.scene.remove(a.S.root); a.buang.forEach(q => q.dispose()); } this.aktor = this.aktor.filter(q => !q.S.done); if (!this.aktor.length) this.lama = Math.min(this.lama, this.umur); }
+    this.app.M.aktor = this.aktor; for (const a of this.aktor) { const h = Math.min(dt, 0.05); a.S.step(h, a.umur = (a.umur || 0) + h); if (a.S.done) continue; a.S.render(a.umur); if (a.S.napas) this.sembur(a.S.napas, this.tubuh.H, h); a.S.root.updateMatrixWorld(true); this.pusat = { x: a.S.x, z: a.S.z }; } if (this.aktor.length) { this.app.M.dirty = true; for (const a of this.aktor.filter(q => q.S.done)) { this.app.M.scene.remove(a.S.root); a.buang.forEach(q => q.dispose()); } this.aktor = this.aktor.filter(q => !q.S.done); if (!this.aktor.length) this.lama = Math.min(this.lama, this.umur); }
     if ((this.tik += dt) > 0.1) { const s = this.tik; this.tik = 0; this.majuGelombang(s); this.majuGempa(s); this.majuAliran(s); let jatah = 34; for (const f of this.api) { f.t += s; if (f.t < 0) continue; const k = Math.min(1, f.t / 4) * Math.min(1, (f.umur - f.t) / 12), d = Math.hypot(f.x - n.x, f.z - n.z); if (f.n++ % 14 === 0) this.rusak.bulat(f.x, f.z, f.r * Math.min(1.6, 0.5 + f.t / 20), 1, 0.85); if (jatah <= 0 || d > n.d * 2.2 + 300) continue; if (R3() < 0.55 * k) { jatah--; this.zarah.tambah(Z.api, f.x + (R3() - 0.5) * f.r, f.y + 1, f.z + (R3() - 0.5) * f.r, 0, 3 + R3() * 4, 0, 0.9 + R3() * 0.9, f.r * 0.55, f.r * 0.2); } if (R3() < 0.16 * k) { jatah--; this.zarah.tambah(Z.asap, f.x, f.y + f.r * 0.8, f.z, 0, 5 + R3() * 3, 0, 13 + R3() * 12, f.r * 0.6, f.r * 3.4); } } this.api = this.api.filter(f => f.t < f.umur); }
     let a = 0, hz = 5, g = 0; for (const q of this.getar) { q.t += dt; if (q.t < 0) continue; const u = q.t / q.td, e = q.x === null ? Math.min(1, q.t / (q.td * 0.18)) * Math.exp(-Math.max(0, u - 0.3) * 3.2) : (1 - u) ** 2, d = q.x === null ? 1 : 1 / (1 + Math.hypot(q.x - n.x, q.z - n.z) / 420); if (u >= 1) continue; a = Math.max(a, q.a * e * d); hz = q.hz; if (q.x === null) g = Math.max(g, q.a * e); } this.getar = this.getar.filter(q => q.t < q.td); const t = this.waktu * hz * 6.283, m = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : a * n.d * 0.0065; K.goyang[0] = Math.sin(t) * m + Math.sin(t * 1.7 + 1) * m * 0.5; K.goyang[2] = Math.cos(t * 1.13) * m; K.goyang[1] = Math.sin(t * 1.9) * m * 0.45; U.uGetar.value.set(g * 0.035, g * 0.028, hz * 6.283);
     const bahaya = this.aktif && this.umur < this.lama; this.app.armada.panik = Math.min(bahaya ? 0.92 : 0, this.app.armada.panik + (bahaya ? dt * 0.09 : 0)); if (this.aktif && this.umur > this.lama && !this.gel.length && !this.kejar) this.usai(); this.rusak.kirim();
