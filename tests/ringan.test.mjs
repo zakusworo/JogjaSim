@@ -6,6 +6,8 @@ import zlib from 'node:zlib';
 import { berikutnya, berjalan, jamTeks, kedatangan, Lintasan, posisi, susunLayanan } from '../ringan/src/angkutan.js';
 import { Lalin, ramai } from '../ringan/src/lalin.js';
 import { buka } from '../ringan/src/muat.js';
+import { berkasSuara } from '../ringan/src/suara.js';
+import { TEMPAT_SUARA, deruJalan, isiTempat, racik, waktuSalat } from '../ringan/src/tempat-suara.js';
 import { kontras } from '../ringan/src/unsur.js';
 import { JENIS, pack } from '../ringan/bake/jala.mjs';
 import { ruteBus } from '../ringan/bake/rute-bus.mjs';
@@ -183,4 +185,33 @@ test('no bus line on the baked city map drives against a one-way street', { skip
     for (let t = 4; t < L; t += 8) { const x = ax + ux * t, z = az + uz * t; let m = null; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const s of petak.get(kunci(x + a * 40, z + b * 40)) || []) { const dx = s[2] - s[0], dz = s[3] - s[1], l = Math.hypot(dx, dz) || 1, f = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / l / l)), d = Math.hypot(s[0] + dx * f - x, s[1] + dz * f - z), c = (dx * ux + dz * uz) / l; if (d < 6 && Math.abs(c) > 0.8 && (!m || d < m.d - 0.3 || (Math.abs(d - m.d) <= 0.3 && c > m.c))) m = { d, c, s }; } if (m && m.s[4] && m.c < 0) { const w = `${r.ref} on ${m.s[5] || 'an unnamed street'}`; lawan[w] = (lawan[w] || 0) + 8; } }
   }
   assert.deepEqual(Object.entries(lawan).filter(([, m]) => m > 40), []); assert.ok(k.rute.filter(r => r.jenis === 'bus').every(r => r.putar), 'every line is a round trip');
+});
+
+const semuaTempat = () => Object.entries(TEMPAT_SUARA).flatMap(([m, T]) => Object.entries(T).map(([n, P]) => ({ m, n, P })));
+
+test('every place on every map has a sound of its own, and every sound has a file and a name', () => {
+  for (const [m, { places }] of Object.entries(YOGYA_MAPS)) for (const [n] of places) assert.ok(TEMPAT_SUARA[m]?.[n], `${m}: ${n} has no sound`);
+  const tanda = new Map(), kata = fs.readFileSync(new URL('../ringan/src/bahasa.js', import.meta.url), 'utf8'), suara = new Set(['jalan', 'ramai', 'hujan', 'badai', 'kereta', 'heli', 'andong', 'ayam', 'jangkrik']);
+  for (const { m, n, P } of semuaTempat()) { const k = JSON.stringify(P.s); assert.ok(!tanda.has(k), `${m}: ${n} sounds the same as ${tanda.get(k)}`); tanda.set(k, n); assert.ok(P.r > (P.penuh ?? 0) && P.redam >= 0 && P.redam <= 1, n); for (const s of Object.keys(P.s)) suara.add(s); }
+  for (const s of suara) { assert.equal(kata.split(`'s-${s}':`).length, 3, `${s} needs a name in both languages`); if (s !== 'jangkrik') for (const f of berkasSuara(s)) assert.ok(fs.existsSync(new URL(`../ringan/public/audio/${f}`, import.meta.url)), f); }
+  assert.ok(fs.existsSync(new URL('../ringan/public/audio/jogja/bedug.mp3', import.meta.url)));
+});
+
+test('only busy places are crowded, and quiet ones stay quiet at any hour', () => {
+  const orang = P => Math.max(...Array.from({ length: 48 }, (_, i) => [0, 1, 2, 3, 4, 5, 6].map(h => { const s = isiTempat(P, i / 2 + 0.1, h); return (s.gumam?.[0] || 0) + (s.pasar?.[0] || 0) + (s.angklung?.[0] || 0); })).flat()), ramai = semuaTempat().filter(q => orang(q.P) > 0.25).map(q => q.n).sort();
+  assert.deepEqual(ramai, ['Alun Alun Kidul', 'Malioboro', 'Pantai Baron', 'Pantai Depok', 'Pantai Indrayanti', 'Pasar Beringharjo', 'Teras Malioboro 1', 'Teras Malioboro 2']);
+  for (const n of ['Puro Pakualaman', 'Masjid Gedhe Kauman', 'Gedung Agung (Istana Kepresidenan Yogyakarta)', 'Candi Sewu', 'Candi Ijo', 'Makam Raja-Raja Imogiri', 'Pantai Nguyahan', 'Gumuk Pasir']) assert.equal(orang(semuaTempat().find(q => q.n === n).P), 0, n);
+});
+
+test('street noise comes from vehicles nearby, and a calm bay does not hear its rough neighbour', () => {
+  const jauh = Array.from({ length: 900 }, (_, i) => ({ x: 2000 + i, z: 0, v: 8 })), dekat = Array.from({ length: 14 }, (_, i) => ({ x: i * 6 - 40, z: 12, v: 8 }));
+  assert.equal(deruJalan(jauh, 0, 0), 0); assert.ok(deruJalan(dekat, 0, 0) > 0.7); assert.ok(deruJalan(dekat, 0, 0, 200) < 0.2);
+  const L = [{ x: 0, z: 0, r: 300, penuh: 110, redam: 0.8, s: { tenang: 0.3 } }, { x: 200, z: 0, r: 760, penuh: 300, redam: 0.8, s: { ganas: 0.6 } }], a = racik(L, 0, 0, 9, 1), b = racik(L, 260, 0, 9, 1); assert.ok(a.s.ganas[0] < 0.1 && a.s.tenang[0] > 0.29); assert.ok(b.s.ganas[0] > 0.5);
+});
+
+test('gamelan, market and bedug keep their hours', () => {
+  const K = TEMPAT_SUARA.kota, P = TEMPAT_SUARA.prambanan['Candi Prambanan']; assert.ok(isiTempat(K.Kraton, 11, 1)['gamelan-keraton']); assert.ok(!isiTempat(K.Kraton, 13, 1)['gamelan-keraton']);
+  assert.ok(isiTempat(P, 20, 2)['gamelan-ramayana']); assert.ok(!isiTempat(P, 20, 5)['gamelan-ramayana']); assert.ok(!isiTempat(P, 12, 2)['gamelan-ramayana']); assert.ok(isiTempat(TEMPAT_SUARA.kalasan['Candi Sambisari'], 2, 1).sawah); assert.ok(!isiTempat(TEMPAT_SUARA.kalasan['Candi Sambisari'], 12, 1).sawah);
+  // Published table for Kota Yogyakarta, 25 December 2026: 03:58 11:42 15:08 17:59 19:15
+  waktuSalat(Date.UTC(2026, 11, 25, 5)).forEach((t, i) => assert.ok(Math.abs(t - [3 + 58 / 60, 11.7, 15 + 8 / 60, 17 + 59 / 60, 19.25][i]) < 0.06, `${i}: ${t}`)); assert.deepEqual(Object.entries(K).filter(q => q[1].bedug).map(q => q[0]), ['Kotagede']);
 });

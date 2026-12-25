@@ -1,6 +1,6 @@
 /**
  * Drives the page of the light engine in Chrome and checks what a visitor does: node ringan/uji/halaman.mjs [url] [part]
- * Parts run on their own page, so they can run side by side: ringkas, angkutan, tempat, bencana, tampilan, lensa, telepon, ukuran. Without a part all run.
+ * Parts run on their own page, so they can run side by side: ringkas, angkutan, tempat, bencana, tampilan, lensa, suara, telepon, ukuran. Without a part all run.
  * Needs a build that is being served: npm run build:ringan, then npx vite preview -c ringan/vite.config.js ringan
  */
 import assert from 'node:assert/strict';
@@ -24,6 +24,16 @@ const BAGIAN = {
     await uji('a line row shows that line on the map and in the bus list', async () => { const k = await p.locator('#laci .batang:not(.dua) .kode').first().innerText(); await p.locator('#laci .batang:not(.dua)').first().click(); await p.waitForTimeout(400); assert.ok(await p.evaluate(A('!!a.pita'))); assert.equal(await p.locator(`.rute .kode[data-k="${k}"]`).getAttribute('aria-pressed'), 'true'); await p.locator(`.rute .kode[data-k="${k}"]`).click(); });
     await uji('a queue row opens the camera of that junction', async () => { await tab(p, 'ringkas').click(); await p.locator('#laci .batang.dua').first().waitFor({ timeout: 20000 }); await p.locator('#laci .batang.dua').first().click(); assert.ok(await p.locator('#cctv').isVisible()); await p.keyboard.press('Escape'); });
     await uji('the chart says what the bar under the pointer holds', async () => { const q = await p.locator('#hari').boundingBox(); await p.mouse.move(q.x + q.width * 0.375, q.y + q.height / 2); assert.match(await teks(p, '#benang'), /^(08\.5|09\.0)\d\s+\d+ departures/); });
+    await uji('no errors on the page', async () => bersih(p)); await p.close();
+  },
+  async suara() {
+    const p = await buka('map=kota&jam=10.8&at=0&d=180&laci=tampilan'), ke = async n => { await p.evaluate(n => { const a = window.__j.app, q = a.suara.daftar.find(q => q.n === n); a.K.ikut = null; a.K.pergi({ x: q.x, z: q.z, d: 180 }, true); }, n); await p.waitForTimeout(1600); return p.evaluate(A('({ o: Object.fromEntries(Object.entries(a.suara.adon().o).map(q => [q[0], q[1][0]])), d: a.suara.dengar, n: a.suara.daftar.length })')); };
+    await uji('nothing is loaded before the sound is on', async () => { assert.equal(await p.evaluate(A('a.suara.buf.size')), 0); assert.match(await teks(p, '#laci'), /Recordings and synthesised sound/); });
+    await uji('each place has its own sound, and the page says what is heard', async () => {
+      await p.locator('#laci .saklar', { hasText: 'City sound' }).click(); await tunggu(p, 'a.suara.on && a.suara.c.state === "running"'); const k = await ke('Kraton'), t = await teks(p, '#laci'); assert.match(t, /Heard here: .*palace gamelan/); assert.match(t, /zebra doves/); assert.ok(k.o.jalan < 0.1, `traffic in the palace yard ${k.o.jalan}`);
+      const m = await ke('Malioboro'); assert.ok(m.o.pasar > 0.4 && m.o.jalan > k.o.jalan * 2, JSON.stringify(m.o)); const g = await ke('Gembira Loka'); assert.ok(g.d.includes('satwa') && !g.d.includes('pasar'), g.d.join()); const s = await ke('Taman Sari'); assert.equal(s.d[0], 'air');
+    });
+    await uji('loops that are no longer heard are let go, and no file failed', async () => { assert.equal(await p.evaluate(A('a.suara.gagal')), 0); await p.evaluate(A('(() => { for (const k in a.suara.lapis) a.suara.lapis[k].diam -= 60; a.suara.segar(); })()')); const L = await p.evaluate(A('Object.keys(a.suara.lapis)')); assert.ok(!L.includes('gamelan-keraton') && L.includes('air'), L.join()); });
     await uji('no errors on the page', async () => bersih(p)); await p.close();
   },
   async lensa() {

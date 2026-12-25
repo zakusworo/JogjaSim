@@ -30,6 +30,8 @@ The transport monitor:
 
 These positions are not GPS. Bus lines, stops, service hours and most intervals come from OpenStreetMap, and the page computes where each bus should be. Street traffic, delays and traffic light timing are simulated, and train times are estimates, not the KAI timetable. Buses and street traffic follow the one-way streets of OpenStreetMap, including rules that hold only at certain hours: Malioboro has no cars or motorcycles from 17:00 to 22:00. The path of a bus between two stops is computed, so it can differ from the real one. Sources and open points are in [docs/research/yogya-one-way.md](docs/research/yogya-one-way.md).
 
+With the sound on, each place has its own: waves in three kinds along the coast, wind in the pines of Mangunan, gamelan in the Kraton before noon, silversmiths and the bedug at Kotagede, siamangs at the zoo. Quiet places are quiet. Most of these sounds are synthesised; [docs/research/yogya-sound.md](docs/research/yogya-sound.md) says what each one is based on.
+
 Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 December 2026, other programs running). This was before the dashboard, when the map still filled the window:
 
 | | Light engine | JakSim engine, light mode |

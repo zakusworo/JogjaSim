@@ -15,6 +15,15 @@ All audio assets in `public/audio/` are processed excerpts of open-licensed real
 - Generator: `scripts/audio/synth-nuclear.mjs` (deterministic, seeded; `node scripts/audio/synth-nuclear.mjs` re-renders bit-identical sources, ffmpeg libmp3lame encodes). Timing scales with the sim's own positive phase (`impactEnergy().duration`), so Class II runs 1.33x longer. Yields are the diorama's fictional scales, not a real weapon.
 - What the score follows, as character, not as calibrated levels: silent flash, ground shock and sound later, rolling thunder rather than a sharp crack far out (Greisen, Serber and other Trinity accounts, https://www.atomicarchive.com/resources/documents/trinity/serber.html, https://www.dannen.com/decision/greisen.html); a "disagreeable click in my ears and finally the rolling thunder" closer in (Nevada observer, quoted at https://ahf.nuclearmuseum.org/ahf/key-documents/trinity-test-eyewitnesses/); no sound heard at the centre (Hersey, *Hiroshima*, secondhand via https://scalar.usc.edu/works/seeing-crossroads/media/herseys-hiroshima, not verified against the book); cube-root blast scaling and the dynamic-pressure phase outlasting the overpressure phase (Glasstone & Dolan 1977; DNA-EM-1). The threshold-shift ringing and the post-flash street hush are score choices.
 
+## Yogyakarta Place Sounds (Project-Owned Synthesis, light engine)
+
+`ringan/public/audio/jogja/*.mp3`: **synthesis, not recordings**. Made for JogjaSim by `ringan/bake/suara.mjs` (seeded; needs ffmpeg), MIT like the code. What each one follows, and which places use it, is in `docs/research/yogya-sound.md`.
+
+- Water and air: `ombak-besar`, `ombak-teluk`, `ombak-karang`, `air`, `riak`, `angin`, `daun`, `pinus`, `kawah`.
+- Animals: `satwa` (siamang, peacock, parrots), `perkutut`, `ayam`, `sawah` (frogs, crickets), `serangga-siang`.
+- People and work: `gumam`, `perak`, `sapu`, `andong`, `jeep`, `perahu`, `apron`.
+- Instruments: `gamelan-keraton`, `gamelan-ramayana`, `angklung`, `bedug`, `genta`. The tunes were made for this project and quote no existing piece.
+
 ## Indonesia Verified Recordings
 
 - `station_pa_indo.mp3` — **Indonesia Verified** — Wikimedia Commons: *Train Announcement in Indonesia - Kereta Api Argo Muria.ogg* by Germartin1 (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Train_Announcement_in_Indonesia_-_Kereta_Api_Argo_Muria.ogg

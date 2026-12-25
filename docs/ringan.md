@@ -58,6 +58,12 @@ blender -b --python ringan/blender/mesin.py -- tripod ringan/public/model/tripod
 
 The lens (`ringan/src/lensa.js`, key K, on at first) makes the city look like a model on a table. One upright plane is sharp and everything before and behind it melts away. The plane follows the pointer, a followed vehicle or the last place clicked. Where the picture is sharp the full-resolution pixels are kept; only the blurred part is computed at half size. The lens fades out close to the ground and high above the region, and it is off in junction cameras.
 
+## Sound
+
+Every place in the Places list has its own mix in `ringan/src/tempat-suara.js`: waves of three kinds on the coasts, wind on hills, pines at Mangunan, gamelan in the Kraton from 10:00 to 12:00, doves at the palaces, silversmiths and the bedug at Kotagede, frogs around the temples at night. Only eight places are crowded. Street noise comes from the vehicles within about 300 m, less behind walls. The nearest place drowns its neighbours. The switch in the View page says what is heard, loudest first.
+
+Loops are fetched when first heard and dropped after 30 s of silence, because one decoded loop takes about 10 MB. Sources, guesses and what was left out are in [research/yogya-sound.md](research/yogya-sound.md). The mix was checked by measurement, not by ear.
+
 ## Files
 
 | Path | Purpose |
@@ -81,7 +87,9 @@ The lens (`ringan/src/lensa.js`, key K, on at first) makes the city look like a 
 | `ringan/src/label.js`, `peta-kecil.js`, `periksa.js` | Names on the map, overview map, inspector |
 | `ringan/src/jadwal.js` | Kinds of day, Javanese calendar, simulated weather and wind |
 | `ringan/src/bencana.js`, `rusak.js`, `zarah.js`, `tripod.js`, `gunung.js` | Disasters, damage store, smoke and fire, tripods, Merapi and Merbabu |
-| `ringan/src/udara.js`, `hujan.js`, `suara.js` | Aircraft, birds, wind and lightning; rain; sound |
+| `ringan/src/udara.js`, `hujan.js` | Aircraft, birds, wind and lightning; rain |
+| `ringan/src/suara.js`, `tempat-suara.js` | Sound mixer; what is heard at each place, by hour and day |
+| `ringan/bake/suara.mjs` | Renders the synthesised loops into `ringan/public/audio/jogja/` (needs ffmpeg; run it only after a change) |
 | `ringan/src/bahasa.js` | All words, in English and Indonesian |
 
 The files in `ringan/public/peta/` are generated and not in the repository (131 MB for all 13 maps).
