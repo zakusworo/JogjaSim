@@ -68,8 +68,12 @@ The seven invented attacks are chosen by picture, because their names say little
 
 The map can look like a photo of a scale model: sharp where you look, soft in front and behind, with discs of light at night. The focus follows the pointer, stays on a place after a click, and rides along with a followed vehicle. Interface text is never blurred.
 
+## Flights
+
+The Transport page has a fifth tab, Flights, only on the map with the airport. It lists the aircraft that are there with phase, stand, speed and height, then the next landings and take-offs. A row follows its aircraft. On a phone the aircraft flies above its card, not behind it.
+
 ## Honesty
 
 - Bus and train positions come from a timetable. The interface says so wherever they are listed.
-- Weather, crowds, queues, damage counts and disasters are simulated and labelled so.
+- Weather, crowds, queues, flights, damage counts and disasters are simulated and labelled so.
 - Real events that hurt people, such as the earthquake of 27 May 2006, are described soberly, with a source and without score or reward.

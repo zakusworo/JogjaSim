@@ -4,7 +4,7 @@
 
 Jogjarama is a living model of Yogyakarta that runs in the browser. The name joins Jogja with panorama and diorama, and the page works like both: look over the whole city, or lean in until it seems to be a miniature on a table.
 
-The city map runs from UGM to the southern wall of the Kraton and Kotagede, at full scale, with traffic, buses, trains, weather, day and night. Twelve smaller maps cover the rest of the province, from Gunung Merapi to the south coast. There is also a kaiju, and a robot to stop it.
+The city map runs from UGM to the southern wall of the Kraton and Kotagede, at full scale, with traffic, buses, trains, people on foot and on bicycles, weather, day and night. Twelve smaller maps cover the rest of the province, from Gunung Merapi to the south coast. There is also a kaiju, and a robot to stop it.
 
 ## Start
 
@@ -35,6 +35,22 @@ The Transport page lists every Trans Jogja bus on the map with its next stop, sp
 | | |
 |---|---|
 | ![Following a Trans Jogja bus with its next stops](docs/screenshots/ringan/follow-bus.jpg)<br>Following a bus | ![A camera view over the junction at Titik Nol](docs/screenshots/ringan/junction-camera.jpg)<br>Junction camera |
+
+### Look closer at the street
+
+Four kinds of motorcycle carry one, two or three people, and some are online motorcycle taxis. People walk along the pavement, alone or in pairs, stop to talk, and wait for a gap before they cross. Runners and cyclists are out early in the morning and before sunset. Click anyone in the inspector to see who it is and how fast they go.
+
+| | |
+|---|---|
+| ![Horse cart, becak, motorcycles and walkers on Malioboro](docs/screenshots/ringan/street-life.jpg)<br>Malioboro at nine in the morning | ![Motorcycles with one and two riders beside a cyclist and walkers](docs/screenshots/ringan/motorcycles.jpg)<br>Motorcycles near Titik Nol |
+
+### Watch the aircraft
+
+On the Glagah map, aircraft land at Yogyakarta International Airport, taxi to a stand, are pushed back and take off again. The Flights list shows each one with its phase, speed and height, and the next landings and take-offs. Follow one and the camera goes along, also beyond the edge of the map. The flights are simulated and are not the timetable of the airport.
+
+| | |
+|---|---|
+| ![Jets at the jet bridges of the terminal](docs/screenshots/ringan/apron.jpg)<br>On the apron | ![A jet climbs from the runway with the sea behind it](docs/screenshots/ringan/take-off.jpg)<br>Take-off |
 
 ### Visit 66 places
 
@@ -103,9 +119,9 @@ The city map is 5.75 x 7.8 km, with 157,908 buildings and 13,755 stretches of st
 | From photographs | The look of the landmarks. Sources and guesses are in the [city](docs/research/yogya-landmarks.md) and [province](docs/research/diy-landmarks.md) dossiers |
 | Computed | Where each bus should be now, from its route and interval. This is not GPS |
 | Estimated | Most heights, and everything about ordinary buildings except their outline |
-| Simulated or invented | Street traffic, delays, train times, light timing, weather, crowds, animals, disasters and their damage |
+| Simulated or invented | Street traffic, delays, train times, light timing, flights, weather, people, animals, disasters and their damage |
 
-People on the street are walkers without homes or jobs, buildings have no interiors, and the city map is flat. Hills are drawn only on the maps outside it.
+People on the street have no homes or jobs, buildings have no interiors, and the city map is flat. Hills are drawn only on the maps outside it.
 
 ## How it works
 
@@ -113,13 +129,13 @@ Node builds every mesh once and writes compressed tiles. The page loads the tile
 
 Measured on a laptop with AMD Vega 8 graphics, in Chrome at 1280 x 800 from a local server, with Now open beside the map (26 December 2026):
 
-| | City | Prambanan | Baron |
-|---|---|---|---|
-| First view | 1.7 s | 0.8 s | 0.8 s |
-| Everything loaded | 3.4 s | 1.4 s | 1.1 s |
-| Frame rate at the opening view | 60 fps | 56 fps | 60 fps |
+| | City | Prambanan | Baron | Glagah and airport |
+|---|---|---|---|---|
+| First view | 1.9 s | 0.9 s | 1.0 s | 0.8 s |
+| Everything loaded | 3.7 s | 1.6 s | 1.4 s | 1.1 s |
+| Frame rate at the opening view | 60 fps | 54 fps | 60 fps | 60 fps |
 
-A robot battle runs at about 30 fps at 1366 x 768 on the same laptop, and drops to about 20 in its busiest moments.
+The first 40 seconds of a robot battle averaged 44 fps at 1366 x 768 on the same laptop; one frame in twenty took 33 ms or longer. When the laptop is hot from other work, Prambanan falls to about 40 fps.
 
 ## Work on it
 

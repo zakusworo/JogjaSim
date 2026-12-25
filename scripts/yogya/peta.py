@@ -226,6 +226,15 @@ def build(key, m):
         clip = lambda r: osm.clean_quant_ring(osm.clip_polygon_box(r, *map(float, slab)))
         got["a"]["laut"] = {"k": "a", "t": "wa", "r": [clip(sea)] + [c for c in map(clip, islets) if c], "id": "laut", "n": "Samudra Hindia"}
 
+    # Airfield: centre lines of runway and taxiways, the apron, the jet bridges and the fence line
+    aero = []
+    for i, e in sorted(ways.items()):
+        t = e.get("tags", {})
+        if t.get("aeroway") in ("runway", "taxiway", "apron", "jet_bridge", "aerodrome") and t.get("surface") != "sand":
+            aero.append({"t": t["aeroway"], "p": quant(ring_of(e)), **({"ref": t["ref"]} if t.get("ref") else {})})
+    if any(a["t"] == "taxiway" for a in aero):
+        extra.append({"k": "aero", "d": aero})
+
     gw, gh = round(w / STEP) + 1, round(d / STEP) + 1
     asl = elevation(slab, at, gw, gh)
     land = m.get("land")

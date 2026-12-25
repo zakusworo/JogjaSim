@@ -1,6 +1,6 @@
 # Gallery
 
-All pictures were taken in Jogjarama on 25 December 2026. In most of them the controls are hidden and the hour is set to the morning. Outlines are real; most heights and many details are estimates. What each building is based on is in [research/yogya-landmarks.md](research/yogya-landmarks.md) and [research/diy-landmarks.md](research/diy-landmarks.md).
+The pictures were taken in Jogjarama on 25 and 26 December 2026. In most of them the controls are hidden and the hour is set to the morning. Outlines are real; most heights and many details are estimates. What each building is based on is in [research/yogya-landmarks.md](research/yogya-landmarks.md) and [research/diy-landmarks.md](research/diy-landmarks.md).
 
 ## City
 
@@ -21,6 +21,12 @@ All pictures were taken in Jogjarama on 25 December 2026. In most of them the co
 
 ![Lit streets and windows around Tugu at night](screenshots/ringan/night.jpg)
 
+## Street life
+
+| | |
+|---|---|
+| ![Horse cart, becak, motorcycles and walkers on Malioboro](screenshots/ringan/street-life.jpg)<br>Malioboro at nine in the morning | ![Motorcycles with one and two riders beside a cyclist and walkers](screenshots/ringan/motorcycles.jpg)<br>Motorcycles near Titik Nol |
+
 ## Province
 
 | | |
@@ -36,7 +42,10 @@ All pictures were taken in Jogjarama on 25 December 2026. In most of them the co
 | ![The bay of Baron between green hills](screenshots/yogya/baron.jpg)<br>Pantai Baron, Gunungkidul | ![Kukup with its two islets](screenshots/yogya/kukup.jpg)<br>Pantai Kukup, Gunungkidul |
 | ![The beach road at Indrayanti](screenshots/yogya/indrayanti.jpg)<br>Pantai Indrayanti, Gunungkidul | ![The rock pillar at Siung](screenshots/yogya/siung.jpg)<br>Pantai Siung, Gunungkidul |
 | ![The temple above the beach at Ngobaran](screenshots/yogya/ngobaran.jpg)<br>Pantai Ngobaran, Gunungkidul | ![The round reservoir on the Nglanggeran ridge](screenshots/yogya/embung.jpg)<br>Embung Nglanggeran, Gunungkidul |
-| ![The wavy white roof of the airport terminal](screenshots/yogya/bandara-yia.jpg)<br>Yogyakarta International Airport, Kulon Progo |  |
+| ![The wavy white roof of the airport terminal](screenshots/yogya/bandara-yia.jpg)<br>Yogyakarta International Airport, Kulon Progo | ![Tall pines with bare trunks and open crowns](screenshots/ringan/pines.jpg)<br>Pine forest of Mangunan, Bantul |
+| ![Jets at the jet bridges of the terminal](screenshots/ringan/apron.jpg)<br>Apron of the airport | ![A jet climbs from the runway with the sea behind it](screenshots/ringan/take-off.jpg)<br>Take-off towards the west |
+
+![The Flights list beside the terminal and the apron](screenshots/ringan/flights-page.jpg)
 
 ![The Places page open over Pantai Baron](screenshots/yogya/places-menu.jpg)
 

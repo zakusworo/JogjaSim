@@ -31,14 +31,14 @@ export class Kamera {
     if (fx || fz) { a.x += (fx * c + fz * s) * v; a.z += (-fx * s + fz * c) * v; this.lepas(); this.gerakTerakhir = performance.now(); }
     if (K.has('KeyQ')) a.yaw -= dt * 1.1; if (K.has('KeyE')) a.yaw += dt * 1.1; if (K.has('KeyR')) this.zum(1 - dt * 1.1); if (K.has('KeyF')) this.zum(1 + dt * 1.1); if (K.has('KeyT')) a.pitch = Math.min(1.5, a.pitch + dt * 0.7); if (K.has('KeyG')) a.pitch = Math.max(0.06, a.pitch - dt * 0.7);
     if (this.ikut) { const q = this.ikut(); if (q) { a.x = q[0]; a.z = q[1]; if (q[2] !== undefined) a.yaw += Math.atan2(Math.sin(q[2] - a.yaw), Math.cos(q[2] - a.yaw)); } }
-    const [X0, Z0, X1, Z1] = this.slab; if (!this.bebas) { a.x = Math.min(X1 + 200, Math.max(X0 - 200, a.x)); a.z = Math.min(Z1 + 200, Math.max(Z0 - 200, a.z)); } a.y = this.tinggi(a.x, a.z);
+    const [X0, Z0, X1, Z1] = this.slab; if (!this.bebas && !this.terbang) { a.x = Math.min(X1 + 200, Math.max(X0 - 200, a.x)); a.z = Math.min(Z1 + 200, Math.max(Z0 - 200, a.z)); } a.y = this.tinggi(a.x, a.z);
     const k = 1 - Math.exp(-dt * 9), j = this.ikut ? 1 - Math.exp(-dt * 14) : k; n.x += (a.x - n.x) * j; n.z += (a.z - n.z) * j; for (const q of ['d', 'yaw', 'pitch', 'y', 'naik']) n[q] += (a[q] - n[q]) * k; this.susun();
   }
   /** `naik` lifts the point the camera looks at above the ground, for things that are taller than the city. */
   susun() {
     // Parallel projection: a 3 degree lens from ten times as far, so every ray and label still works
     const n = this.now, c = this.c, k = this.k = this.rata ? 10.232 : 1, R = n.d * k, h = Math.cos(n.pitch) * R, g = this.goyang; c.fov = this.rata ? 3 : 30; c.position.set(n.x + Math.sin(n.yaw) * h + g[0], n.y + n.naik + Math.sin(n.pitch) * R + g[1], n.z + Math.cos(n.yaw) * h + g[2]); const min = this.tinggi(c.position.x, c.position.z) + 4; if (c.position.y < min) c.position.y = min;
-    c.near = this.rata ? Math.max(20, R - n.d * 5 - 900) : Math.max(1, n.d * 0.08); c.far = this.rata ? R + n.d * 8 + 3000 : Math.max(12000, n.d * 9); c.lookAt(n.x + g[0], n.y + n.naik + g[1] * 0.4, n.z + g[2]); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    c.near = this.rata ? Math.max(20, R - n.d * 5 - 900) : Math.max(1, n.d * 0.08); c.far = this.rata ? R + n.d * 8 + 3000 : Math.max(42000, n.d * 9); c.lookAt(n.x + g[0], n.y + n.naik + g[1] * 0.4, n.z + g[2]); c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
   ukuran(w, h) { this.c.aspect = w / h; this.c.updateProjectionMatrix(); }
 }

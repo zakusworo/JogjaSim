@@ -42,8 +42,8 @@ export function buildAndong(ctx, K) {
   for (let k = 0; k + 1 < MALIOBORO.length; k++) {
     const [ax, az] = MALIOBORO[k], [bx, bz] = MALIOBORO[k + 1], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
     for (let d = 20; d < l - 8; d += 46) {
-      const s = carts.length % 2 ? 1 : -1, x = ax + ux * d - uz * s * 5.3, z = az + uz * d + ux * s * 5.3; // facing south with the one-way traffic
-      if ([-3, 0, 3].some(e => ctx.inBld?.(x + ux * e, z + uz * e))) continue;
+      const s = carts.length % 2 ? 1 : -1, x = ax + ux * d - uz * s * 6.9, z = az + uz * d + ux * s * 6.9; // facing south with the one-way traffic, behind the stone balls
+      if ([-3, 0, 3].some(e => ctx.inBld?.(x + ux * e, z + uz * e)) || ctx.inBld?.(x - uz * s * 1.6, z + ux * s * 1.6)) continue;
       const ry = Math.atan2(-uz, ux); carts.push([x, 0.16, z, ry, 0.94, [0xffffff, 0xf0e2c8, 0xe6efe6][carts.length % 3]]); men.push([x - uz * s * 1.6, 0.2, z + ux * s * 1.6, ry + 1.4, 1]);
     }
   }

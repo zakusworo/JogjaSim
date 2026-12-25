@@ -2,7 +2,7 @@ import { berikutnya, jamTeks, kedatangan } from './angkutan.js';
 import { T } from './bahasa.js';
 import { daftar, el, ikon, tombol, tulis, warnaKode } from './unsur.js';
 
-const NAMA_KA = { krl: 'KRL', bandara: 'YIA', prameks: 'PRM', jarakjauh: 'KA' }, TAB = ['bus', 'ka', 'halte', 'simpang'];
+const NAMA_KA = { krl: 'KRL', bandara: 'YIA', prameks: 'PRM', jarakjauh: 'KA' }, TAB = ['bus', 'ka', 'halte', 'simpang', 'udara'];
 export const kode = lay => lay.bus ? lay.r.ref || 'TJ' : NAMA_KA[lay.jenis];
 /** Where a line goes, without its number or the word for its operator. */
 export const tujuan = lay => (lay.r.ke || lay.r.nama.split('→').pop().trim()).replace(/^(Stasiun )?Yogyakarta International Airport.*/, 'Bandara YIA');
@@ -23,8 +23,8 @@ export function susunPerhentian(layanan, peta, lalin) {
 /** The Transport page of the drawer. */
 export class Pantau {
   constructor(app) {
-    this.app = app; this.tab = 'bus'; this.rute = null; this.papan = null; this.tabs = TAB.map(k => el('button', { type: 'button', class: 'tekan', role: 'tab', id: `tab-${k}`, 'aria-controls': 'isi', onclick: () => this.buka(k) })); this.daftarTab = el('div', { id: 'tab', role: 'tablist' }, this.tabs); this.ringkas = el('p', { id: 'ringkas' }); this.isi = el('div', { id: 'isi', role: 'tabpanel' });
-    this.daftarTab.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); this.buka(TAB[(TAB.indexOf(this.tab) + d + 4) % 4]); this.tabs[TAB.indexOf(this.tab)].focus(); } });
+    this.app = app; this.tab = 'bus'; this.rute = null; this.papan = null; this.ada = TAB.filter(k => k !== 'udara' || app.udara.lapangan); this.tabs = this.ada.map(k => el('button', { type: 'button', class: 'tekan', role: 'tab', id: `tab-${k}`, 'aria-controls': 'isi', onclick: () => this.buka(k) })); this.daftarTab = el('div', { id: 'tab', role: 'tablist' }, this.tabs); this.ringkas = el('p', { id: 'ringkas' }); this.isi = el('div', { id: 'isi', role: 'tabpanel' });
+    this.daftarTab.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); const A = this.ada; this.buka(A[(A.indexOf(this.tab) + d + A.length) % A.length]); this.tabs[A.indexOf(this.tab)].focus(); } });
   }
   get tampak() { return this.app.antar?.tab === 'angkutan'; }
   pasang(wadah) { wadah.append(this.daftarTab, this.ringkas, this.isi); this.segar(); }
@@ -36,7 +36,7 @@ export class Pantau {
   bahasa() { this.bersih(); this.segar(); }
   hitung(n, k) { this.ringkas.replaceChildren(el('b', { teks: n }), T(n === 1 ? `${k}1` : k)); }
   baris(klik) { const r = el('button', { type: 'button', class: 'baris', onclick: () => klik(r._d) }); r.k = el('span', { class: 'kode' }); r.a = el('b'); r.b = el('small'); r.c = el('span', { class: 'kanan' }); r.d = el('small'); r.append(r.k, r.a, r.c, r.b, r.d); return r; }
-  segar() { this.daftarTab.setAttribute('aria-label', T('angkutan')); this.tabs.forEach((b, i) => { const on = TAB[i] === this.tab; tulis(b, T(TAB[i])); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) this.isi.setAttribute('aria-labelledby', b.id); }); if (this.tampak) this[this.tab](); }
+  segar() { this.daftarTab.setAttribute('aria-label', T('angkutan')); this.tabs.forEach((b, i) => { const on = this.ada[i] === this.tab; tulis(b, T(this.ada[i])); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) this.isi.setAttribute('aria-labelledby', b.id); }); if (this.tampak) this[this.tab](); }
   kosong(t) { this.ringkas.replaceChildren(); this.isi.replaceChildren(el('p', { class: 'kosong', teks: t })); this.badan = null; }
   jarak(q) { const n = this.app.K.now; return Math.hypot(q.x - n.x, q.z - n.z); }
 
@@ -62,6 +62,15 @@ export class Pantau {
     if (!this.badan) { this.badan = el('div'); this.isi.replaceChildren(this.badan); } tulis(this.ringkas, T('dekatSini'));
     daftar(this.badan, [...perhentian].sort((a, b) => this.jarak(a) - this.jarak(b)).slice(0, 25), p => p.i, () => this.baris(p => { this.app.pergi(p.x, p.z, 260); this.buka('halte', p); }), (r, p) => { const w = [...p.ref]; r.k.style.cssText = warnaKode(w[0][1]); tulis(r.k, w[0][0]); tulis(r.a, p.n); tulis(r.b, w.map(q => q[0]).sort(urut).join(', ')); tulis(r.c, jauh(this.jarak(p))); });
   }
+  /** Aircraft at the airport now, then the next landings and take-offs. All of it is simulated. */
+  udara() {
+    const { udara, detik } = this.app, A = udara.lapangan.semua(detik).sort((a, b) => (a.fase === 'parkir') - (b.fase === 'parkir') || a.stand - b.stand);
+    if (!this.badan) { this.badan = el('div'); this.kepala = el('h3', { class: 'baris-judul' }); this.datang = el('div'); this.kaki = el('p', { class: 'kosong' }); this.isi.replaceChildren(this.badan, this.kepala, this.datang, this.kaki); }
+    this.hitung(A.length, 'pesawatSini'); daftar(this.badan, A, a => a.id, () => this.barisPesawat(a => this.app.ikutiPesawat(a.id)), (r, a) => { r.k.className = `kode pesawat ${{ mendekat: 'turun', mendarat: 'turun', lepas: 'naik', naik: 'naik' }[a.fase] || ''}`; tulis(r.a, T(`p-${a.fase}`)); tulis(r.b, T('standKe', a.stand)); const j = a.laju > 0.3; tulis(r.c, j ? `${Math.round(a.laju * 3.6)} km/h` : ''); tulis(r.d, a.y > 2 ? `${Math.round(a.y / 10) * 10} m` : ''); });
+    tulis(this.kepala, T('terbangNanti')); const n = this.isiTerbang(this.datang, detik); this.kepala.hidden = !n; tulis(this.kaki, `${n ? '' : `${T('kosongTerbang')} `}${T('terbangI')}`);
+  }
+  barisPesawat(klik) { const r = this.baris(klik); r.k.classList.add('pesawat'); r.k.replaceChildren(ikon('pesawat')); r.k.style.cssText = '--w:var(--dasar2);--t:var(--tinta)'; return r; }
+  isiTerbang(wadah, detik, n = 8) { const L = this.app.udara.lapangan.papan(detik, n); daftar(wadah, L, q => `${q[1]}${q[0]}`, () => { const r = this.barisPesawat(() => {}); r.disabled = true; return r; }, (r, [t, k, s]) => { r.k.className = `kode pesawat ${k === 'datang' ? 'turun' : 'naik'}`; tulis(r.a, T(`p-${k}`)); tulis(r.b, T('standKe', s)); tulis(r.c, sisaTeks(Math.max(0, t - detik))); tulis(r.d, jamTeks(t)); }); return L.length; }
   simpang() {
     const { lalin, cctv } = this.app, S = lalin.simpang; if (!S.length) return this.kosong(T('tanpaSimpang')); if (!this.badan) { this.badan = el('div'); this.isi.replaceChildren(this.badan); } this.hitung(S.length, 'simpangSini'); const n = this.app.K.now, R = n.d < 3200 ? Math.max(260, n.d * 1.25) : 0;
     daftar(this.badan, [...S].sort((a, b) => this.jarak(a) - this.jarak(b)).slice(0, 30), s => s.id, () => { const r = this.baris(s => cctv.buka(s)); r.k.replaceChildren(ikon('kamera')); r.k.style.cssText = '--w:var(--dasar2);--t:var(--tinta)'; r.lampu = el('small', { class: 'deret-lampu' }); r.b.replaceWith(r.lampu); return r; }, (r, s) => {

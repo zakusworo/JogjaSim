@@ -100,7 +100,7 @@ function pojokBeteng(k, b, { luar }) {
 /** Stone balls that line the pavements of Malioboro, one every 3.4 m on both sides. */
 export function bolaMalioboro(k) {
   const B = k.batch(-1), L = [[5351, 803], [5330, 969], [5302, 1203], [5281, 1365], [5265, 1491], [5238, 1711]], G = 0xbcb6aa; let sisa = 0;
-  for (let i = 1; i < L.length; i++) { const [a, b] = [L[i - 1], L[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; for (let s = sisa; s < d; s += 3.4) for (const g of [-5.3, 5.3]) B.lathe(G, a[0] + u[0] * s - u[1] * g, a[1] + u[1] * s + u[0] * g, 0, [[0, 0.2], [0.08, 0.2], [0.12, 0.29], [0.34, 0.36], [0.56, 0.27], [0.66, 0.05]], 6); }
+  for (let i = 1; i < L.length; i++) { const [a, b] = [L[i - 1], L[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; for (let s = sisa; s < d; s += 3.4) for (const g of [-5.3, 5.3]) B.lathe(G, a[0] + u[0] * s - u[1] * g, a[1] + u[1] * s + u[0] * g, 0, [[0, 0.2], [0.08, 0.2], [0.12, 0.28], [0.23, 0.35], [0.37, 0.365], [0.51, 0.3], [0.61, 0.18], [0.66, 0.03]], 10); }
   B.done();
 }
 

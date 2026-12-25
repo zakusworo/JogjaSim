@@ -1,0 +1,44 @@
+import * as THREE from 'three';
+
+/**
+ * Builds small smooth models: tubes, ellipsoids, lofts, wheels and wings with a normal at every vertex.
+ * x forward, y up, z right, metres. A vertex is 16 bytes, the same as in the baked files: position and joint number,
+ * then colour, kind and the packed normal. Kind 19 is the paint of the instance.
+ */
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], silang = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], satuan = a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const campur = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+export class Halus {
+  constructor(satuanM = 0.001, kasar = false) { this.s = satuanM; this.kasar = kasar; this.P = []; this.N = []; this.C = []; this.K = []; this.B = []; this.I = []; this.tulang = 0; }
+  v(p, n, c, k = 0) { this.P.push(p); this.N.push(n); this.C.push(c); this.K.push(k); this.B.push(this.tulang); return this.P.length - 1; }
+  get jumlah() { return this.I.length / 3; }
+  /** Rings of points joined to a skin. Normals are the mean of the faces around; the ends may be closed. */
+  kulit(ring, c, k = 0, { tutup = [true, true], warna = null, jenis = null } = {}) {
+    const m = ring[0].length, n = ring.length, acc = ring.map(r => r.map(() => [0, 0, 0])), F = [], tambah = (q, f) => { q[0] += f[0]; q[1] += f[1]; q[2] += f[2]; }, tengah = r => r.reduce((a, p) => [a[0] + p[0] / m, a[1] + p[1] / m, a[2] + p[2] / m], [0, 0, 0]);
+    let arah = 0; for (let i = 0; i + 1 < n; i++) { const o = campur(tengah(ring[i]), tengah(ring[i + 1]), 0.5); for (let j = 0; j < m; j++) { const e = (j + 1) % m, a = ring[i][j], b = ring[i][e], d = ring[i + 1][e], g = ring[i + 1][j], f = silang(sub(d, a), sub(g, b)); F.push([i, j, e, f]); const t = campur(campur(a, d, 0.5), campur(b, g, 0.5), 0.5); arah += f[0] * (t[0] - o[0]) + f[1] * (t[1] - o[1]) + f[2] * (t[2] - o[2]); } }
+    const s = arah < 0 ? -1 : 1; for (const [i, j, e, f] of F) { const g = f.map(v => v * s); tambah(acc[i][j], g); tambah(acc[i][e], g); tambah(acc[i + 1][e], g); tambah(acc[i + 1][j], g); }
+    const id = ring.map((r, i) => r.map((p, j) => this.v(p, satuan(acc[i][j]), warna ? warna(i, j, p) : c, jenis ? jenis(i, j, p) : k)));
+    for (const [i, j, e] of F) { const [a, b, d, g] = [id[i][j], id[i][e], id[i + 1][e], id[i + 1][j]]; if (s > 0) this.I.push(a, b, d, a, d, g); else this.I.push(a, d, b, a, g, d); }
+    for (const [u, i, dalam] of [[0, 0, 1], [1, n - 1, n - 2]]) if (tutup[u]) { const o = tengah(ring[i]), q = sub(o, tengah(ring[dalam])); let f = [0, 0, 0]; for (let j = 0; j < m; j++) { const g = silang(sub(ring[i][j], o), sub(ring[i][(j + 1) % m], o)); f = [f[0] + g[0], f[1] + g[1], f[2] + g[2]]; } if (Math.hypot(...f) < 1e-9) continue; const t = f[0] * q[0] + f[1] * q[1] + f[2] * q[2] >= 0 ? 1 : -1, nn = satuan(f.map(v => v * t)), w = warna ? warna(i, 0, o) : c, a = this.v(o, nn, w, k), r = ring[i].map(p => this.v(p, nn, w, k)); for (let j = 0; j < m; j++) { const e = (j + 1) % m; if (t > 0) this.I.push(a, r[j], r[e]); else this.I.push(a, r[e], r[j]); } }
+    return this;
+  }
+  /** Tube through points; radii are one number or [across, up] per point. */
+  pipa(titik, jari, c, { n = 6, k = 0, bulat = false } = {}) {
+    if (this.kasar) { n = Math.min(n, 4); bulat = false; if (titik.length > 2) { const e = titik.length - 1, i = [0, e >> 1, e]; titik = i.map(q => titik[q]); if (Array.isArray(jari)) jari = i.map(q => jari[q]); } }
+    const R = titik.map((p, i) => { const q = Array.isArray(jari) ? jari[i] : jari; return Array.isArray(q) ? q : [q, q]; }); let T = titik, J = R; if (bulat) { const u = satuan(sub(T[0], T[1])), w = satuan(sub(T.at(-1), T.at(-2))), ra = Math.min(...J[0]), rb = Math.min(...J.at(-1)); T = [T[0].map((v, a) => v + u[a] * ra * 0.75), ...T, T.at(-1).map((v, a) => v + w[a] * rb * 0.75)]; J = [J[0].map(v => v * 0.55), ...J, J.at(-1).map(v => v * 0.55)]; }
+    return this.kulit(T.map((p, i) => { const d = satuan(sub(T[Math.min(T.length - 1, i + 1)], T[Math.max(0, i - 1)])), a = satuan(Math.abs(d[1]) > 0.9 ? silang(d, [1, 0, 0]) : silang(d, [0, 1, 0])), b = silang(a, d); return Array.from({ length: n }, (q, j) => { const t = j / n * 6.28319, x = Math.cos(t) * J[i][0], y = Math.sin(t) * J[i][1]; return [p[0] + a[0] * x + b[0] * y, p[1] + a[1] * x + b[1] * y, p[2] + a[2] * x + b[2] * y]; }); }), c, k);
+  }
+  bola(x, y, z, rx, ry, rz, c, { n = 7, m = 5, k = 0, dari = 0, sampai = 1 } = {}) { if (this.kasar) { n = 5; m = Math.min(m, 3); } return this.kulit(Array.from({ length: m + 1 }, (q, i) => { const f = (dari + (sampai - dari) * i / m) * Math.PI, r = Math.max(0.02, Math.sin(f)), h = Math.cos(f); return Array.from({ length: n }, (w, j) => { const t = j / n * 6.28319; return [x + Math.cos(t) * r * rx, y + h * ry, z + Math.sin(t) * r * rz]; }); }), c, k); }
+  /** Loft along x: sections [x, y of the middle, half height, half width, squareness 2 = ellipse … 8 = box]. */
+  badan(irisan, c, { n = 10, k = 0, z = 0, tutup, warna, jenis } = {}) { if (this.kasar) { n = Math.min(n, 6); const e = irisan.length - 1; if (e > 3) irisan = [0, Math.round(e / 3), Math.round(e * 2 / 3), e].map(q => irisan[q]); } return this.kulit(irisan.map(([x, y, h, w, e = 2.6]) => Array.from({ length: n }, (q, j) => { const t = (j + 0.5) / n * 6.28319, a = Math.cos(t), b = Math.sin(t), p = v => Math.sign(v) * Math.abs(v) ** (2 / e); return [x, y + p(b) * h, z + p(a) * w]; })), c, k, { tutup, warna, jenis }); }
+  balok(x0, x1, y0, y1, z0, z1, c, { k = 0, a = 0, b = 0, s = 0 } = {}) { const q = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0 + b, y1, z0 + s], [x1 - a, y1, z0 + s], [x1 - a, y1, z1 - s], [x0 + b, y1, z1 - s]]; for (const f of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]) { const n = satuan(silang(sub(q[f[1]], q[f[0]]), sub(q[f[3]], q[f[0]]))).map(v => -v), i = f.map(j => this.v(q[j], n, c, k)); this.I.push(i[0], i[2], i[1], i[0], i[3], i[2]); } return this; }
+  /** Wheel standing across z: tyre, rim and hub. */
+  roda(x, y, z, r, w, { n = 14, ban = 0x17181a, pelek = 0x8d9296, isi = true } = {}) { if (this.kasar) n = Math.min(n, 8); const cincin = (rr, zz) => Array.from({ length: n }, (q, j) => { const t = j / n * 6.28319; return [x + Math.cos(t) * rr, y + Math.sin(t) * rr, z + zz]; }), t = Math.min(r * 0.36, w * 0.9 + 0.02); if (this.kasar) return this.kulit([cincin(isi ? r * 0.2 : r - t, -w * 0.4), cincin(r, -w * 0.4), cincin(r, w * 0.4), cincin(isi ? r * 0.2 : r - t, w * 0.4)], ban, 0, { tutup: [false, false] }); this.kulit([cincin(r - t, -w * 0.42), cincin(r - t * 0.3, -w * 0.5), cincin(r, -w * 0.2), cincin(r, w * 0.2), cincin(r - t * 0.3, w * 0.5), cincin(r - t, w * 0.42)], ban, 0, { tutup: [false, false] }); if (isi) this.kulit([cincin(r - t, -w * 0.3), cincin((r - t) * 0.35, -w * 0.12), cincin((r - t) * 0.35, w * 0.12), cincin(r - t, w * 0.3)], pelek, 0); return this; }
+  /** Thin plate between two edges, seen from both sides: wings, fins, spokes, cloth. Each edge is [front, rear], th its thickness. */
+  bilah(tepi, th, c, { k = 0 } = {}) { return this.kulit(tepi.map(([a, b], i) => { const t = Array.isArray(th) ? th[i] : th, d = tepi[Math.min(tepi.length - 1, i + 1)][0], e = tepi[Math.max(0, i - 1)][0], u = satuan(silang(sub(b, a), sub(d, e))), g = f => campur(a, b, f), o = (p, h) => p.map((v, q) => v + u[q] * h * t); return [a, o(g(0.1), 0.5), o(g(0.35), 0.62), o(g(0.7), 0.35), b, o(g(0.7), -0.25), o(g(0.35), -0.4), o(g(0.1), -0.36)]; }), c, k); }
+  /** Copies another model into this one, moved by (x, y, z). */
+  tempel(h, x = 0, y = 0, z = 0) { const at = this.P.length; h.P.forEach((p, i) => { this.P.push([p[0] + x, p[1] + y, p[2] + z]); this.N.push(h.N[i]); this.C.push(h.C[i]); this.K.push(h.K[i]); this.B.push(h.B[i]); }); for (const i of h.I) this.I.push(i + at); return this; }
+  /** Raw arrays in the layout of the baked files. */
+  larik() { const n = this.P.length, P = new Int16Array(n * 4), L = new Uint8Array(n * 8); for (let i = 0; i < n; i++) { const c = this.C[i]; for (let a = 0; a < 3; a++) { P[i * 4 + a] = Math.round(this.P[i][a] / this.s); L[i * 8 + 5 + a] = Math.round((this.N[i][a] * 0.5 + 0.5) * 254) + 1; } P[i * 4 + 3] = this.B[i]; L[i * 8] = c >> 16 & 255; L[i * 8 + 1] = c >> 8 & 255; L[i * 8 + 2] = c & 255; L[i * 8 + 3] = 255; L[i * 8 + 4] = this.K[i]; } return { P, L, I: Uint16Array.from(this.I) }; }
+  geo() { const { P, L, I } = this.larik(), g = new THREE.BufferGeometry(), ib = new THREE.InterleavedBuffer(L, 8); g.setAttribute('aPos', new THREE.BufferAttribute(P, 4)); g.setAttribute('aCol', new THREE.InterleavedBufferAttribute(ib, 4, 0, true)); g.setAttribute('aLook', new THREE.InterleavedBufferAttribute(ib, 4, 4, false)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; }
+}

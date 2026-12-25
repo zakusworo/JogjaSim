@@ -2,7 +2,7 @@
  * Central Javanese temples, parametric. Proportions are read from photographs; heights that are published are given
  * per temple in CANDI, the rest are INFERRED from the footprint. Evidence: docs/research/diy-landmarks.md
  */
-const STONE = [0x736d63, 0x625d54, 0x807a6e, 0x575249], DARK = 0x191715;
+export const STONE = [0x736d63, 0x625d54, 0x807a6e, 0x575249], DARK = 0x191715;
 
 /** h: height in metres. gaya: 'ratna' (Hindu, pinnacles) or 'stupa' (Buddhist). pintu: sides with a stair, as [x, z] directions. */
 export const CANDI = {

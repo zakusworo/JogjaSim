@@ -64,6 +64,7 @@ export function lahanKit(ctx, kit) {
 
   /** The relief itself. `shade(height, slope, noise, x, z)` returns a colour. */
   const relief = (shade, { split = 2, rough = 2.2, bare = false, ash = Infinity } = {}) => {
+    const hutanDi = (x, h, z) => (ash < Infinity ? Math.max(0, Math.min(1, (ash + 190 * noise(x / 210 + 5, z / 210) + 90 * noise(x / 60, z / 60 + 8) - h) / 260)) : 1); // share of forest, 0 on the bare cone
     if (!land) return null;
     const n = split, W = (land.w - 1) * n + 1, H = (land.h - 1) * n + 1, sx = SW / (W - 1), sz = SD / (H - 1), id = new Int32Array(W * H).fill(-1), Y = new Float32Array(W * H);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -75,7 +76,7 @@ export function lahanKit(ctx, kit) {
       if (id[k] >= 0) return id[k];
       const i = k % W, j = (k - i) / W, x = SX0 + i * sx, z = SZ0 + j * sz, at = (a, b) => Y[Math.min(H - 1, Math.max(0, j + b)) * W + Math.min(W - 1, Math.max(0, i + a))];
       const s = Math.hypot((at(1, 0) - at(-1, 0)) / (2 * sx), (at(0, 1) - at(0, -1)) / (2 * sz));
-      c.set(shade(Y[k], s, noise(x / 47 + 9, z / 47), x, z)); const lush = noise(x / 85 + 3, z / 85) + 0.4 * noise(x / 23, z / 23); if (!bare && s < 0.9 && lush > 0 && Y[k] < ash) c.lerp(FOREST, Math.min(0.75, lush * 2.2)); const g = 1 + 0.12 * noise(x / 9, z / 9) + 0.16 * (noise(x * 7.3, z * 5.1) - 0.1);
+      c.set(shade(Y[k], s, noise(x / 47 + 9, z / 47), x, z)); const lush = noise(x / 85 + 3, z / 85) + 0.4 * noise(x / 23, z / 23); const hutan = hutanDi(x, Y[k], z); if (!bare && s < 0.9 && lush > 0 && hutan > 0) c.lerp(FOREST, Math.min(0.75, lush * 2.2) * hutan); const g = 1 + 0.12 * noise(x / 9, z / 9) + 0.16 * (noise(x * 7.3, z * 5.1) - 0.1);
       pos.push(x, Y[k], z); col.push(c.r * g, c.g * g, c.b * g); return (id[k] = pos.length / 3 - 1);
     };
     for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) {
@@ -88,11 +89,9 @@ export function lahanKit(ctx, kit) {
     if (!bare) { const uv = new Float32Array(pos.length / 3 * 2); for (let i = 0, k = 0; i < pos.length; i += 3) { uv[k++] = pos[i] / 104; uv[k++] = pos[i + 2] / 104; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
     const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.name = 'diy:relief'; m.castShadow = m.receiveShadow = true; m.userData.noCold = true; scene.add(m); };
-    if (ash < Infinity) { // above the tree line the ground is bare: same vertices, plain material
-      const hi = [], lo = []; for (let i = 0; i < idx.length; i += 3) (pos[idx[i] * 3 + 1] > ash ? hi : lo).push(idx[i], idx[i + 1], idx[i + 2]);
-      const top = g.clone(); top.setIndex(new THREE.Uint32BufferAttribute(hi, 1)); g.setIndex(new THREE.Uint32BufferAttribute(lo, 1)); top.computeBoundingSphere(); add(top, kit.tint);
-    }
-    add(g, bare ? kit.tint : kit.tajuk());
+    // Above the tree line the ground is bare: the brightness of the forest cover fades out over the same band as its trees
+    if (ash < Infinity) { const c = g.attributes.color.array, base = kit.tajuk().color; for (let i = 0; i < pos.length; i += 3) { const f = hutanDi(pos[i], pos[i + 1], pos[i + 2]); c[i] *= 1 + (base.r - 1) * f; c[i + 1] *= 1 + (base.g - 1) * f; c[i + 2] *= 1 + (base.b - 1) * f; } }
+    add(g, bare || ash < Infinity ? kit.tint : kit.tajuk());
     counts.relief = idx.length / 3;
   };
 

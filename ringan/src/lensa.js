@@ -38,7 +38,7 @@ export class Lensa {
   tahan(x, y, z) { this.kunci = { x, y, z, t: performance.now() + 700 }; }
   /** Where the lens is focused: a followed vehicle, a clicked place, the ground under the pointer, or the middle. */
   sasaran(K) {
-    const a = this.app, n = K.now, b = a.sasaran(); if (b) { this.kunci = null; return this.g.set(b.x, a.K.tinggi(b.x, b.z) + 2, b.z); }
+    const a = this.app, n = K.now, b = a.sasaran(), u = a.terbang; if (u) { this.kunci = null; return this.g.set(u.x, u.y + 2, u.z); } if (b) { this.kunci = null; return this.g.set(b.x, a.K.tinggi(b.x, b.z) + 2, b.z); }
     if (a.bencana.laga?.kam) return this.g.set(n.x, n.y + n.naik, n.z);
     if (this.kunci) { const k = this.kunci; if (K.gerakTerakhir > k.t) this.kunci = null; else return this.g.set(k.x, k.y, k.z); }
     if (this.tunjuk) { const p = K.titik(...this.tunjuk); if (p) { const dx = p[0] - n.x, dz = p[1] - n.z, d = Math.hypot(dx, dz), m = n.d * 0.62, k = d > 1 ? m * Math.tanh(d / m) / d : 1; return this.g.set(n.x + dx * k, n.y + 6, n.z + dz * k); } }

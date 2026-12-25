@@ -6,6 +6,12 @@ import zlib from 'node:zlib';
 import { AKHIR, cocok, HASIL, LAWAN, pilihAkhir } from '../ringan/src/akhir.js';
 import { berikutnya, berjalan, jamTeks, kedatangan, Lintasan, posisi, susunLayanan } from '../ringan/src/angkutan.js';
 import { Lalin, ramai } from '../ringan/src/lalin.js';
+import { Lapangan, SELANG } from '../ringan/src/lapangan.js';
+import { bagianLari, Pejalan, ramaiOrang, trotoar } from '../ringan/src/pejalan.js';
+import { bentukBurung } from '../ringan/src/burung.js';
+import { baling, helikopter, jet } from '../ringan/src/pesawat.js';
+import { MOTOR, orang, pesepeda, RUPA } from '../ringan/src/sosok.js';
+import { WAHANA } from '../ringan/src/wahana.js';
 import { buka } from '../ringan/src/muat.js';
 import { berkasSuara } from '../ringan/src/suara.js';
 import { TEMPAT_SUARA, deruJalan, isiTempat, racik, waktuSalat } from '../ringan/src/tempat-suara.js';
@@ -159,14 +165,14 @@ test('every attacker has a model with the parts and pictures the engine asks for
 });
 
 /** Share of the separate pieces of a mesh whose faces look inward. Pieces are joined by position, since seams split the points. */
-const terbalik = (m, p) => {
-  const P = larik(m, p.attributes.POSITION), I = larik(m, p.indices), titik = new Map(), id = [], induk = []; for (let i = 0; i < P.length / 3; i++) { const k = [0, 1, 2].map(q => Math.round(P[i * 3 + q] * 2e4)).join(); if (!titik.has(k)) { titik.set(k, induk.length); induk.push(induk.length); } id.push(titik.get(k)); }
+const terbalik = (m, p) => balik(larik(m, p.attributes.POSITION), larik(m, p.indices)), balik = (P, I) => {
+  const titik = new Map(), id = [], induk = []; for (let i = 0; i < P.length / 3; i++) { const k = [0, 1, 2].map(q => Math.round(P[i * 3 + q] * 2e4)).join(); if (!titik.has(k)) { titik.set(k, induk.length); induk.push(induk.length); } id.push(titik.get(k)); }
   const akar = i => { while (induk[i] !== i) i = induk[i] = induk[induk[i]]; return i; }; for (let i = 0; i < I.length; i += 3) for (const q of [1, 2]) induk[akar(id[I[i + q]])] = akar(id[I[i]]);
   const keping = new Map(); for (let i = 0; i < I.length; i += 3) { const k = akar(id[I[i]]); if (!keping.has(k)) keping.set(k, []); keping.get(k).push(i); }
   let salah = 0; for (const f of keping.values()) {
     if (f.length < 4) continue; // fewer cannot enclose anything
     const c = [0, 0, 0]; for (const i of f) for (let q = 0; q < 9; q++) c[q % 3] += P[I[i + (q / 3 | 0)] * 3 + q % 3] / (f.length * 3); let v = 0;
-    for (const i of f) { const [a, b, d] = [0, 1, 2].map(q => [0, 1, 2].map(k => P[I[i + q] * 3 + k] - c[k])); v += a[0] * (b[1] * d[2] - b[2] * d[1]) + a[1] * (b[2] * d[0] - b[0] * d[2]) + a[2] * (b[0] * d[1] - b[1] * d[0]); } if (v < 0) salah++;
+    for (const i of f) { const [a, b, d] = [0, 1, 2].map(q => [0, 1, 2].map(k => P[I[i + q] * 3 + k] - c[k])); v += a[0] * (b[1] * d[2] - b[2] * d[1]) + a[1] * (b[2] * d[0] - b[0] * d[2]) + a[2] * (b[0] * d[1] - b[1] * d[0]); } if (v < 0 && [0, 1, 2].every(q => { let a = 1e9, b = -1e9; for (const i of f) for (let k = 0; k < 3; k++) { const w = P[I[i + k] * 3 + q]; a = Math.min(a, w); b = Math.max(b, w); } return b - a > 1e-3; })) salah++; // a flat plate has no inside
   }
   return [salah, keping.size];
 };
@@ -253,4 +259,41 @@ test('the kaiju has every motion the scenes ask for, and its loops close', () =>
 
 test('the robot has every motion and joint the battle asks for', () => {
   const m = glb('robot'), gerak = m.j.animations.map(a => a.name), ada = m.j.nodes.map(n => n.name), kode = sumber('laga') + sumber('petarung') + sumber('gabung'); assert.ok(m.besar < 6e6, `${m.besar} bytes`); let n = 0; for (const q of kode.matchAll(/\bR\.main\(([^,)]+)/g)) for (const [, k] of q[1].matchAll(/'(\w+)'/g)) { n++; assert.ok(gerak.includes(k), k); } assert.ok(n > 30, `${n} motions found`); for (const k of ['Jagabaya', 'Keris', 'keris', 'kepala', 'bahuKa', 'bahuKi', 'pahaKa', 'pahaKi', 'tanganKa', 'tanganKi']) assert.ok(ada.includes(k), k);
+});
+
+const bandara = () => new Lapangan(JSON.parse(baca('glagah', 'peta.json.gz')).bandara), adaGlagah = fs.existsSync(new URL('glagah/peta.json.gz', PETA));
+test('aircraft move without jumps, keep apart and stay parked at night', { skip: !adaGlagah && 'not baked; run npm run bake' }, () => {
+  const B = bandara(); assert.ok(B.stand.length >= 8); let pre = new Map(), dekat = 1e9, loncat = 0; const fase = new Set(), dt = 2;
+  for (let t = 0; t < 86400; t += dt) {
+    const S = B.semua(t), kini = new Map(S.map(p => [p.id, p])); assert.equal(kini.size, S.length, 'one place for each flight');
+    for (const p of S) { assert.ok([p.x, p.y, p.z, p.ry, p.laju].every(Number.isFinite), `${p.id} at ${t}`); assert.ok(p.y >= 0 && p.laju >= 0 && p.laju < 130); fase.add(p.fase); const q = pre.get(p.id); if (q && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) > (Math.max(p.laju, q.laju) + 14) * dt * 1.1 + 3) loncat++; }
+    for (let i = 0; i < S.length; i++) for (let j = 0; j < i; j++) dekat = Math.min(dekat, Math.hypot(S[i].x - S[j].x, S[i].y - S[j].y, S[i].z - S[j].z)); if (t > 1.5 * 3600 && t < 4 * 3600) assert.ok(S.every(p => p.fase === 'parkir'), `moving at ${t}`); pre = kini;
+  }
+  assert.equal(loncat, 0); assert.ok(dekat > 34, `closest ${dekat.toFixed(1)} m`); for (const f of ['mendekat', 'mendarat', 'taksi', 'parkir', 'dorong', 'lepas', 'naik']) assert.ok(fase.has(f), f);
+});
+test('the flight board agrees with the aircraft on the runway', { skip: !adaGlagah && 'not baked; run npm run bake' }, () => {
+  const B = bandara(); for (const t of [6.2, 9, 12.5, 17, 20].map(h => h * 3600)) { const D = B.papan(t, 6); assert.ok(D.length === 6 && D.every((q, i) => !i || q[0] >= D[i - 1][0])); for (const [w, arah, stand, id] of D) { const p = B.semua(w + 2).find(q => q.id === id); assert.ok(p, `flight ${id}`); assert.equal(p.stand, stand); assert.ok((arah === 'datang' ? ['mendarat'] : ['siap', 'lepas']).includes(p.fase), `${arah}: ${p.fase}`); } } assert.ok(SELANG >= 120);
+});
+test('people keep to the side of the street, wait for cars and run at the cool hours', () => {
+  const L = new Lalin(kisi()), O = new Pejalan(L, trotoar(L, () => true), { seed: 5 }), mobil = [{ x: 0, z: 0, ux: 1, uz: 0, v: 9, len: 4.4 }]; let tengah = 0, n = 0, lari = 0, maks = 0;
+  for (let i = 0; i < 2400; i++) {
+    const pre = new Map(O.A.map(p => [p.i, [p.x, p.z]])); O.langkah(0.1, 6, [375, 375, 420], 160, null, {}); if (i < 300) continue;
+    for (const p of O.A) { assert.ok([p.x, p.z, p.ry, p.fase].every(Number.isFinite)); const q = pre.get(p.i); if (q) maks = Math.max(maks, Math.hypot(p.x - q[0], p.z - q[1]) / 0.1); if (p.gaya === 2) lari++; n++; const r = L.dekatRuas(p.x, p.z, 12); if (!p.seberang && !p.nyeberang && p.e.w >= 4.6 && r) { const o = L.titik(p.e, p.d, p.s, 0, {}); if (Math.hypot(p.x - o.x, p.z - o.z) < p.e.w / 2 - 1.2) tengah++; } }
+  }
+  assert.ok(O.A.length > 120, `${O.A.length} people`); assert.ok(tengah / n < 0.01, `in the roadway: ${tengah} of ${n}`); assert.ok(maks < 4.2, `fastest ${maks.toFixed(1)} m/s`); assert.ok(lari / n > 0.1, `runners ${(lari / n).toFixed(2)}`); assert.ok(bagianLari(12) < bagianLari(6) && ramaiOrang(3) < ramaiOrang(17));
+  const p = O.A.find(q => q.v > 0.9 && q.gaya === 1); Object.assign(p, { nyeberang: 1, tunggu: 0, umur: 99 }); const T = L.titik(p.e, p.d, p.s, O.sisi(p.e, p.d, p.s, p.h, p.j), {}); p.x = T.x - T.uz * 5; p.z = T.z + T.ux * 5; O.A = [p]; const ax = T.x - p.x, az = T.z - p.z, l = Math.hypot(ax, az); Object.assign(mobil[0], { x: p.x + ax / l * 1.6 - T.ux * 6, z: p.z + az / l * 1.6 - T.uz * 6, ux: T.ux, uz: T.uz });
+  const [x, z] = [p.x, p.z]; O.langkah(0.1, 6, [375, 375, 420], 1, null, { kendaraan: mobil }); assert.equal(Math.hypot(p.x - x, p.z - z), 0, 'waits for the car'); O.langkah(0.1, 6, [375, 375, 420], 1, null, {}); assert.ok(Math.hypot(p.x - x, p.z - z) > 0.05, 'goes on when it has passed');
+});
+test('bicycles share the street, may enter car-free streets and seldom touch other vehicles', () => {
+  const L = new Lalin(kisi()), e = L.E[0]; L.aturTutup(null); e.tutup = true; assert.ok(L.boleh(e, 'sepeda') && !L.boleh(e, 'mobil')); e.tutup = false; let sepeda = 0, n = 0, tindih = 0;
+  for (let i = 0; i < 4000; i++) { L.langkah(0.12, i * 0.12, [[375, 375, 480]], 140, null); if (i < 800 || i % 10) continue; for (const b of L.A) { n++; if (b.j === 'sepeda') { sepeda++; assert.ok(b.v < 9, `${b.v} m/s`); } if (L.A.some(q => q !== b && Math.hypot(q.x - b.x, q.z - b.z) < 6 && Math.abs((q.x - b.x) * Math.cos(b.ry) - (q.z - b.z) * Math.sin(b.ry)) < (b.len + q.len) / 2 - 0.3 && Math.abs((q.x - b.x) * Math.sin(b.ry) + (q.z - b.z) * Math.cos(b.ry)) < (b.lb + q.lb) / 2 - 0.15 && Math.cos(q.ry - b.ry) > 0.9)) tindih++; } }
+  assert.ok(sepeda > 100, `bicycles ${sepeda} of ${n}`); assert.ok(tindih / n < 0.04, `overlapping ${(tindih / n * 100).toFixed(2)} %`);
+});
+test('people, motorcycles, vehicles and aircraft are closed shapes that face outward', () => {
+  const model = { ...Object.fromEntries(RUPA.map((r, i) => [`person ${i}`, [orang(r), 1600]])), bicycle: [pesepeda(RUPA[0], false), 3000], ...Object.fromEntries(Object.entries(MOTOR).map(([k, f]) => [`motorcycle ${k}`, [f(9), 5000]])), ...Object.fromEntries(Object.entries(WAHANA).map(([k, [f]]) => [k, [f(), 5000]])), ...Object.fromEntries(Object.entries({ jet, turboprop: baling, helicopter: helikopter }).flatMap(([k, f]) => { const m = f(); return [[k, [m.B, 6000]], [`wheels of the ${k}`, [m.G, 2000, 100]]]; })) };
+  for (const [k, [h, batas, paling = 600]] of Object.entries(model)) {
+    const { P: p, I } = h.larik(), P = new Float64Array(p.length / 4 * 3); for (let i = 0; i < p.length / 4; i++) for (let a = 0; a < 3; a++) { P[i * 3 + a] = h.P[i][a]; assert.ok(Number.isFinite(h.P[i][a]) && Math.abs(h.P[i][a] / h.s) < 32767, `${k}: point ${i}`); }
+    assert.ok(I.length / 3 <= batas && I.length > paling, `${k}: ${I.length / 3} triangles`); const [salah, semua] = balik(P, I); assert.ok(salah <= semua * 0.04, `${k}: ${salah} of ${semua} pieces are inside out`);
+  }
+  const b = bentukBurung(), sisi = b.map(q => q[0]); assert.ok(b.length % 3 === 0 && b.length < 600 && b.flat().every(Number.isFinite)); assert.ok(Math.abs(Math.max(...sisi) - 0.325) < 1e-9 && Math.abs(Math.min(...sisi) + 0.325) < 1e-9, 'span of a pigeon');
 });

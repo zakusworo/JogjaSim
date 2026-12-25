@@ -28,6 +28,9 @@ Status tags are explained in `yogya-landmarks.md`: `VERIFIED`, `OBSERVED`, `INFE
 | 16 | Wikimedia Commons | Glagah and the airport | `File:Glagah Beach.jpg` (CC BY-SA 4.0), `File:Wave Breaker On Glagah Beach (246870295).jpeg` (CC BY 3.0), `File:Bandar Udara Internasional Yogyakarta (1).jpg` (CC BY-SA 4.0), `File:Flughafen Yogyakarta - Yogyakarta Airport (2025) - IMG 05.jpg` (CC BY 4.0) | `OBSERVED` | Tetrapods on the moles; wavy white terminal roof |
 | 17 | Wikimedia Commons | Gembira Loka | `File:Gajah di Gembira Loka.jpg` (CC BY-SA 4.0), `File:Gembira Loka Zoo in Yogyakarta.jpg` (CC BY-SA 4.0) | `OBSERVED` | Elephant yard, lake |
 | 18 | Terrain Tiles on AWS (Mapzen, terrarium format) | hills | read by `scripts/yogya/peta.py` | `VERIFIED` | Relief grid. It is coarser than a cliff, so cliffs are smoother than in reality and are added by hand |
+| 19 | Wikipedia, [Yogyakarta International Airport](https://en.wikipedia.org/wiki/Yogyakarta_International_Airport); [Structurae](https://structurae.net/en/structures/yogyakarta-international-airport) | airport | read on 26 December 2026 | `VERIFIED` | Runway 3,250 x 45 m |
+| 20 | [Koran Jakarta, 4 June 2026](https://koran-jakarta.com/2026-06-04/adisutjipto-masih-beroperasi-sultan-buka-peluang-optimalisasi-layanan-penerbangan) | airport | read on 26 December 2026 | `VERIFIED` | Jets use this airport, propeller aircraft still use Adisutjipto |
+| 21 | [World Agroforestry](https://apps.worldagroforestry.org/treedb2/speciesprofile.php/docs/policydocument.pdf?Spid=18090), [conifers.org](https://conifers.org/pi/Pinus_merkusii.php), [Visiting Jogja](https://visitingjogja.jogjaprov.go.id/en/?p=14441) | pines of Mangunan | read on 26 December 2026 | `VERIFIED` species | Straight trunk without branches for 15 to 25 m, open crown, red-brown bark. The size of the trees at Mangunan is `UNKNOWN` |
 
 The photographs were looked at for shape, proportion and colour. None is copied into the repository or used as a texture. No Google 3D model or Street View picture was used.
 
@@ -45,20 +48,30 @@ The photographs were looked at for shape, proportion and colour. None is copied 
 | Monjali | `VERIFIED` | `OBSERVED` | Reliefs on the wall are not modelled |
 | Gembira Loka | boundary, lake and five enclosures `VERIFIED`; the other enclosures `SIMULATED` | elephant yard `OBSERVED`, the rest `INFERRED` | Real enclosure plan `UNKNOWN` |
 | Parangtritis, Parangkusumo, Depok, Gumuk Pasir | `VERIFIED` | beach and dunes `OBSERVED`; Cepuri `INFERRED` | Dunes move; their crests are invented |
-| Imogiri tombs, Mangunan, Becici | `VERIFIED` | stair and plan of the courts `OBSERVED`; decks and pine rows `INFERRED` | Inner courts are closed to photographs and are kept plain |
+| Imogiri tombs, Mangunan, Becici | `VERIFIED` | stair and plan of the courts `OBSERVED`; decks, pine rows and the height of the pines `INFERRED` | Inner courts are closed to photographs and are kept plain. The pines are *Pinus merkusii*: bare trunk, open crown |
 | Baron, Kukup, Drini, Indrayanti, Pok Tunggal and the beaches between | `VERIFIED` coast and islets | `OBSERVED`; Baron lighthouse and Pok Tunggal `INFERRED` | Cliff heights are `INFERRED` |
 | Timang, Siung, Wediombo, Jogan | `VERIFIED` | first three `OBSERVED`; Jogan `INFERRED` | The Jogan fall is steeper in reality |
 | Ngobaran, Ngrenehan | `VERIFIED` | Ngobaran `OBSERVED`, Ngrenehan `INFERRED` | |
 | Nglanggeran domes, reservoir | `VERIFIED` | `OBSERVED` | Only the larger domes stand; their heights come from the relief |
-| Glagah, Yogyakarta International Airport | `VERIFIED` | `OBSERVED` | Aircraft and apron are not modelled |
+| Glagah, Yogyakarta International Airport | `VERIFIED` | terminal and beach `OBSERVED`; markings, stand order and vehicles on the apron `INFERRED` | Flights are `SIMULATED`, see below |
 | Waduk Sermo, Kalibiru | `VERIFIED` | `INFERRED` | |
+
+## Airport
+
+| Thing | Status | Note |
+|---|---|---|
+| Runway, 21 taxiway lines, apron, 10 stands, 10 jet bridges | `VERIFIED` | OpenStreetMap, aerodrome way 544170813 and runway way 635429008. The mapped runway is 3,242 m long. The airport has more stands than are mapped |
+| Width of the taxiways, paint, lights, order of the stands, vehicles on the apron | `INFERRED` | Usual practice for this size of airport, not a survey |
+| Size of the jet and the turboprop | `INFERRED` | Published dimensions of common types; the liveries are invented |
+| Flights | `SIMULATED` | The number of flights in a day was not found, so none is claimed |
 
 ## Street Life
 
 | Thing | Status | Note |
 |---|---|---|
-| Becak and becak motor | `INFERRED` | They take the place of Jakarta's bajaj in traffic, about seven in ten of its number |
-| Andong on Malioboro | `INFERRED` look, `SIMULATED` places | 26 stand along the mapped centre line of the street |
+| Becak | `INFERRED` | Share of the traffic is a guess |
+| Motorcycles, bicycles, joggers | `SIMULATED` | Their number by hour is a guess; the motorcycles copy no make |
+| Andong on Malioboro | `INFERRED` look, `SIMULATED` places | 25 stand along the mapped centre line of the street, behind the stone balls |
 | Walkers | `SIMULATED` | The region is the axis from Tugu to the Kraton. Separate maps have walkers only where the opening place is on level ground, 40 % as many as the city. The four gates of the Prambanan court follow the mapped stairs |
 | Batik and lurik shirts, scooter and car colours, house paint, roof tile ages, joglo peaks | `INFERRED` | Shares are choices for variety, not a count |
 | Cattle, goats, ducks, egrets | `SIMULATED` | Herds on open ground clear of roads, water and houses |

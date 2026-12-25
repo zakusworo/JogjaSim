@@ -121,7 +121,7 @@ export class Laga extends Efek {
   }
   *pembuka() {
     const { R, m, H } = this; this.bunyi.mulai(); this.fase('datang'); if (!this.kini) yield* this.tiba(); if (m.raga) yield* raung(this, m); else { this.bunyi.efek('piring', m.x, m.z, 0.9, this.jenis === 'piring' ? 1 : 0.55); yield* this.tunggu(1.4); }
-    yield* gabungkan(this, R, m); this.ambil('lebar'); if (m.raga) { m.main('auman', { laju: 1.25 }); this.serentak(this.kelak(0.7, () => this.bunyi.efek('auman', m.x, m.z, 0.8, (76 / m.H) ** 0.3))); } m.hadap = R; yield* this.tunggu(1.5);
+    yield* gabungkan(this, R, m); this.ambil('lebar', true); if (m.raga) { m.main('auman', { laju: 1.25 }); this.serentak(this.kelak(0.7, () => this.bunyi.efek('auman', m.x, m.z, 0.8, (76 / m.H) ** 0.3))); } m.hadap = R; yield* this.tunggu(1.5);
   }
   /** The opponent arrives: a kaiju in one of three ways, tripods fall, ships descend. */
   *tiba() {
