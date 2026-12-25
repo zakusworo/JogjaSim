@@ -1,6 +1,22 @@
 <!doctype html>
 <!-- JogjaSim | Yogyakarta 3D | light engine | landmarks and data pipeline from JogjaSim, based on JakSim by 0xNihilist (MIT) -->
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>JogjaSim</title><meta name="description" content="A 3D map of Yogyakarta with a running transport timetable"><meta name="theme-color" content="#0b5d3b"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b5d3b'/%3E%3Cpath d='M16 4l3 9 2 13h3v3H8v-3h3l2-13z' fill='%23f7f6ef'/%3E%3Ccircle cx='16' cy='5' r='2' fill='%23d9a520'/%3E%3C/svg%3E"></head>
-<body><canvas id="kanvas" tabindex="0"></canvas><div id="ui"></div><div id="muat" role="status"><div><div>JogjaSim<small id="muatTeks"></small></div></div></div><script type="module" src="./src/utama.js"></script></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>JogjaSim</title>
+  <meta name="description" content="A 3D map of Yogyakarta with a running bus and train timetable, weather and disaster simulation">
+  <meta name="theme-color" content="#1a2151">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231a2151' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M4 0h2v32H4zM9 0h1v32H9zM22 0h1v32h-1zM26 0h2v32h-2z'/%3E%3Cpath fill='%23c8202b' d='M15 0h3v32h-3z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <h1 class="samar">JogjaSim</h1>
+  <header id="pita"></header>
+  <nav id="rel"></nav>
+  <main id="bidang"><canvas id="kanvas" tabindex="0"></canvas></main>
+  <nav id="indeks"></nav>
+  <aside id="laci" hidden></aside>
+  <div id="muat" role="status"><p><b>JogjaSim</b><span id="muatTeks"></span></p></div>
+  <script type="module" src="./src/utama.js"></script>
+</body>
 </html>

@@ -9,6 +9,13 @@ const leaf = (B, hex, base, dir, len, w, sag) => { // drooping blade in two halv
 export const TUMBUHAN = {
   /** Broad-crowned hill forest tree. */
   pohon: () => new Bentuk().cyl(0x5a4634, 0, -1, 0, 5, 0.3, 0.2, 5).ball(0x47682f, 0, 6.4, 0, 3.3, 2.5, 3.1).ball(0x5a7c38, 1.6, 7.6, 0.8, 2.1, 1.7, 2.1).ball(0x3d5b2b, -1.5, 5.4, -1, 2.2, 1.7, 2.2).build(),
+  /** Beringin (weeping fig) of the royal squares: thick trunk with hanging roots under a wide, low dome. */
+  beringin: () => {
+    const B = new Bentuk().cyl(0x6b5b49, 0, -0.5, 0, 4.6, 1.15, 0.8, 8);
+    for (let i = 0; i < 9; i++) { const t = i / 9 * Math.PI * 2, r = 1.5 + (i % 3) * 0.5; B.rod(0x776753, [Math.cos(t) * r, -0.2, Math.sin(t) * r], [Math.cos(t) * r * 0.8, 5, Math.sin(t) * r * 0.8], 0.1); }
+    for (const [c, x, y, z, r, h] of [[0x3c5a2c, 0, 7.4, 0, 6.6, 3.7], [0x4b6f33, 3.6, 7, 1.8, 4.2, 2.8], [0x44652f, -3.4, 6.8, 2.4, 4.3, 2.8], [0x4f7436, -2.2, 7.4, -3.4, 4.1, 2.9], [0x3f5f2d, 3, 6.7, -3, 4.1, 2.7], [0x587e3b, 0.4, 9.6, 0.3, 4.2, 2.3]]) B.ball(c, x, y, z, r, h, r);
+    return B.build();
+  },
   /** Coconut palm: leaning trunk, drooping fronds, nuts. */
   kelapa: () => {
     const B = new Bentuk(); let a = [0, -0.4, 0];

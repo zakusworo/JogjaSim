@@ -44,7 +44,7 @@ export async function kumpulkan(map, data) {
   await initMath(ctx); await initLandmarkToolkit(ctx);
   ctx.archSolidPBR = ctx.archGlassPBR = patch; // both only add shader detail to a material
   for (const k of ['box', 'cyl', 'dedupe', 'edges', 'ext', 'gable', 'hip', 'obbOf', 'quad', 'rect', 'tris']) ctx[k] = ctx.LK[k];
-  ctx.w1Pool = new THREE.MeshStandardMaterial({ color: 0x1d8aa6 });
+  ctx.w1Pool = new THREE.MeshStandardMaterial({ color: 0x2f6b5c });
 
   // Footprints, roads and water in the shapes the builders ask for
   const byId = new Map(), rumah = new Kisi(40), air = new Kisi(80);
@@ -62,7 +62,7 @@ export async function kumpulkan(map, data) {
   const lookup = new Map(), look = m => {
     if (lookup.has(m)) return lookup.get(m);
     const key = `${m.name || ''} ${m.userData?.patchKey || ''}`, glass = m === ctx.winIstana || m === ctx.winKat || m === ctx.winIsq || /glass|win(istana|kat|isq)/i.test(key), lamp = m === ctx.lampLM || (m.emissiveIntensity > 0.2 && m.emissive?.getHex() > 0x202020);
-    const v = { c: (m.color || new THREE.Color(0xcccccc)).clone(), vc: !!m.vertexColors, kind: glass ? JENIS.kaca : lamp ? JENIS.lampu : JENIS.polos }; lookup.set(m, v); return v;
+    const v = { c: (m.color || new THREE.Color(0xcccccc)).clone(), vc: !!m.vertexColors, kind: glass ? JENIS.kaca : lamp ? JENIS.lampu : m === ctx.w1Pool ? JENIS.air : /yg(Lapuk|Jambon|Weathered|Ruin)/.test(key) ? JENIS.lapuk : JENIS.polos }; lookup.set(m, v); return v;
   };
   const tmp = new THREE.Color(), soup = (g, mat, hex, matrix, name) => {
     if (matrix) g = g.clone().applyMatrix4(matrix); const a = g.attributes.position.array, L = look(mat), col = g.attributes.color, idx = g.index?.array, n = idx ? idx.length : a.length / 3, p = new Float32Array(n * 3), c = new Uint8Array(n * 3), k = col ? (col.array instanceof Uint8Array || col.array instanceof Uint8ClampedArray ? 1 / 255 : col.array instanceof Uint16Array ? 1 / 65535 : 1) : 1, base = hex == null ? L.c : new THREE.Color(hex), s = col?.itemSize || 3; let flat = null; if (!col || !(L.vc || hex != null || col)) { tmp.copy(base).convertLinearToSRGB(); flat = [tmp.r, tmp.g, tmp.b].map(q => Math.round(Math.min(1, Math.max(0, q)) * 255)); }

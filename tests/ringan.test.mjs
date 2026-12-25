@@ -72,6 +72,38 @@ test('both languages have the same words', async () => {
   const kode = fs.readdirSync(new URL('../ringan/src/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(new URL(`../ringan/src/${f}`, import.meta.url), 'utf8')).join('\n'); for (const m of kode.matchAll(/\bT\('(\w+)'/g)) assert.ok(KATA.en[m[1]], `missing word: ${m[1]}`);
 });
 
+test('the Javanese calendar gives known days', async () => {
+  const { pasaran, jenisHari } = await import('../ringan/src/jadwal.js'), h = (y, m, d) => { const q = pasaran(Date.UTC(y, m - 1, d, 5)); return `${q.hari} ${q.pasaran}`; };
+  assert.equal(h(1945, 8, 17), 'Jumat Legi'); assert.equal(h(2026, 12, 25), 'Jumat Legi'); assert.equal(h(2026, 5, 12), 'Selasa Wage'); assert.equal(jenisHari(Date.UTC(2026, 4, 12, 5)), 'bebas'); assert.equal(jenisHari(Date.UTC(2026, 11, 26, 5)), 'malming');
+});
+
+test('every kind of day covers 24 hours with a known text, and only car-free days close streets', async () => {
+  const { anginSimulasi, cuacaSimulasi, faseHari, HARI_JENIS } = await import('../ringan/src/jadwal.js'), { KATA } = await import('../ringan/src/bahasa.js');
+  for (const [k, J] of Object.entries(HARI_JENIS)) { assert.ok(KATA.en[k], k); for (let j = 0; j < 24; j += 0.1) { const f = faseHari(k, j); assert.ok(J.fase.some(([a, b]) => (a <= b ? j >= a && j < b : j >= a || j < b)), `${k} ${j}`); assert.ok(KATA.en[f.kunci] && f.ramai > 0 && f.orang > 0, f.kunci); assert.equal(!!f.tutup, k === 'bebas' && j >= 6 && j < 21); } }
+  let basah = 0, kering = 0; for (let d = 0; d < 60; d++) for (let j = 0; j < 24; j += 3) { const a = cuacaSimulasi(Date.UTC(2026, 0, 1 + d), j), b = cuacaSimulasi(Date.UTC(2026, 6, 1 + d), j); assert.equal(a, cuacaSimulasi(Date.UTC(2026, 0, 1 + d), j)); basah += /hujan|badai/.test(a); kering += /hujan|badai/.test(b); for (const v of anginSimulasi(Date.UTC(2026, 0, 1 + d), j, a)) assert.ok(Math.abs(v) < 20); } assert.ok(basah > kering * 3, `${basah} wet, ${kering} dry`);
+});
+
+test('the ribbon counts every departure once', async () => {
+  const { benangHari } = await import('../ringan/src/pita.js'), L = susunLayanan([bus(), bus({ nama: 'Uji 2', ref: '2', jeda: 2 })]), B = benangHari(L); assert.equal(B.length, 288); assert.equal(B.reduce((a, b) => a + b.n, 0), L.reduce((a, l) => a + l.pergi.length, 0)); assert.equal(B[Math.floor(10 * 12)].kode, '2', 'the line with most departures colours the thread'); assert.equal(B[36].n, 0, 'nothing at 03.00');
+});
+
+test('rail labels keep their order and never overlap', async () => {
+  const { susunLabel, URUTAN } = await import('../ringan/src/rel.js'); for (const y of [[10, 12, 14, 300, 302], [0, 0, 0], [398, 399, 400], [200]]) { const p = susunLabel(y, 400, 40); for (let i = 0; i < p.length; i++) { assert.ok(p[i] >= 20 - 1e-9 && p[i] <= 380 + 1e-9); if (i) assert.ok(p[i] - p[i - 1] >= 40 - 1e-9); } }
+  assert.equal(URUTAN.length, Object.keys(YOGYA_MAPS).length); for (let i = 1; i < URUTAN.length; i++) assert.ok(URUTAN[i - 1].lat >= URUTAN[i].lat);
+});
+
+test('damage stays with its building, is counted once and is repaired', async () => {
+  const { Rusak, TINGKAT } = await import('../ringan/src/rusak.js'), v = new DataView(new ArrayBuffer(24)); [[250, 250, 100, 50, 0, 12, 0 | 5 << 2], [400, 250, 50, 50, 0, 30, 2 | 9 << 2]].forEach((r, i) => { for (let k = 0; k < 4; k++) v.setUint16(i * 12 + k * 2, r[k], true); v.setInt16(i * 12 + 8, r[4], true); v.setUint8(i * 12 + 10, r[5]); v.setUint8(i * 12 + 11, r[6]); });
+  const lama = globalThis.fetch, berkas = zlib.gzipSync(Buffer.from(pack({ n: 2 }, [new Uint8Array(v.buffer)]))); globalThis.fetch = async () => new Response(berkas); let R; try { R = new Rusak({ M: { dir: 'http://uji/', r: { initTexture() {} } }, peta: { slab: [0, 0, 200, 200] }, K: { tinggi: () => 0 } }); await R.muat(); } finally { globalThis.fetch = lama; }
+  assert.deepEqual([R.x[0], R.z[0], R.L[0], R.W[0], R.h[0], R.jenis[1], R.sandi[0], R.sandi[1]], [50, 50, 20, 10, 6, 2, 5, 9]); assert.deepEqual(R.cari(50, 50, 10), [0]); assert.equal(R.kena(0, 9), 4); assert.equal(R.kena(0, 9), 0, 'gone only once'); assert.equal(TINGKAT(R.v[1]), 0); assert.equal(R.hitung[4], 1);
+  const sel = (x, z) => { const i = Math.floor(x / R.s), j = Math.floor(z / R.s), d = R.petak.get((j >> 7) * R.pw + (i >> 7)); return d ? [...d.slice(((j & 127) * 128 + (i & 127)) * 4, ((j & 127) * 128 + (i & 127)) * 4 + 4)] : [0, 0, 0, 0]; }; assert.deepEqual(sel(50, 50), [255, 0, 0, 5]); assert.equal(sel(80, 50)[0], 0); assert.equal(R.sinar({ x: 50, y: 50, z: 50 }, { x: 0, y: -1, z: 0 }), 0);
+  R.pulih(); assert.equal(R.v[0], 0); assert.equal(R.hitung[4], 0); assert.equal(R.petak.size, 0);
+});
+
+test('every disaster has its words in both languages', async () => {
+  const { DAFTAR } = await import('../ringan/src/bencana.js'), { KATA } = await import('../ringan/src/bahasa.js'); assert.equal(new Set(DAFTAR.map(d => d.id)).size, DAFTAR.length); for (const d of DAFTAR) for (const b of ['en', 'id']) for (const k of [d.id, `${d.id}I`]) assert.ok(KATA[b][k], `${b} ${k}`);
+});
+
 const PETA = new URL('../ringan/public/peta/', import.meta.url), baca = (m, f) => zlib.gunzipSync(fs.readFileSync(new URL(`${m}/${f}`, PETA)));
 for (const m of Object.keys(YOGYA_MAPS)) test(`baked map ${m}`, { skip: !fs.existsSync(new URL(`${m}/peta.json.gz`, PETA)) && 'not baked; run npm run bake' }, () => {
   const P = JSON.parse(baca(m, 'peta.json.gz')), [X0, Z0, X1, Z1] = P.slab, N = P.simpul.length / 3, dalam = (x, z, e = 400) => x > X0 - e && x < X1 + e && z > Z0 - e && z < Z1 + e; assert.equal(P.map, m); assert.equal(P.tempat.length, YOGYA_MAPS[m].places.length); for (const a of P.tempat) assert.ok(dalam(a[1], a[2], 0), a[0]);

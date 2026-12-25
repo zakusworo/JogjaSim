@@ -11,6 +11,6 @@ export class Hujan {
       fragmentShader: 'precision mediump float; in float a; uniform vec3 uFog; out vec4 o; void main(){ o = vec4(uFog * .7 + .32, .16 + a * .16); }' }));
     this.m.frustumCulled = false; this.m.renderOrder = 60; this.m.visible = false; scene.add(this.m);
   }
-  atur(on, cam, d) { this.m.visible = on; if (!on) return; const u = this.m.material.uniforms, B = Math.min(260, Math.max(40, d * 0.4)); u.uB.value = B; u.uMata.value.copy(cam.position).addScaledVector(cam.getWorldDirection(ARAH), B * 0.55); }
+  atur(on, cam, d, k = 1) { this.m.visible = on; if (!on) return; const u = this.m.material.uniforms, B = Math.min(260, Math.max(40, d * 0.4)); u.uB.value = B; u.uMata.value.copy(cam.position).addScaledVector(cam.getWorldDirection(ARAH), k > 1 ? d * k - B * 0.2 : B * 0.55); }
 }
 const ARAH = new THREE.Vector3();

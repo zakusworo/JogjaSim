@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bahanBenda, MAT, U, uEye } from './bahan.js';
+import { bahanBenda, bahanGaya, MAT, U, uEye } from './bahan.js';
 import { ambil, buka } from './muat.js';
 
 const BS = 2048, UJUNG = new THREE.Vector3(), rad = Math.PI / 180;
@@ -37,7 +37,7 @@ export class Kawanan {
 
 export class Mesin {
   constructor(canvas) {
-    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false, alpha: false }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.autoClear = false; r.info.autoReset = false; r.outputColorSpace = THREE.LinearSRGBColorSpace;
+    const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false, alpha: false }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.autoClear = false; r.info.autoReset = false; r.toneMapping = THREE.ACESFilmicToneMapping; // both only touch the built-in materials of the disaster actors: the city shaders write finished colours
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.gelap = new THREE.Scene(); this.petak = new Map(); this.siap = 0; this.dirty = true; this.frustum = new THREE.Frustum();
     this.peta = new THREE.WebGLRenderTarget(BS, BS, { depthTexture: new THREE.DepthTexture(BS, BS, THREE.UnsignedIntType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
     const d = this.peta.depthTexture; d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; U.uShT.value = d; U.uShP.value = 1 / BS; this.sc = new THREE.OrthographicCamera(); this.shKey = null;
@@ -71,39 +71,48 @@ export class Mesin {
       const dekat = add(make(B.g)); return { dekat, jauh: B.j ? add(make(B.j)) : null, kecil: !B.t && B.tri > 0, tri: B.tri * n };
     });
   }
-  ukuran(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); }
+  ukuran(w, h) { this.w = w; this.h = h; this.r.setSize(w, h, false); this.rt?.dispose(); this.rt = null; }
+  /** Drawn style: the picture goes through one more pass that inks the edges and flattens the light. */
+  sasaranGaya() { if (this.rt) return this.rt; const p = this.r.getPixelRatio(), w = Math.round(this.w * p), h = Math.round(this.h * p); this.rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType), generateMipmaps: false }); return this.rt; }
+  lukis(cam) { if (!this.kuas) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.kuas = new THREE.Mesh(g, bahanGaya()); this.kuas.frustumCulled = false; this.sg = new THREE.Scene(); this.sg.add(this.kuas); } const u = this.kuas.material.uniforms; u.uC.value = this.rt.texture; u.uD.value = this.rt.depthTexture; u.uP.value.set(1 / this.rt.width, 1 / this.rt.height, cam.near, cam.far); this.r.render(this.sg, this.sc); }
 
   /** Sun, sky and lamps for an hour of the day at Yogyakarta. */
   cahaya(jam, cuaca = this.cuaca) {
     this.jam = jam; this.cuaca = cuaca; const now = new Date(), hari = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), dek = -23.44 * Math.cos(rad * 360 / 365 * (hari + 10)) * rad, lat = -7.79 * rad, H = (jam + 0.357 - 12) * 15 * rad;
     const naik = Math.asin(Math.sin(lat) * Math.sin(dek) + Math.cos(lat) * Math.cos(dek) * Math.cos(H)), e = -Math.cos(dek) * Math.sin(H), n = Math.cos(lat) * Math.sin(dek) - Math.sin(lat) * Math.cos(dek) * Math.cos(H), t = naik / rad;
-    const day = THREE.MathUtils.smoothstep(t, -5, 12), gold = THREE.MathUtils.smoothstep(t, -4, 3) * (1 - THREE.MathUtils.smoothstep(t, 6, 28)), awan = { cerah: 0, berawan: 0.62, hujan: 0.9 }[cuaca] || 0, malam = 1 - THREE.MathUtils.smoothstep(t, -7, 5), L = t > -1 ? 1 : 0;
+    const day = THREE.MathUtils.smoothstep(t, -5, 12), gold = THREE.MathUtils.smoothstep(t, -4, 3) * (1 - THREE.MathUtils.smoothstep(t, 6, 28)), awan = { cerah: 0, berawan: 0.62, hujan: 0.9, badai: 0.97 }[cuaca] || 0, basah = cuaca === 'hujan' || cuaca === 'badai', malam = 1 - THREE.MathUtils.smoothstep(t, -7, 5), L = t > -1 ? 1 : 0;
     const s = U.uSun.value; if (t > 1.5) s.set(e, Math.sin(naik), -n).normalize(); else s.set(0.38, 0.8, 0.46).normalize(); // moonlight keeps the shapes readable at night
-    U.uNight.value = Math.max(malam, awan > 0.8 ? 0.1 : 0); const kuat = t > 1.5 ? THREE.MathUtils.smoothstep(t, 1.5, 16) * 2.75 * (1 - awan * 0.86) : 0.16 * malam; U.uSunC.value.setRGB(1, 0.94 - gold * 0.24, 0.84 - gold * 0.44).multiplyScalar(kuat); if (L === 0 || t <= 1.5) U.uSunC.value.setRGB(0.55, 0.68, 1).multiplyScalar(kuat);
+    U.uNight.value = Math.max(malam, awan > 0.95 ? 0.32 : awan > 0.8 ? 0.1 : 0); const kuat = t > 1.5 ? THREE.MathUtils.smoothstep(t, 1.5, 16) * 2.75 * (1 - awan * 0.86) : 0.16 * malam; U.uSunC.value.setRGB(1, 0.94 - gold * 0.24, 0.84 - gold * 0.44).multiplyScalar(kuat); if (L === 0 || t <= 1.5) U.uSunC.value.setRGB(0.55, 0.68, 1).multiplyScalar(kuat);
     const mix = (a, b, k) => a + (b - a) * k, abu = awan * day; U.uSky.value.setRGB(mix(0.030, 0.36, day) + gold * 0.08, mix(0.040, 0.47, day) - gold * 0.04, mix(0.075, 0.68, day) - gold * 0.18).lerp(new THREE.Color(0.56, 0.6, 0.65).multiplyScalar(day), awan * 0.8); U.uGnd.value.setRGB(mix(0.022, 0.26, day), mix(0.022, 0.225, day), mix(0.03, 0.17, day));
     U.uFog.value.setRGB(mix(0.018, 0.66, day) + gold * 0.22, mix(0.026, 0.76, day) - gold * 0.08, mix(0.05, 0.86, day) - gold * 0.36).lerp(new THREE.Color(0.58, 0.61, 0.64).multiplyScalar(Math.max(0.05, day)), awan * 0.85); MAT.langit.uniforms.uZen.value.setRGB(mix(0.006, 0.10, day), mix(0.010, 0.27, day), mix(0.030, 0.62, day)).lerp(new THREE.Color(0.4, 0.44, 0.5).multiplyScalar(Math.max(0.04, day)), awan * 0.85);
-    this.kabut = (cuaca === 'hujan' ? 1 / 5200 : 1 / 24000); U.uWet.value = cuaca === 'hujan' ? 1 : 0; U.uExp.value = mix(1.15, 0.56, day) * (1 + abu * 0.25 + gold * day * 0.4); this.tinggiMatahari = t;
+    this.kabut = cuaca === 'badai' ? 1 / 3600 : basah ? 1 / 5200 : 1 / 24000; U.uWet.value = basah ? 1 : 0; U.uAwan.value = t > 2 ? { cerah: 0.42, berawan: 0.75 }[cuaca] || 0 : 0; this.bulan(now, hari, dek, lat, H); U.uExp.value = mix(1.15, 0.56, day) * (1 + abu * 0.25 + gold * day * 0.4); this.tinggiMatahari = t; if (cuaca === 'badai') for (const c of [U.uSky, U.uFog, MAT.langit.uniforms.uZen]) c.value.multiplyScalar(0.62);
+    this.asli = { sun: U.uSunC.value.clone(), sky: U.uSky.value.clone(), gnd: U.uGnd.value.clone(), fog: U.uFog.value.clone(), zen: MAT.langit.uniforms.uZen.value.clone() };
   }
+  /** Place and phase of the moon from its age; good to a few degrees. */
+  bulan(now, hari, dek, lat, H) { const f = ((now - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % 29.530588 + 29.530588) % 29.530588 / 29.530588 * 2 * Math.PI, d = Math.asin(Math.sin(23.44 * rad) * Math.sin(2 * Math.PI * (hari - 80) / 365.25 + f)), h = H - f, u = Math.sin(lat) * Math.sin(d) + Math.cos(lat) * Math.cos(d) * Math.cos(h), e = -Math.cos(d) * Math.sin(h), n = Math.cos(lat) * Math.sin(d) - Math.sin(lat) * Math.cos(d) * Math.cos(h), m = MAT.langit.uniforms; m.uBulan.value.set(e, u, -n).normalize(); m.uFase.value = f; }
+  /** Light of the frame: the hour, plus a flash, minus the ash in the air. */
+  nyala(kilat, rgb, abu) { const a = this.asli; if (!a) return; const g = 1 - abu * 0.62; U.uSunC.value.copy(a.sun).multiplyScalar(1 - abu * 0.8); U.uGnd.value.copy(a.gnd).multiplyScalar(g); U.uSky.value.copy(a.sky).multiplyScalar(g); U.uFog.value.copy(a.fog).lerp(ABU, abu * 0.75 * Math.min(1, a.fog.g * 2)); MAT.langit.uniforms.uZen.value.copy(a.zen).lerp(ABU, abu * 0.8 * Math.min(1, a.fog.g * 2)); this.kabutKini = this.kabut * (1 + abu * 3.4); if (kilat > 0.002) { U.uSky.value.r += rgb[0] * kilat; U.uSky.value.g += rgb[1] * kilat; U.uSky.value.b += rgb[2] * kilat; U.uFog.value.r += rgb[0] * kilat * 0.6; U.uFog.value.g += rgb[1] * kilat * 0.6; U.uFog.value.b += rgb[2] * kilat * 0.6; } }
 
   /** Redraws the shadow map only when the view, the sun or the loaded tiles have changed enough to show. */
   bayangan(k) {
     const n = k.now, R = Math.min(3000, Math.max(80, n.d * 0.78)), s = U.uSun.value, o = this.shKey, t = performance.now(), ahead = Math.cos(n.pitch) * R * 0.32, cx = n.x - Math.sin(n.yaw) * ahead, cz = n.z - Math.cos(n.yaw) * ahead;
-    if (o && !(this.dirty && t - o.t > 350) && Math.hypot(cx - o.x, cz - o.z) < R * 0.1 && Math.abs(R / o.R - 1) < 0.16 && s.dot(o.s) > 0.99996) return false;
+    if (o && !(this.dirty && t - o.t > (this.aktor?.length ? 150 : 350)) && Math.hypot(cx - o.x, cz - o.z) < R * 0.1 && Math.abs(R / o.R - 1) < 0.16 && s.dot(o.s) > 0.99996) return false;
     const c = this.sc, step = 2 * R / BS, up = Math.abs(s.y) > 0.98 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0); c.left = c.bottom = -R; c.right = c.top = R; c.near = 1; c.far = 9000; c.up.copy(up); c.position.set(cx, n.y, cz).addScaledVector(s, 4500); c.lookAt(cx, n.y, cz); c.updateMatrixWorld();
     const p = new THREE.Vector3(0, 0, 0).applyMatrix4(c.matrixWorldInverse); c.left += -(p.x % step); c.right += -(p.x % step); c.bottom += -(p.y % step); c.top += -(p.y % step); c.updateProjectionMatrix(); // whole texels, so edges do not crawl
     U.uShM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); const reach = R * 1.5 + 420, small = R < 700, near = R < 900;
     for (const q of this.petak.values()) { if (q.state !== 2) continue; const on = Math.hypot(q.x - cx, q.z - cz) < reach + q.top * 1.5; for (const l in q.g) for (const m of q.g[l]) m.visible = on && (l !== 'kecil' || small); for (const v of q.tanam) { v.dekat[1].visible = on && (v.jauh ? near : small || v.tri > 20000); if (v.jauh) v.jauh[1].visible = on && !near; } }
-    this.r.setRenderTarget(this.peta); this.r.clear(true, true, false); this.r.render(this.gelap, c); this.r.setRenderTarget(null); this.shKey = { x: cx, z: cz, R, s: s.clone(), t }; this.dirty = false; this.bayangKe = (this.bayangKe || 0) + 1; return true;
+    this.r.setRenderTarget(this.peta); this.r.clear(true, true, false); this.r.render(this.gelap, c); for (const a of this.aktor || []) { const b = this.sa ||= Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, overrideMaterial: new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }) }); b.children = [a.S.root]; this.r.render(b, c); } this.r.setRenderTarget(null); this.shKey = { x: cx, z: cz, R, s: s.clone(), t }; this.dirty = false; this.bayangKe = (this.bayangKe || 0) + 1; return true;
   }
   jalanJejak(t, cam, d) { for (const j of this.jejak) { const on = d < 2600 && Math.hypot(j.o[0] - cam.x, j.o[1] - cam.z) < 2400; j.k.mesh.visible = on; if (!on) continue; const u = (t * j.fps) % (j.len - 1), a = Math.floor(u), f = u - a, D = j.d, m = j.m, end = Math.min(1, Math.min(u, j.len - 1 - u) / 1.5); for (let i = 0; i < m; i++) { const p = (a * m + i) * 4, q = p + m * 4; let r0 = D[p + 3], r1 = D[q + 3]; if (r1 - r0 > 16384) r1 -= 32767; if (r0 - r1 > 16384) r1 += 32767; j.k.tulis(i, j.o[0] + (D[p] + (D[q] - D[p]) * f) * j.sc, (D[p + 1] + (D[q + 1] - D[p + 1]) * f) / 50, j.o[1] + (D[p + 2] + (D[q + 2] - D[p + 2]) * f) * j.sc, (r0 + (r1 - r0) * f) / 32767 * 6.28318, j.s[i] * end); } j.k.kirim(true); j.k.mesh.visible = true; } }
 
   /** Chooses what this camera sees and draws it. */
-  gambar(cam, pusat, target = null, kotak = null) {
-    cam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); uEye.value.copy(cam.position); U.uFogD.value = Math.min(this.kabut, 1 / (pusat.d * 4.5)); MAT.langit.uniforms.uInv.value.copy(new THREE.Matrix4().extractRotation(cam.matrixWorld)).multiply(cam.projectionMatrixInverse); let shown = 0;
+  gambar(cam, pusat, target = null, kotak = null, k = 1) {
+    U.uDekat.value = 1 / k; const gaya = this.gaya && !kotak && !target; if (gaya) target = this.sasaranGaya(); cam.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); uEye.value.copy(cam.position); U.uFogD.value = Math.min(this.kabutKini || this.kabut, 1 / (pusat.d * 4.5)); MAT.langit.uniforms.uInv.value.copy(new THREE.Matrix4().extractRotation(cam.matrixWorld)).multiply(cam.projectionMatrixInverse); let shown = 0;
     for (const m of this.datar || []) m.visible = this.frustum.intersectsBox(m.userData.box);
-    for (const t of this.petak.values()) { if (t.state !== 2) continue; const on = this.frustum.intersectsBox(t.box), d = on ? t.box.distanceToPoint(cam.position) : 1e9; shown += on; const bahan = d > 1700 ? MAT.jauh : MAT.kota; for (const l in t.m) for (const m of t.m[l]) { m.visible = on && (l !== 'kecil' || d < 1000); m.material = bahan; } for (const v of t.tanam) { const near = d < 520; v.dekat[0].visible = on && (v.jauh ? near : d < 1500 || v.tri > 20000); if (v.jauh) v.jauh[0].visible = on && !near && d < 7000; } }
+    for (const t of this.petak.values()) { if (t.state !== 2) continue; const on = this.frustum.intersectsBox(t.box), d = on ? t.box.distanceToPoint(cam.position) / k : 1e9; shown += on; const bahan = d > 1700 ? MAT.jauh : MAT.kota; for (const l in t.m) for (const m of t.m[l]) { m.visible = on && (l !== 'kecil' || d < 1000); m.material = bahan; } for (const v of t.tanam) { const near = d < 520; v.dekat[0].visible = on && (v.jauh ? near : d < 1500 || v.tri > 20000); if (v.jauh) v.jauh[0].visible = on && !near && d < 7000; } }
     if (kotak) { const [x, y, w, h] = kotak, b = this.h - y - h; this.r.setViewport(x, b, w, h); this.r.setScissor(x, b, w, h); this.r.setScissorTest(true); } // a second view inside the page, such as a junction camera
-    this.r.setRenderTarget(target); this.r.clear(true, true, false); this.r.render(this.scene, cam); if (target) this.r.setRenderTarget(null); if (kotak) { this.r.setScissorTest(false); this.r.setViewport(0, 0, this.w, this.h); } else this.tampak = shown;
+    this.r.setRenderTarget(target); this.r.clear(true, true, false); this.r.render(this.scene, cam); if (target) this.r.setRenderTarget(null); if (gaya) this.lukis(cam); if (kotak) { this.r.setScissorTest(false); this.r.setViewport(0, 0, this.w, this.h); } else this.tampak = shown;
   }
 }
+const ABU = new THREE.Color(0.2, 0.19, 0.185);
 const lin2s = v => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);

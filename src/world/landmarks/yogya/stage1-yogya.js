@@ -9,10 +9,12 @@ import { YOGYA_KAMPUS } from './kampus-plan.js';
 import { buildKampus } from './kampus.js';
 import { buildKraton, donopratopo, KRATON_HOUSES, terrace } from './kraton.js';
 import { gerbangPakualaman } from './ikon-kota.js';
+import { bolaMalioboro } from './ikon-lain.js';
+import { dindingUmbul, gapuraKetandan, gerbangTamanPintar, lapanganMandalaKrida, SUMBU_BUILD } from './ikon-sumbu.js';
 import { buildTugu } from './tugu.js';
 import { buildAndong } from './fauna.js';
 import { buildGembiraLoka } from './gembira-loka.js';
-import { buildHeritageWalls, buildPlengkung, buildRinginKurung, buildTamanSari } from './heritage.js';
+import { buildHeritageWalls, buildRinginKurung, buildTamanSari } from './heritage.js';
 
 /** Stage-1 landmark tasks for Yogyakarta; same contract as stage1-central.js. */
 export function getCentralLandmarkTasks(ctx) {
@@ -35,7 +37,8 @@ export function getCentralLandmarkTasks(ctx) {
     ['kridosonoParts', () => { for (const [id, p] of Object.entries(YOGYA_KRIDOSONO)) ctx.addDet(id, b => buildKridosonoPart(ctx, K(), b, p)); }],
     ['kridosono', () => buildKridosono(ctx, K())],
     ['yogyaWalls', () => buildHeritageWalls(ctx, K())],
-    ['yogyaGates', () => { for (const [id, p] of Object.entries(YOGYA_GATES)) ctx.addDet(id, b => buildPlengkung(ctx, K(), b, p)); }],
+    ['yogyaGates', () => { for (const [id, p] of Object.entries(YOGYA_GATES)) ctx.addDet(id, b => SUMBU_BUILD.plengkung(C(), b, p)); }],
+    ['yogyaSumbu', () => { for (const f of [dindingUmbul, gapuraKetandan, gerbangTamanPintar, lapanganMandalaKrida, bolaMalioboro]) f(C()); }],
     ['ringinKurung', () => buildRinginKurung(ctx, K())],
     ['tamanSari', () => buildTamanSari(ctx, K())],
     ['gembiraLoka', () => buildGembiraLoka(ctx, K(), C())],

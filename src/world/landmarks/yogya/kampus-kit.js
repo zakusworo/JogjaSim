@@ -7,7 +7,7 @@ import { put3DText } from '../text-3d.js';
  */
 export function kampusKit(ctx, kit) {
   const { LK, LMK, FT, edges } = ctx, { wallBox, frame, keep } = kit;
-  const GLASS = { warm: ctx.winIstana, blue: ctx.winKat, grey: ctx.winIsq };
+  const GLASS = { warm: ctx.winIstana, blue: ctx.winKat, grey: ctx.winIsq, lapuk: kit.M.lapuk, jambon: kit.M.jambon }; // glass and old plaster
   const colour = new Map();
   const rgb = hex => {
     if (!colour.has(hex)) { const c = new THREE.Color(hex); colour.set(hex, [c.r, c.g, c.b].map(q => Math.min(255, Math.round(q * 255)))); }

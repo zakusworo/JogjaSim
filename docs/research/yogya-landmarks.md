@@ -46,6 +46,18 @@ Status tags follow `_TEMPLATE.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`
 | 33 | Wikimedia Commons | street | 1956 to 2025 | `File:Museum perjuangan yogyakarta.png`, `File:Museum Perjuangan Yogyakarta.jpg`, `File:Front facade of Beringharjo Market (2021).jpg`, `File:Bagian depan Pasar Beringharjo.jpg`, `File:Inna Garuda 001.JPG`, `File:Hotel Inna Garuda, dekat Malioboro, Yogyakarta - panoramio.jpg`, `File:Melia Purosani Hotel, Yogyakarta - panoramio.jpg`, `File:Yogyakarta Java235.jpg`, `File:Yogyakarta Java238.jpg`, `File:Entrance to Pura Pakualaman Yogyakarta, Kota Jogjakarta 200 Tahun, plate before page 57.jpg`, `File:Foto Sejenak di Bangsal Sewotomo Puro Pakualaman.jpg`, `File:ARTJOG di Jogja National Museum.jpg` (CC BY 3.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0, Public domain) | `OBSERVED` | Museum Perjuangan, Beringharjo, Inna Garuda, Melia, Phoenix, Pakualaman, Jogja National Museum |
 | 34 | Web pages | text | - | [Grinnell College](https://vetter.sites.grinnell.edu/gamelan/?p=1684), [Kerajaan Nusantara](https://kerajaannusantara.com/en/yogyakarta-hadiningrat/principal-palace), [DPAD DIY](https://dpad.jogjaprov.go.id/article/news/download/dalem-prabayeksa-207), [UNESCO nomination](https://whc.unesco.org/document/195303), [The Traveling Colearner](https://thetravelingcolearner.blogspot.com/2017/10/part-7-jengkar-dalem.html) | `INFERRED` once matched to a footprint | Names of halls that OSM leaves blank |
 | 35 | Web pages | text | - | [UGRG UGM](https://ugrg.ft.ugm.ac.id/sglc-eric/sglc-eric-foe-ugm/) | `INFERRED` once matched to a footprint | SGLC |
+| 36 | Heritage service of Bantul Regency | text, survey | - | [Panggung Krapyak, PDF](https://disbud.bantulkab.go.id/storage/disbud/menu/184/17.-Panggung-Krapyak.pdf) | `VERIFIED` for its numbers | 17.60 x 14.80 m, height 7.35 m, door 2.35 x 1.75 m, walls 1.30 m, two storeys |
+| 37 | Wikimedia Commons | street | undated in caption | `File:Panggung Krapyak (2).jpg` (Tayuya Karin), `File:Panggung Krapyak.jpg` (Aina Ulfah), `File:Sisi Timur utara Panggung Krapyak.jpg` (Candra Yulianto), all CC BY-SA 4.0 | `OBSERVED` | Panggung Krapyak: leaning walls, openings, parapet |
+| 38 | Wikimedia Commons | street | undated in caption | `File:Plengkung Gading.jpg` (Junotama, CC BY-SA 4.0) | `OBSERVED` | City gates |
+| 39 | Wikimedia Commons | street, elevated | 2014 to 2025 | `File:Eastern face of west gate, Taman Sari, Yogyakarta, 2014-04-24 (from 19 images).jpg` and `File:Tower in Taman Sari, 2014-05-19.jpg` (Crisco 1492, CC BY-SA 3.0), `File:Taman Sari - Yogyakarta, YO (26 Jan 2023) 11.jpg` (Firzafp, CC BY-SA 4.0), `File:Central area (Umbul Pasiraman) of Taman Sari Jogja (2025) - img 01.jpg`, `02`, `09` (Chainwit., CC BY 4.0) | `OBSERVED` | Taman Sari: Gapura Agung, pools, tower, pavilions, pink walls, urns |
+| 40 | Wikimedia Commons | street, inside | undated in caption | `File:New Mandala Krida Stadium.jpg` (Yogyakarta Municipal Government, public domain), `File:Atap Luar Stadion Mandala Krida Yogyakarta.jpg` (Sam Hidayat, CC BY-SA 4.0), `File:Stadion Mandala Krida.jpg` (Candramawa99, CC0), `File:Stadion Mandala Krida (1).jpg` to `(3)` (Nerissa Lyra, CC BY-SA 4.0), `File:Mandala krida stadium (Unsplash).jpg` (CC0) | `OBSERVED` | Mandala Krida: shells, fins, seat colours, track |
+| 41 | Wikimedia Commons | street | 2025 and undated | `File:Bringharjo Market Yogyakarta - Pasar Bringharjo Jogja (2025) - img 06.jpg` (Chainwit., CC BY 4.0), `File:Bringharjo.jpg` (Arif putra, CC BY 3.0), `File:Gaok Pasar Beringharja (1).jpg` to `(3)` (Altair Netraphim, CC BY-SA 4.0, 2020), `File:Gaok Pasar Beringharja.jpg` (BPCB Yogyakarta, public domain) | `OBSERVED` | Beringharjo front, siren tower |
+| 42 | Wikimedia Commons | street | 2018 and undated | `File:The Gate of Kampung Ketandan Chinatown…2018.jpg` (Mr. Francozzz) and `File:Gapura Kampoeng Ketandan.jpg` (Mallory Cessair), CC BY-SA 4.0; `File:Taman Pintar Yogyakarta.jpg` (Emille Ilmansyah, CC BY-SA 2.0); `File:Afternoon atmosphere along the Malioboro pedestrian area (2).jpg` (Sam Hidayat, CC BY-SA 4.0) | `OBSERVED` | Ketandan gate, Taman Pintar arch, stone balls of Malioboro |
+| 43 | Wikimedia Commons | street | 2015, 2019 | `File:Gondomanan Temple.jpg` (Okkisafire) and `File:Kelenteng Vihara Buddha Prabha.jpg` (Fandy Aprianto Rohman), CC BY-SA 4.0 | `OBSERVED` | Klenteng Fuk Ling Miau |
+| 44 | Wikimedia Commons | street, inside | 1988, 2011 | `File:Benteng vaderburg.jpg` (PL09Puryono, CC0); two RCE photographs of the gatehouse of Fort Vredeburg, outside and inside (C. L. Temminck Groll, CC BY-SA 4.0) | `OBSERVED` | Vredeburg gate |
+| 45 | Wikimedia Commons | street | 2007, 2018 | `File:Bank Indonesia Yogyakarta.jpg` (orangescale, CC BY-SA 2.0), `File:Bank Indonesia di Daerah Istimewa Yogyakarta.jpg` (Aldi Fauzan, CC BY-SA 4.0), `File:GedungBankIndonesia.jpg` (Thomas Arie, CC BY-SA 4.0) | `OBSERVED` | Former Javasche Bank |
+| 46 | Wikimedia Commons | street | 2020 | `File:Hotel Toegoe 2020.jpg` (RaFaDa20631, CC BY-SA 4.0) | `OBSERVED` | Hotel Toegoe |
+| 47 | Museum Sonobudoyo | text | - | [Article on the walls of the Kraton](https://sonobudoyo.jogjaprov.go.id/en/tulisan/read/benteng-keraton-yogyakarta-dari-tembok-pertahanan-hingga-ruang-hidup) | `INFERRED` once drawn | Corner bastions: five sides, cannons, watch posts, walls 3.5 to 5 m; the north-east one was rebuilt in 2022 and 2023 |
 
 Photographs were used for proportions only. None is copied into the repository or used as a texture.
 
@@ -129,6 +141,29 @@ Rows live in `src/world/landmarks/yogya/kampus-plan.js`. Footprints are OSM (`VE
 | Pura Pakualaman hall and gate | w610104457; the gate is not mapped | `OBSERVED` (gate from a 1956 photograph) | Gate position `INFERRED` on the mapped path |
 
 Not built, because the place or the footprint could not be confirmed: the UGM boulevard gate, Gedung Soegondo, the tower of the vocational school, the UIN mosque and the UAD campus 4 mosque. The main Atma Jaya campus lies east of the map.
+
+## Icons With a Shape of Their Own (25 December 2026)
+
+Builders: `ikon-sumbu.js` and `ikon-lain.js`. Footprints are OSM (`VERIFIED`) and unchanged. State of every row: rendered in the light engine and compared by eye with the listed photographs; not measured against them. In the JakSim engine, which uses the same builders, Taman Sari, Sumur Gumuling, Plengkung Gading, a corner bastion and the towers of the bank were looked at from one side; the others were not.
+
+| Building | OSM | Elevation | Open questions |
+|---|---|---|---|
+| Panggung Krapyak | w739731309 | `OBSERVED`, size `VERIFIED` (36, 37) | The inside is not built |
+| City gates (plengkung) | `YOGYA_GATES` in `yogya-plan.js` | Plengkung Gading `OBSERVED` (38); the others take its form, `INFERRED` | Differences between the gates |
+| Taman Sari: Gapura Agung, tower of the pools, Gapura Panggung, west and east gatehouses, four pavilions | w610111222, w610107730, w610107734, w610111220, w645684707, w645684704 to w645684706, w610107738 | `OBSERVED` (39); which mapped pavilion is which `INFERRED` | Rear sides; the east wall of the pools is not mapped and follows the photographs |
+| Sumur Gumuling | r8972809 | Ring of two storeys with five stairs from photographs and descriptions, heights `INFERRED` | The underground passages are not built |
+| Stadion Mandala Krida, four stands | w786144229, w786144230, w1469374138, w1230530139 | `OBSERVED` (40), heights `INFERRED` | Floodlights and rooms under the stands |
+| Pasar Beringharjo, front and porch | w610113976, w610113966 | `OBSERVED` (41) | Halls behind the front |
+| Gaok siren tower and evening stalls | w616211647 | `OBSERVED` (41), height `INFERRED` | Number of stalls |
+| Gate of Ketandan, arch of Taman Pintar | not mapped | `OBSERVED` (42), position `INFERRED` | Exact position |
+| Klenteng Fuk Ling Miau, Gondomanan | w610955982 | Front `OBSERVED` (43) | Side halls |
+| West gate of Fort Vredeburg | w372482036 | `OBSERVED` (44) | Mostly behind trees in the model |
+| Former Javasche Bank | w283720504 | Front `OBSERVED` (45) | Rear side |
+| Hotel Toegoe, closed | w293031478 | Front `OBSERVED` (46) | OSM maps a building close to its front, which hides it from the street |
+| Corner bastions | w273193684, w928792511, w1152817623, w1266063992 | `INFERRED` from text (47); no photograph was found | Shape of the turrets, height of the parapet |
+| Stone balls of Malioboro | not mapped | `OBSERVED` (42); one every 3.4 m `INFERRED` | True spacing |
+
+Not built as shapes of their own: Museum Sonobudoyo, the malls, the provincial parliament and the Jogja National Museum (`UNKNOWN`).
 
 ## Outside The Current Map
 

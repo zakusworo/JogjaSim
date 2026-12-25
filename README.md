@@ -8,11 +8,13 @@ JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNi
 
 ## Two engines
 
-JogjaSim now opens in a light engine written for this fork. It draws the whole city at full resolution on a laptop with integrated graphics. The JakSim engine is still included and has things the light one does not: disasters, sound, and finer materials and lighting.
+JogjaSim now opens in a light engine written for this fork. It draws the whole city at full resolution on a laptop with integrated graphics. Since 25 December 2026 it also has the disasters, weather, kinds of day, sound, inspector and drawing styles of the JakSim engine. The JakSim engine is still included; it has finer materials and lighting, and people with daily trips.
 
 ![The city around Tugu with the list of running buses](docs/screenshots/ringan/monitor.jpg)
 
-The light engine has a transport monitor:
+The left edge of the page is the line from Merapi through Tugu and the Kraton to the south sea: places stand in their real order, and the red mark is the camera. The top edge shows the day as a lurik cloth. Each thread is five minutes of the timetable in the colour of the busiest line; drag along it to set the clock.
+
+The transport monitor:
 
 - **Bus and train:** every Trans Jogja bus on the map, with its next stop, time to arrival, speed and delay. Click one to follow it, or ride along behind it.
 - **Stops:** the next arrivals at any stop or station.
@@ -23,6 +25,10 @@ The light engine has a transport monitor:
 | ![Following a line 11 bus with its next stops](docs/screenshots/ringan/follow-bus.jpg)<br>Following a bus | ![A camera view over a junction near Titik Nol](docs/screenshots/ringan/junction-camera.jpg)<br>Junction camera |
 
 ![Malioboro and its street lamps at night](docs/screenshots/ringan/night.jpg)
+
+![A crater at Tugu with fires around it and the count of damaged buildings](docs/screenshots/ringan/disaster.jpg)
+
+Nineteen disasters can be started, most of them at a place you click, among them the earthquake of 27 May 2006, an eruption of Merapi, meteors, a tornado and invented attacks. All damage is simulated, and one button repairs the city.
 
 These positions are not GPS. Bus lines, stops, service hours and most intervals come from OpenStreetMap, and the page computes where each bus should be. Street traffic, delays and traffic light timing are simulated, and train times are estimates, not the KAI timetable. Where OpenStreetMap has gaps in a bus line, the order of its pieces is inferred, so some lines are longer than in reality.
 
@@ -37,9 +43,19 @@ Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 Decembe
 | Memory of Chrome | 920 MB | 1,615 MB |
 | JavaScript memory | 147 MB | 562 MB |
 
-With the whole city in view the light engine draws about 32 fps. [docs/ringan.md](docs/ringan.md) explains how it works.
+With the whole city in view the light engine draws about 40 fps, and about 26 to 30 fps while a large explosion fills the picture. [docs/ringan.md](docs/ringan.md) explains how it works.
 
 ## Landmarks
+
+Buildings with a shape of their own, read from photographs that are listed in [docs/research/yogya-landmarks.md](docs/research/yogya-landmarks.md). These six are from the light engine:
+
+| | |
+|---|---|
+| ![Pools, tower and walls of Taman Sari](docs/screenshots/ringan/taman-sari.jpg)<br>Umbul Pasiraman, Taman Sari | ![The round two-storey ring of Sumur Gumuling](docs/screenshots/ringan/sumur-gumuling.jpg)<br>Sumur Gumuling, Taman Sari |
+| ![A white corner bastion with guard turrets](docs/screenshots/ringan/pojok-beteng.jpg)<br>Pojok Beteng Wetan | ![A Chinese temple with dragons on its roof](docs/screenshots/ringan/klenteng.jpg)<br>Klenteng Fuk Ling Miau, Gondomanan |
+| ![White bank front with two domed towers](docs/screenshots/ringan/bank-indonesia.jpg)<br>Former Javasche Bank | ![The oval stadium with two curved roofs](docs/screenshots/ringan/mandala-krida.jpg)<br>Stadion Mandala Krida |
+
+The rest are from the JakSim engine:
 
 | | |
 |---|---|
@@ -59,7 +75,7 @@ The pictures are from the full map (`npm run play -- --full`), except the last t
 
 ## The rest of the province
 
-In the light engine, click the green sign to open the places; in the JakSim engine, click the pin button between the Tugu button and the compass. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
+In the light engine, open the Places tab; in the JakSim engine, click the pin button between the Tugu button and the compass. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
 
 ![The Places menu open over Pantai Baron](docs/screenshots/yogya/places-menu.jpg)
 
@@ -109,7 +125,7 @@ npm run play -- --build    # bake and build first, after changing the code
 
 The first run bakes the 13 maps, which takes about a minute. `npm run dev:ringan` starts a development server at http://127.0.0.1:8099/, and `npm run build:ringan` writes a static site to `dist-ringan/`.
 
-Keys: W A S D move, Q E turn, R F zoom, T G tilt, Space pauses, L returns to live time, M opens the monitor, P opens the places, H hides the interface.
+Keys: W A S D move, Q E turn, R F zoom, T G tilt, Space pauses, L returns to live time, 1 to 6 open the tabs, M opens transport, P opens the places, I inspects, O changes the projection, C the drawing style, N turns on sound, U hides the interface, H shows help.
 
 ### The JakSim engine
 

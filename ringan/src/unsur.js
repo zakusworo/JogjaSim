@@ -4,11 +4,14 @@ export function el(tag, atr = {}, ...isi) {
   e.append(...isi.flat().filter(q => q !== null && q !== undefined)); return e;
 }
 const GAMBAR = {
-  pantau: '<path d="M5 16V7c0-2 2.5-3 7-3s7 1 7 3v9M4 16h16v2H4zM5 11h14M8 18v2M16 18v2"/><path d="M8 14h.01M16 14h.01"/>', tempat: '<path d="M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11z"/><circle cx="12" cy="10" r="2"/>', atas: '<path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8"/>', bantuan: '<path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2.2M12 17.5h.01"/>',
-  tutup: '<path d="M6 6l12 12M18 6L6 18"/>', jeda: '<path d="M8.5 6v12M15.5 6v12"/>', main: '<path d="M8 5.5l10 6.5-10 6.5z"/>', cerah: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
-  berawan: '<path d="M7 18a4 4 0 0 1 .4-8A5.5 5.5 0 0 1 18 11.5a3.3 3.3 0 0 1-.5 6.5z"/>', hujan: '<path d="M7 14a4 4 0 0 1 .4-8A5.5 5.5 0 0 1 18 7.5a3.3 3.3 0 0 1-.5 6.5zM8 17l-1 3M12.5 17l-1 3M17 17l-1 3"/>', kamera: '<path d="M4 8l11-3 2 6-11 3zM17 8l3-1M8 14v6M5 20h6"/>',
+  tutup: '<path d="M6 6l12 12M18 6L6 18"/>', jeda: '<path d="M8 6v12M16 6v12" stroke-width="3"/>', main: '<path d="M8 5v14l11-7z" fill="currentColor"/>',
+  kiri: '<path d="M19 18a7 7 0 1 0-13-5M6 6v7h7"/>', kanan: '<path d="M5 18a7 7 0 1 1 13-5M18 6v7h-7"/>', dekat: '<path d="M12 5v14M5 12h14"/>', jauh: '<path d="M5 12h14"/>', atas: '<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>', kamera: '<path d="M3 8h12v9H3zM15 11l6-3v9l-6-3"/>',
 };
 export const ikon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = GAMBAR[n]; return s; };
+export const tombol = (atr, ...isi) => el('button', { type: 'button', ...atr, class: `tekan ${atr.class || ''}`.trim() }, ...isi);
+/** A row of native radio buttons that look like keys. `opsi` lists [value, text]. */
+export function pilihan(nama, opsi, kini, ubah) { return el('div', { class: 'pilihan' }, opsi.map(([v, t]) => { const i = el('input', { type: 'radio', name: nama, value: v, onchange: () => ubah(v) }); i.checked = v === kini; return el('label', {}, i, el('span', { class: 'tekan', teks: t })); })); }
+export function saklar(teks, ket, nyala, ubah, atr = {}) { const i = el('input', { type: 'checkbox', ...atr, onchange: () => ubah(i.checked) }); i.checked = nyala; return el('label', { class: 'saklar' }, i, el('span', {}, teks, ket ? el('small', { teks: ket }) : null)); }
 /** Writes only what changed, so a list can be refreshed every second without losing focus or selection. */
 export const tulis = (e, t) => { t = String(t); if (e.textContent !== t) e.textContent = t; };
 export function daftar(wadah, data, kunci, buat, isi) {
@@ -16,6 +19,6 @@ export function daftar(wadah, data, kunci, buat, isi) {
   for (const d of data) { const k = kunci(d); if (ada.has(k)) continue; ada.add(k); let r = lama.get(k); if (!r) lama.set(k, r = buat(d)); r._d = d; isi(r, d); if (r !== at) wadah.insertBefore(r, at); else at = at.nextSibling; }
   for (const [k, r] of lama) if (!ada.has(k)) { r.remove(); lama.delete(k); }
 }
-/** Black or white text, whichever reads better on a colour. */
-export function kontras(hex) { const n = parseInt(hex.slice(1), 16), f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, l = 0.2126 * f(n >> 16 & 255) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255); return l > 0.3 ? '#14201a' : '#ffffff'; }
+/** Dark or white text, whichever has more contrast with a colour. */
+export function kontras(hex) { const n = parseInt(hex.slice(1), 16), f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, l = 0.2126 * f(n >> 16 & 255) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255); return 1.05 / (l + 0.05) > (l + 0.05) / 0.0585 ? '#ffffff' : '#11152f'; }
 export const warnaKode = hex => `--w:${hex};--t:${kontras(hex)}`;

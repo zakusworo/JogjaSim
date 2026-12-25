@@ -1,0 +1,32 @@
+/**
+ * Sound of the city. Recordings are listed with authors and licences in public/audio/CREDITS.md; engines, insects, the
+ * gamelan near the Kraton and explosions are synthesised here. Nothing is loaded before the visitor turns the sound on.
+ */
+const REKAMAN = { pasar: 'reg_market.mp3', jalan: 'reg_street_indo.mp3', hujan: 'rain_light.mp3', badai: 'rain_storm.mp3', burung: 'reg_park_birds.mp3', kereta: 'train_rail_indo.mp3', heli: 'heli_light.mp3' }, GUNTUR = ['thunder_0.mp3', 'thunder_1.mp3', 'thunder_2.mp3', 'thunder_3.mp3', 'thunder_4.mp3'];
+const SLENDRO = [146.8, 168.5, 194.2, 223.1, 256.4, 293.7]; // one common tuning; every gamelan set has its own
+
+export class Suara {
+  constructor(app) { this.app = app; this.on = false; this.buf = new Map(); this.lapis = {}; this.gagal = 0; this.gong = 0; }
+  async nyala(v) {
+    this.on = v; if (!v) { this.utama?.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => { if (!this.on) this.c?.suspend(); }, 700); return; }
+    if (!this.c) { const c = this.c = new AudioContext(); this.utama = c.createGain(); this.utama.gain.value = 0; const k = c.createDynamicsCompressor(); this.utama.connect(k).connect(c.destination); const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.06; d[i] = b * 3; } this.desau = n; this.jangkrik(); }
+    await this.c.resume(); this.utama.gain.setTargetAtTime(0.8, this.c.currentTime, 0.4);
+  }
+  muat(f) { if (!this.buf.has(f)) this.buf.set(f, fetch(`./audio/${f}`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); }).then(a => this.c.decodeAudioData(a)).catch(e => { this.gagal++; console.warn(e.message); return null; })); return this.buf.get(f); }
+  /** Keeps a looping recording at a volume; it is fetched when first heard. */
+  lapisan(k, v) { let l = this.lapis[k]; if (!l) { if (v < 0.01) return; l = this.lapis[k] = { g: this.c.createGain() }; l.g.gain.value = 0; l.g.connect(this.utama); this.muat(REKAMAN[k]).then(b => { if (!b) return; const s = this.c.createBufferSource(); s.buffer = b; s.loop = true; s.connect(l.g); s.start(0, Math.random() * b.duration); }); } l.g.gain.setTargetAtTime(v, this.c.currentTime, 0.5); }
+  jangkrik() { const c = this.c, o = c.createOscillator(), m = c.createOscillator(), g = c.createGain(), h = c.createGain(); o.frequency.value = 4300; m.type = 'square'; m.frequency.value = 17; h.gain.value = 0.5; m.connect(h).connect(g.gain); g.gain.value = 0.5; this.serangga = c.createGain(); this.serangga.gain.value = 0; o.connect(g).connect(this.serangga).connect(this.utama); o.start(); m.start(); }
+  /** Sets the mix for the place, the height of the camera, the hour and the weather. */
+  segar() {
+    if (!this.on || !this.c) return; const { K, detik, armada, cuacaKini } = this.app, n = K.now, h = detik / 3600, dekat = Math.max(0, 1 - n.d / 2600), t = this.c.currentTime, kota = this.app.peta.map === 'kota', d = (x, z, r) => Math.max(0, 1 - Math.hypot(n.x - x, n.z - z) / r), malam = h < 5 || h > 18.3 ? 1 : 0, ramai = Math.min(1, this.app.lalin.A.length / 240);
+    this.lapisan('pasar', kota && h > 7 && h < 23 ? 0.6 * dekat * Math.max(d(5300, 1300, 700), d(5470, 1740, 260)) : 0); this.lapisan('jalan', 0.42 * dekat * ramai); this.lapisan('burung', malam ? 0 : 0.28 * dekat * (1 - ramai)); this.lapisan('hujan', cuacaKini === 'hujan' ? 0.5 : 0); this.lapisan('badai', cuacaKini === 'badai' ? 0.7 : 0); this.serangga.gain.setTargetAtTime(malam * dekat * 0.012 * (1 - ramai * 0.7), t, 0.6);
+    let ka = 0; for (const b of armada.ka) if (b.dalam && b.v > 1) ka = Math.max(ka, 1 - Math.hypot(b.x - n.x, b.z - n.z) / 380); this.lapisan('kereta', Math.max(0, ka) * dekat * 0.6); const he = this.app.udara?.heli, hd = he?.on ? Math.max(0, 1 - Math.hypot(he.x - n.x, he.z - n.z) / 1500) : 0; this.lapisan('heli', hd * 0.45);
+    if (kota && !malam && t > this.gong) { const g = d(5105, 2620, 420) * dekat; if (g > 0.15) this.gamelan(g * 0.09); this.gong = t + 3.2; }
+  }
+  nada(f, t, v, lama = 1.6) { const c = this.c; for (const [m, a] of [[1, 1], [2.76, 0.32], [5.4, 0.12]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + 0.006); g.gain.exponentialRampToValueAtTime(1e-4, t + lama / m ** 0.6); o.connect(g).connect(this.utama); o.start(t); o.stop(t + lama); } }
+  gamelan(v) { const t = this.c.currentTime + 0.05, p = [2, 1, 2, 5, 3, 5, 2, 1].map((n, i) => (i + Math.floor(t / 3.2) * 3) % 5 ? n : (n + 2) % 6); p.forEach((n, i) => this.nada(SLENDRO[n] * 2, t + i * 0.4, v * (i % 4 === 3 ? 1.3 : 0.8))); if (Math.floor(t / 3.2) % 4 === 0) this.nada(62, t, v * 3, 4.5); }
+  /** Filtered noise with a decay: blasts, footfalls, falling walls. */
+  ledak(x, z, kuat = 1, lama = 2.5, f = 220) { if (!this.on || !this.c) return; const n = this.app.K.now, d = Math.hypot(x - n.x, z - n.z) + n.d * 0.6, v = kuat / (1 + d / 700), t = this.c.currentTime + Math.min(6, d / 900); if (v < 0.02) return; const s = this.c.createBufferSource(), q = this.c.createBiquadFilter(), g = this.c.createGain(); s.buffer = this.desau; s.loop = true; q.type = 'lowpass'; q.frequency.setValueAtTime(f * 5, t); q.frequency.exponentialRampToValueAtTime(Math.max(40, f * 0.4), t + lama); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(Math.min(1.6, v), t + 0.03); g.gain.exponentialRampToValueAtTime(1e-3, t + lama); s.connect(q).connect(g).connect(this.utama); s.start(t, Math.random()); s.stop(t + lama + 0.1); }
+  dengung(f0, f1, lama, v = 0.2) { if (!this.on || !this.c) return; const t = this.c.currentTime, o = this.c.createOscillator(), g = this.c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + lama); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + lama * 0.3); g.gain.exponentialRampToValueAtTime(1e-3, t + lama); const q = this.c.createBiquadFilter(); q.frequency.value = 900; o.connect(q).connect(g).connect(this.utama); o.start(t); o.stop(t + lama); }
+  async guntur(jeda, v = 1) { if (!this.on || !this.c) return; const b = await this.muat(GUNTUR[Math.floor(Math.random() * 5)]); if (!b) return; const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(this.utama); s.start(this.c.currentTime + jeda); }
+}

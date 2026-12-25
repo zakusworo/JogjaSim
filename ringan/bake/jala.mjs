@@ -7,7 +7,7 @@
  *   uint8 r, g, b   sRGB colour;  uint8 ao  255 = open to the sky
  *   uint8 kind      JENIS;  uint8 h  top height * 2 or road width * 10;  uint8 seed;  uint8 v  0..255 across a road
  */
-export const JENIS = { polos: 0, rumah: 1, ruko: 2, kantor: 3, genteng: 4, seng: 5, dak: 6, aspal: 7, tanah: 8, air: 9, trotoar: 10, rel: 11, kaca: 12, lampu: 13, tajuk: 14, marka: 15, pasir: 16, laut: 17, ombak: 18 };
+export const JENIS = { polos: 0, rumah: 1, ruko: 2, kantor: 3, genteng: 4, seng: 5, dak: 6, aspal: 7, tanah: 8, air: 9, trotoar: 10, rel: 11, kaca: 12, lampu: 13, tajuk: 14, marka: 15, pasir: 16, laut: 17, ombak: 18, lapuk: 20 };
 export const SKALA = 40; // int16 steps per metre
 const LIMIT = 65000;
 

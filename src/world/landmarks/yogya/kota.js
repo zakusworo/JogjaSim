@@ -6,8 +6,6 @@ export const YOGYA_KOTA = {
   r6264058: { n: 'Gedung BNI 1946', h: 23, t: 'bank', build: 'office', eave: 14.5, floors: 3, ribs: 3.5, roofTone: 0x5e2a24, rise: 4.6,
     towers: [{ at: [5164, 2056.4], w: 8, d: 8, top: 18.6, roof: 4.4 }], corner: true },
   w283720477: { n: 'Kantor Pos Besar Yogyakarta', h: 17, t: 'post_office', build: 'office', eave: 10.6, floors: 2, bay: 4.2, arch: true, band: 'orange', roofTone: 0x2c2c30, rise: 6.2 },
-  w283720504: { n: 'De Javasche Bank (Museum Bank Indonesia Yogyakarta)', h: 23, t: 'museum', build: 'office', eave: 12.4, floors: 2, bay: 3.6, arch: true, roofTone: 0x6e5a50, rise: 8.4,
-    domes: [[5267.8, 2078.4], [5287.2, 2081.2]] },
   r2617237: { n: 'Balairung · Kantor Pusat Universitas Gadjah Mada', h: 18, t: 'university', build: 'balairung', eave: 13.2, front: [[6641, -1626.5], [6764.5, -1590]], roofTone: 0x6e2f28 },
   w611384681: { n: 'Gapura Masjid Gedhe Kauman', h: 8.2, t: 'city_gate', build: 'gapura' },
   w610990852: { n: 'Pulo Kenanga (Taman Sari)', h: 10.5, t: 'ruins', build: 'ruin' },
@@ -51,18 +49,6 @@ function office(ctx, { M, put, frame, wallBox }, b, p) {
     put(M.dark, box(fr, 0, -t.d / 2 - 0.02, 5.6, 1.7, t.top - 8.8, 0.12), fid);
     put(M.dark, box(fr, 0, -t.d / 2 - 0.02, 0.4, 2.6, 3.3, 0.14), fid);
     LMK.putC(ctx.stallLM, ctx.hip(fr, -t.w / 2 - 0.7, t.w / 2 + 0.7, -t.d / 2 - 0.7, t.d / 2 + 0.7, t.top, t.top + t.roof), fid, p.roofTone);
-  }
-  for (const [x, z] of p.domes || []) {
-    const fr = frame(x, z, fr0.ry || Math.atan2(o.u[1], o.u[0])), y = p.eave + 0.4;
-    put(M.white, box(fr, 0, 0, -0.15, 6.2, y + 0.15, 6.2), fid);
-    put(M.white, box(fr, 0, 0, y, 5, 3.6, 5), fid);
-    for (let k = 0; k < 4; k++) { const f = frame(x, z, (fr0.ry || 0) + k * Math.PI / 2); for (const v of [-1.1, 0, 1.1]) put(M.dark, box(f, 2.5, v, y + 0.9, 0.12, 1.9, 0.7), fid); }
-    put(M.white, box(fr, 0, 0, y + 3.6, 5.6, 0.4, 5.6), fid);
-    for (let i = 0; i < 7; i++) { // dome in rings
-      const a = i / 7 * Math.PI / 2, c = (i + 1) / 7 * Math.PI / 2, R = 2.5;
-      put(M.stone, cyl(x, z, y + 4 + Math.sin(a) * R * 1.05, (Math.sin(c) - Math.sin(a)) * R * 1.05, Math.cos(a) * R, Math.max(0.05, Math.cos(c) * R), 14), fid);
-    }
-    put(M.dark, cyl(x, z, y + 6.5, 1.5, 0.12, 0.03, 6), fid);
   }
   FT[fid].top = p.h + 1;
 }

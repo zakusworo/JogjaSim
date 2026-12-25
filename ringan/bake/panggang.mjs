@@ -19,11 +19,11 @@ const { YOGYA_MAPS, mapXZ } = await import(new URL('src/data/yogya-maps.js', roo
 const get = k => data.find(r => r.k === k), hash = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }, y = (x, z) => ctx.relief ? Math.max(0, ctx.relief.y(x, z)) : 0;
 if (R.failed.length || R.buruk.length) { console.error(R.failed, R.buruk); process.exit(1); }
 
-// ---- tiles ----
+// tiles
 const TILE = 500, tiles = new Map(), LAYER = ['bangunan', 'tengara', 'kecil'];
 const tile = (x, z) => { const i = Math.floor((Math.min(X1, Math.max(X0, x)) - X0) / TILE), j = Math.floor((Math.min(Z1, Math.max(Z0, z)) - Z0) / TILE), k = `${i}_${j}`; let t = tiles.get(k); if (!t) { const ox = X0 + (i + 0.5) * TILE, oz = Z0 + (j + 0.5) * TILE; tiles.set(k, t = { i, j, ox, oz, tanam: new Map() }); for (const l of LAYER) t[l] = new Jala(ox, oz); } return t; };
 
-// ---- roads: heights of flyovers, joints ----
+// roads: heights of flyovers, joints
 const MOBIL = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)/, UTAMA = /^(motorway|trunk|primary|secondary|tertiary)/, KECIL = /^(footway|path|steps|cycleway|pedestrian|track)/;
 const roads = data.filter(r => r.k === 'r' && r.p.length > 3).map(r => ({ c: r.c || 'service', w: Math.max(1.4, r.w || 4), ln: r.ln || 0, o: r.o || 0, n: r.n || '', br: r.ly > 0 && !r.tl, tl: !!r.tl, q: r.p, p: pts2(r.p), id: r.id }));
 const K = (a, b) => a * 65536 + b, simpul = new Map();
@@ -42,7 +42,7 @@ for (const r of roads) for (let i = 0; i < r.q.length; i += 2) { const k = K(r.q
 }
 for (const r of roads) { r.h = []; for (let i = 0; i < r.q.length; i += 2) { const v = simpul.get(K(r.q[i], r.q[i + 1])).y; r.h.push(v < 0.35 || !UTAMA.test(r.c) ? 0 : v); } r.up = r.h.some(v => v > 0); }
 
-// ---- flat ground, painted in this order ----
+// flat ground, painted in this order
 const URUT = ['lahan', 'taman', 'air', 'jalur', 'gang', 'jalan', 'rel', 'marka'], CELL = 1500, flat = URUT.map(() => new Map());
 const F = (layer, x, z) => { const m = flat[URUT.indexOf(layer)], i = Math.floor((x - X0) / CELL), j = Math.floor((z - Z0) / CELL), k = `${i}_${j}`; if (!m.has(k)) m.set(k, new Jala(X0 + (i + 0.5) * CELL, Z0 + (j + 0.5) * CELL)); return m.get(k); };
 const LU = { 1: 0x98907c, 2: 0x9a927e, 3: 0x96957c, 4: 0xa19a8c, 5: 0xa39d92, 6: 0x929676, 7: 0x7b8454, 8: 0x99958c, 9: 0x9b9483 };
@@ -81,7 +81,7 @@ function layang(r) {
 for (const r of roads) if (r.br && !r.up && r.w >= 3.5) r.p.forEach((q, i) => { if (!i) return; const a = r.p[i - 1], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 3) return; const ux = (q[0] - a[0]) / l, uz = (q[1] - a[1]) / l; for (const s of [-1, 1]) balok(tile(...q).kecil, (a[0] + q[0]) / 2 - uz * s * (r.w / 2 + 0.5), 0, (a[1] + q[1]) / 2 + ux * s * (r.w / 2 + 0.5), l / 2, 0.95, 0.12, ux, uz, rgb(0xd9d5c8)); });
 for (const q of get('xw')?.d || []) { const p = pts2(q), a = p[0], b = p.at(-1), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 3 && l < 40) pita(F('marka', ...a), [a, b], 2.6, 0, rgb(0xe9e7df), JENIS.marka); }
 
-// ---- railway ----
+// railway
 const relY = x => (rel ? rel.yogyaRailY(x) : 0), rails = data.filter(r => r.k === 'l' && r.p.length > 3).map(r => ({ p: pts2(r.p), n: r.n || '' }));
 for (const { p } of rails) {
   const q = []; p.forEach((b, i) => { if (i) { const a = p[i - 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 15); for (let k = 1; k <= n; k++) q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } else q.push(b); });
@@ -92,45 +92,52 @@ if (KOTA) { // overhead line of the Commuter Line, east of Tugu
   const m = rails.filter(r => r.p[0][0] > 4860 && r.p.at(-1)[0] > 4860), seen = new Kisi(30); for (const { p } of m) { let left = 10; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; for (; left < l; left += 48) { const x = a[0] + ux * left - uz * 2.7, z = a[1] + uz * left + ux * 2.7; if (seen.at(x, z).some(q => Math.hypot(q[0] - x, q[1] - z) < 22) || R.roadNear(x, z, 0) || ctx.inBld(x, z)) continue; seen.add([x, z], x - 24, z - 24, x + 24, z + 24); const J = tile(x, z).kecil, g = relY(x); balok(J, x, g, z, 0.13, 7.2, 0.13, ux, uz, rgb(0x8f9593)); balok(J, x + uz * 1.4, g + 6.1, z - ux * 1.4, 0.05, 0.1, 1.5, ux, uz, rgb(0x8f9593)); } left -= l; } }
 }
 
-// ---- buildings ----
-const major = dekat(roads.filter(r => UTAMA.test(r.c)).map(r => ({ p: r.p, w: r.w }))), nama = [], shade = { s: 2.5 }; shade.w = Math.ceil((X1 - X0) / shade.s); shade.h = Math.ceil((Z1 - Z0) / shade.s); const occ = new Float32Array(shade.w * shade.h);
+// buildings
+const major = dekat(roads.filter(r => UTAMA.test(r.c)).map(r => ({ p: r.p, w: r.w }))), nama = [], rumah = [], shade = { s: 2.5 }; shade.w = Math.ceil((X1 - X0) / shade.s); shade.h = Math.ceil((Z1 - Z0) / shade.s); const occ = new Float32Array(shade.w * shade.h);
 const isi = (ring, v) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of ring) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } const s = shade.s; for (let j = Math.max(0, Math.floor((b - Z0) / s)); j <= Math.min(shade.h - 1, (d - Z0) / s); j++) for (let i = Math.max(0, Math.floor((a - X0) / s)); i <= Math.min(shade.w - 1, (c - X0) / s); i++) if (dalam(X0 + (i + 0.5) * s, Z0 + (j + 0.5) * s, ring)) occ[j * shade.w + i] = Math.max(occ[j * shade.w + i], v); };
 const JELAS = /university|college|hospital|hotel|mosque|church|cathedral|temple|museum|mall|marketplace|stadium|government|station|palace|department_store|theatre|library|city_gate|school|supermarket|bank|police/; let nb = 0;
 for (const r of data) {
   if (r.k !== 'b' && r.k !== 'p') continue; const rg = r.r.map(pts2), o0 = rg[0]; if (o0.length < 3) continue; const [cx, cz] = ctx.centroid(o0), id = r.id || `${o0[0]}`; if (cx < X0 || cx > X1 || cz < Z0 || cz > Z1) continue; if (r.k === 'b') isi(o0, 1);
   const own = R.curated.has(id), T = tile(cx, cz); let o = kotak(o0); if (!o) continue;
   if (!own) { const near = major(o.x + o.uz * (o.W + 1), o.z - o.ux * (o.W + 1), 7) || major(o.x - o.uz * (o.W + 1), o.z + o.ux * (o.W + 1), 7) || major(o.x + o.ux * (o.L + 1), o.z + o.uz * (o.L + 1), 7) || major(o.x - o.ux * (o.L + 1), o.z - o.uz * (o.L + 1), 7); const v = bangunan(T.bangunan, T.kecil, { ...r, lv: r.fl || (r.hs > 0) }, rg, hash(id), near); if (!v) continue; o = v; nb++; } else o.h = R.FT.find(f => f.rec?.id === id)?.rec.h || r.h;
+  { const h = Math.max(2.5, o.h || r.h || 4), q = (v, m) => Math.max(0, Math.min(m, Math.round(v))); rumah.push([q((o.x - X0) * 5, 65535), q((o.z - Z0) * 5, 65535), q(o.L * 10, 65535), q(o.W * 10, 65535), Math.round(Math.atan2(o.uz, o.ux) * 10000), q(h * 2, 255), (own ? 3 : h >= 12 ? 2 : r.fl || r.hs > 0 ? 1 : 0) | (own ? 0 : 1 + (hash(id) & 255) % 63) << 2]); } // half sizes and height of every building, its kind and the code its vertices carry; for damage and for the inspector
   const f = own && KOTA ? (await import(new URL('src/world/landmarks/yogya/yogya-plan.js', root).href)).YOGYA_CURATION[id] : null, n = f?.n || r.n; if (n) nama.push([n, f?.t || r.t || '', Math.round(o.x * 10) / 10, Math.round(o.z * 10) / 10, Math.round(o.L * 10) / 10, Math.round(o.W * 10) / 10, Math.round(Math.atan2(o.uz, o.ux) * 1000) / 1000, Math.round((o.h || r.h) * 10) / 10, own ? 1 : JELAS.test(r.t || '') ? 2 : 3]);
 }
 for (const b of get('bar')?.d || []) { const p = pts2(b.p), h = b.h || (b.k === 'fence' ? 1.4 : 2.1); for (let i = 1; i < p.length; i++) { const a = p[i - 1], q = p[i], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l > 0.4 && !R.used.has(b.id)) balok(tile(...q).kecil, (a[0] + q[0]) / 2, 0, (a[1] + q[1]) / 2, l / 2, h, 0.13, (q[0] - a[0]) / l, (q[1] - a[1]) / l, rgb(b.k === 'hedge' ? 0x55753a : 0xdcd3bd)); } }
 
-// ---- landmarks ----
+// landmarks
 let nt = 0;
 for (const s of R.solids) { const { p, c, kind } = s; for (let i = 0; i < p.length; i += 9) { const T = tile((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3), J = T.tengara; J.room(3); const v = [0, 3, 6].map(k => J.weld(p[i + k], p[i + k + 1], p[i + k + 2], [c[i + k], c[i + k + 1], c[i + k + 2]], kind)); J.tri(...v); nt++; } }
 
-// ---- plants and other shared shapes ----
+// plants and other shared shapes
 const shapes = new Map(), shapeId = (name, geo) => { if (!shapes.has(name)) shapes.set(name, { id: shapes.size, geo }); return shapes.get(name).id; }; let np = 0;
 const { TUMBUHAN } = await import(new URL('src/world/landmarks/yogya/tetumbuhan.js', root).href);
 const taruh = (name, geo, x, yy, z, ry, s, c) => { const T = tile(x, z), id = shapeId(name, geo); if (!T.tanam.has(id)) T.tanam.set(id, []); T.tanam.get(id).push(x - T.ox, yy, z - T.oz, ry, s, c[0], c[1], c[2]); np++; };
 for (const g of R.still) for (const r of g.rows) taruh(g.name, g.geo, ...r.slice(0, 5), r.slice(5));
 const bibit = new Map(), pohon = (name, x, z, s, k) => { if (!bibit.has(name)) bibit.set(name, TUMBUHAN[name]()); const g = 0.6 + acak(k) * 0.3; taruh(name, bibit.get(name), x, y(x, z) - 0.05, z, acak(k + 5) * 6.28, s, [g, g * (0.95 + acak(k + 9) * 0.12), g * 0.92]); const i = Math.floor((x - X0) / shade.s), j = Math.floor((z - Z0) / shade.s); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (i + a >= 0 && j + b >= 0 && i + a < shade.w && j + b < shade.h) occ[(j + b) * shade.w + i + a] = Math.max(occ[(j + b) * shade.w + i + a], a || b ? 0.35 : 0.6); };
 const bebas = (x, z, m = 1.2) => x > X0 + 4 && x < X1 - 4 && z > Z0 + 4 && z < Z1 - 4 && !ctx.inBld(x, z) && !ctx.inBld(x + 1.4, z) && !ctx.inBld(x - 1.4, z) && !ctx.inBld(x, z + 1.4) && !ctx.inBld(x, z - 1.4) && !R.roadNear(x, z, m) && !ctx.isInOpenWater(x, z);
+for (const [x, z, jenis, s] of R.extraTrees) pohon(TUMBUHAN[jenis] ? jenis : 'pohon', x, z, s || 1, Math.round(x + z)); // trees that a landmark builder places itself
 const relNear = dekat(rails.map(r => ({ p: r.p, w: 5 }))), hiasan = new Kisi(4); for (const s of R.solids) if (!/diy:(relief|sand|lanes)/.test(s.name)) for (let i = 0; i < s.p.length; i += 9) if (s.p[i + 1] < 6) hiasan.m.set(hiasan.key(s.p[i], s.p[i + 2]), [1]);
 const tapak = (YOGYA_MAPS[map].tapak || []).map(([lon, lat, r]) => [...mapXZ(map, lon, lat), r]), pasir = (ctx.DIY.beach || []).map(b => pts2(b.r)), situs = (ctx.DIY.situs || []).map(b => pts2(b.r)[0]);
+// Invented trees keep away from the fronts of the icons, from sports fields and from the open squares
+const { BERSIH } = KOTA ? await import(new URL('src/world/landmarks/yogya/ikon-sumbu.js', root).href) : { BERSIH: [] }, { IKON } = KOTA ? await import(new URL('src/world/landmarks/yogya/yogya-plan.js', root).href) : { IKON: [] }, ikon = new Kisi(40), lapang = areas.filter(a => /^(pi|sq)$/.test(a.t)).map(a => a.p[0]);
+for (const id of IKON) { const b = R.byId.get(id); if (b) { const X = b.ring.map(q => q[0]), Z = b.ring.map(q => q[1]); ikon.add(b.ring, Math.min(...X) - 12, Math.min(...Z) - 12, Math.max(...X) + 12, Math.max(...Z) + 12); } }
+const jarakRing = (x, z, r) => { let m = 1e9; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz || 1))); m = Math.min(m, Math.hypot(a[0] + ux * t - x, a[1] + uz * t - z)); } return m; };
+const terbuka = (x, z) => !ikon.at(x, z).some(r => jarakRing(x, z, r) < 11) && !BERSIH.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]) && !lapang.some(q => dalam(x, z, q));
 const kosong = (x, z, m) => bebas(x, z, m) && !relNear(x, z, 2) && !hiasan.at(x, z).length && !tapak.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]) && !pasir.some(q => dalam(x, z, q)) && !situs.some(q => Math.hypot(q[0] - x, q[1] - z) < 22); let k = 1;
-for (const d = get('trees')?.d || []; k * 4 <= d.length; k++) { const [a, b, t, s] = d.slice(k * 4 - 4, k * 4), x = a * meta.q, z = b * meta.q; if (kosong(x, z, 0.4)) pohon('pohon', x, z, 0.85 + s * 0.22 + acak(k) * 0.2, k); }
+for (const d = get('trees')?.d || []; k * 4 <= d.length; k++) { const [a, b, t, s] = d.slice(k * 4 - 4, k * 4), x = a * meta.q, z = b * meta.q; if (kosong(x, z, 0.4) && !BERSIH.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2])) pohon('pohon', x, z, 0.85 + s * 0.22 + acak(k) * 0.2, k); }
 if (KOTA || /monjali|kalasan|prambanan|glagah|parangtritis|merapi|imogiri|sermo/.test(map)) {
-  for (const r of roads) if (r.main && !r.up) { let left = 6 + acak(hash(r.id)) * 14; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; left < l; left += 15 + acak(k) * 12) for (const s of [-1, 1]) { k++; if (acak(k * 7) < 0.42) continue; const x = a[0] + (b[0] - a[0]) * left / l - (b[1] - a[1]) / l * s * (r.w / 2 + 2.1), z = a[1] + (b[1] - a[1]) * left / l + (b[0] - a[0]) / l * s * (r.w / 2 + 2.1); if (kosong(x, z, 0.7)) pohon('pohon', x, z, 0.75 + acak(k * 3) * 0.55, k); } left -= l; } }
-  for (const { t, p } of areas) if (/^(pk|gr|fo|gd|rg|sc)$/.test(t)) { const r = p[0], A = Math.abs(luas(r)), X = r.map(q => q[0]), Z = r.map(q => q[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Z), d = Math.max(...Z), n = Math.min(900, A / ({ fo: 70, pk: 190, gd: 170, gr: 420, rg: 600, sc: 520 })[t]); for (let i = 0, m = 0; m < n && i < n * 4; i++) { k++; const x = a + acak(k * 11) * (b - a), z = c + acak(k * 13) * (d - c); if (!dalam(x, z, r)) continue; m++; if (kosong(x, z, 1) && !(ctx.relief && y(x, z) > 0.5)) pohon(acak(k * 17) < 0.8 ? 'pohon' : 'semak', x, z, 0.75 + acak(k * 3) * 0.65, k); } }
+  for (const r of roads) if (r.main && !r.up) { let left = 6 + acak(hash(r.id)) * 14; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (; left < l; left += 15 + acak(k) * 12) for (const s of [-1, 1]) { k++; if (acak(k * 7) < 0.42) continue; const x = a[0] + (b[0] - a[0]) * left / l - (b[1] - a[1]) / l * s * (r.w / 2 + 2.1), z = a[1] + (b[1] - a[1]) * left / l + (b[0] - a[0]) / l * s * (r.w / 2 + 2.1); if (kosong(x, z, 0.7) && terbuka(x, z)) pohon('pohon', x, z, 0.75 + acak(k * 3) * 0.55, k); } left -= l; } }
+  for (const { t, p } of areas) if (/^(pk|gr|fo|gd|rg|sc)$/.test(t)) { const r = p[0], A = Math.abs(luas(r)), X = r.map(q => q[0]), Z = r.map(q => q[1]), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Z), d = Math.max(...Z), n = Math.min(900, A / ({ fo: 70, pk: 190, gd: 170, gr: 420, rg: 600, sc: 520 })[t]); for (let i = 0, m = 0; m < n && i < n * 4; i++) { k++; const x = a + acak(k * 11) * (b - a), z = c + acak(k * 13) * (d - c); if (!dalam(x, z, r)) continue; m++; if (kosong(x, z, 1) && terbuka(x, z) && !(ctx.relief && y(x, z) > 0.5)) pohon(acak(k * 17) < 0.8 ? 'pohon' : 'semak', x, z, 0.75 + acak(k * 3) * 0.65, k); } }
   const luasPeta = (X1 - X0) * (Z1 - Z0), want = Math.min(52000, luasPeta / (KOTA ? 620 : 520)); // yards and empty lots
-  for (let i = 0, m = 0; m < want && i < want * 5; i++) { k++; const x = X0 + acak(k * 19) * (X1 - X0), z = Z0 + acak(k * 23) * (Z1 - Z0); if (!kosong(x, z, 0.6) || (ctx.relief && y(x, z) > 0.4)) continue; if (laut && dalam(x, z, laut)) continue; m++; const q = acak(k * 29); pohon(q < 0.58 ? 'pohon' : q < 0.72 ? 'kelapa' : 'semak', x, z, 0.6 + acak(k * 3) * 0.6, k); }
+  for (let i = 0, m = 0; m < want && i < want * 5; i++) { k++; const x = X0 + acak(k * 19) * (X1 - X0), z = Z0 + acak(k * 23) * (Z1 - Z0); if (!kosong(x, z, 0.6) || !terbuka(x, z) || (ctx.relief && y(x, z) > 0.4)) continue; if (laut && dalam(x, z, laut)) continue; m++; const q = acak(k * 29); pohon(q < 0.58 ? 'pohon' : q < 0.72 ? 'kelapa' : 'semak', x, z, 0.6 + acak(k * 3) * 0.6, k); }
 }
 console.log(`solids: ${nb} buildings, ${nt} landmark triangles, ${np} placed shapes, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 
-// ---- ground shade: how built-up each spot is, blurred ----
+// ground shade: how built-up each spot is, blurred
 { const { w, h } = shade, tmp = new Float32Array(w * h); for (let pass = 0; pass < 2; pass++) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0, n = 0; for (let a = -1; a <= 1; a++) { const q = i + a; if (q >= 0 && q < w) { s += occ[j * w + q]; n++; } } tmp[j * w + i] = s / n; } for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0, n = 0; for (let a = -1; a <= 1; a++) { const q = j + a; if (q >= 0 && q < h) { s += tmp[q * w + i]; n++; } } occ[j * w + i] = s / n; } } shade.d = Uint8Array.from(occ, v => Math.round(255 * (1 - Math.min(1, v)) / 8) * 8 > 255 ? 255 : Math.round(255 * (1 - Math.min(1, v)) / 8) * 8); }
 
-// ---- write ----
+// write
 const out = new URL(`ringan/public/peta/${map}/`, root); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }); let total = 0, gpu = 0, tri = 0;
 const simpan = (name, buf) => { const z = gzipSync(buf, { level: 7 }); writeFileSync(new URL(name, out), z); total += z.length; return z.length; };
 const chunks = (list, buf) => list.map(c => { gpu += c.vb.length + c.ib.length; tri += c.ni / 3; buf.push(c.vb, c.ib); return { s: c.scale, n: c.n, i: c.ni, b: buf.length - 2, k: c.box.map(q => Math.round(q * 100) / 100) }; });
@@ -145,6 +152,8 @@ const list = []; for (const [key, T] of tiles) {
   for (const [name, { id, geo }] of shapes) { const J = new Jala(0, 0), a = geo.attributes.position.array, c = geo.attributes.color, k = c && c.array instanceof Uint8Array ? 1 / 255 : 1, ix = geo.index?.array, n = ix ? ix.length : a.length / 3, plant = !!TUMBUHAN[name], lin = v => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)); for (let i = 0; i < n; i += 3) J.tri(...[0, 1, 2].map(q => { const v = ix ? ix[i + q] : i + q; return J.weld(a[v * 3], a[v * 3 + 1], a[v * 3 + 2], c ? [0, 1, 2].map(e => lin(c.array[v * c.itemSize + e] * k)) : [200, 200, 200], plant ? JENIS.tajuk : JENIS.polos); })); bentuk[id] = { n: name, c: chunks(J.finish(), buf), t: plant ? 1 : 0 }; }
   simpan('bentuk.bin.gz', pack({ bentuk, jejak }, buf));
 }
+
+{ const v = new DataView(new ArrayBuffer(rumah.length * 12)); rumah.forEach((r, i) => { for (let k = 0; k < 4; k++) v.setUint16(i * 12 + k * 2, r[k], true); v.setInt16(i * 12 + 8, r[4], true); v.setUint8(i * 12 + 10, r[5]); v.setUint8(i * 12 + 11, r[6]); }); simpan('rumah.bin.gz', pack({ n: rumah.length }, [new Uint8Array(v.buffer)])); }
 
 // Road graph for the traffic: joints and the pieces of road between them
 const drive = roads.filter(r => MOBIL.test(r.c) && r.w >= 2.9 && !r.tl && !/service/.test(r.c)), nodeId = new Map(), nodes = [], edges = [], names = ['']; const nid = k => { if (!nodeId.has(k)) { nodeId.set(k, nodes.length / 3); const z = k % 65536 > 32767 ? k % 65536 - 65536 : (k % 65536 + 65536) % 65536 > 32767 ? (k % 65536 + 65536) % 65536 - 65536 : (k % 65536 + 65536) % 65536, x = (k - z) / 65536; nodes.push(x, z, Math.round(simpul.get(k).y * 10)); } return nodeId.get(k); };

@@ -13,6 +13,7 @@ export function yogyaKit(ctx) {
     genteng: solid('ygGenteng', 0x74371f, 0.92), sirap: solid('ygSirap', 0x4d4a48, 0.84),
     orange: solid('ygOrange', 0xc4581f, 0.6), ruin: solid('ygRuin', 0xb99a82, 0.86),
     brick: solid('ygBrick', 0x8f5138, 0.88), weathered: solid('ygWeathered', 0xa8937a, 0.88), tile: solid('ygTile', 0xb0521f, 0.84), pave: solid('ygPave', 0x77787a, 0.86), moat: solid('ygMoat', 0x3f5248, 0.12),
+    lapuk: solid('ygLapuk', 0xd9ccb4, 0.92), jambon: solid('ygJambon', 0xdcbfa8, 0.92), // old lime plaster: bare and pink
     zinc: solid('ygZinc', 0x6c2418, 0.8, 0.04), // painted corrugated sheet on Pagelaran and the tratag
   };
   /** Matte roof cover coloured per vertex. */

@@ -46,7 +46,6 @@ export const YOGYA_COLONIAL = {
   w285163525: { n: 'Gedung Agung (Istana Kepresidenan Yogyakarta)', h: 11, t: 'government', face: [1, 0], portico: 8, flat: true, roofs: 3, roofTone: 0xa0624a },
   w285163521: { n: 'Gedung Senisono', h: 9.5, t: 'government', face: [1, 0], roofTone: 0x8a4632 },
   w372482034: { n: 'Museum Benteng Vredeburg · Diorama 1', h: 8.5, t: 'museum', face: [0, -1], roofTone: 0x9a5038 },
-  w372482036: { n: 'Gerbang Barat Benteng Vredeburg', h: 10, t: 'museum', face: [-1, 0], portico: 4, roofTone: 0x9a5038 },
   w372482039: { n: 'Museum Benteng Vredeburg · Diorama 4', h: 8.5, t: 'museum', face: [-1, 0], roofTone: 0x9a5038 },
   w372482041: { n: 'Museum Benteng Vredeburg · Diorama 3', h: 9, t: 'museum', face: [0, 1], roofTone: 0x9a5038 },
   w372482042: { n: 'Museum Benteng Vredeburg · Diorama 2', h: 9, t: 'museum', face: [0, 1], roofTone: 0x9a5038 },
@@ -67,3 +66,6 @@ export const YOGYA_CURATION = Object.fromEntries([
   ...Object.entries(YOGYA_GATES).map(([id, p]) => [id, own(p.n, 8, 'city_gate', `${p.n}. ${EST}`)]),
   ...Object.entries(YOGYA_COLONIAL).map(([id, p]) => [id, own(p.n, p.h, p.t, `${p.n}. ${EST}`)]),
 ]);
+
+/** Buildings with a shape of their own; invented trees do not stand in front of them. */
+export const IKON = [...Object.entries(YOGYA_KAMPUS).filter(([, p]) => !['modern', 'none'].includes(p.build)).map(q => q[0]), ...Object.keys(YOGYA_KOTA), ...Object.keys(YOGYA_COLONIAL), ...Object.keys(YOGYA_GATES), 'w337341514', 'w611384911', 'w1086011409'];
