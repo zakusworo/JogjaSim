@@ -6,6 +6,39 @@ A 3D simulation of Yogyakarta that runs in the browser. It shows the city from U
 
 JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNihilist (MIT). The engine, simulation, shaders and building kits are theirs. This fork replaces the city: new map data, landmarks, labels, buses and place names. The original README is in [docs/upstream/JAKSIM-README.md](docs/upstream/JAKSIM-README.md).
 
+## Two engines
+
+JogjaSim now opens in a light engine written for this fork. It draws the whole city at full resolution on a laptop with integrated graphics. The JakSim engine is still included and has things the light one does not: disasters, sound, and finer materials and lighting.
+
+![The city around Tugu with the list of running buses](docs/screenshots/ringan/monitor.jpg)
+
+The light engine has a transport monitor:
+
+- **Bus and train:** every Trans Jogja bus on the map, with its next stop, time to arrival, speed and delay. Click one to follow it, or ride along behind it.
+- **Stops:** the next arrivals at any stop or station.
+- **Junctions:** a camera over each of the 70 junctions with traffic lights, with the countdown and the queue of every approach.
+
+| | |
+|---|---|
+| ![Following a line 11 bus with its next stops](docs/screenshots/ringan/follow-bus.jpg)<br>Following a bus | ![A camera view over a junction near Titik Nol](docs/screenshots/ringan/junction-camera.jpg)<br>Junction camera |
+
+![Malioboro and its street lamps at night](docs/screenshots/ringan/night.jpg)
+
+These positions are not GPS. Bus lines, stops, service hours and most intervals come from OpenStreetMap, and the page computes where each bus should be. Street traffic, delays and traffic light timing are simulated, and train times are estimates, not the KAI timetable. Where OpenStreetMap has gaps in a bus line, the order of its pieces is inferred, so some lines are longer than in reality.
+
+Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 December 2026, other programs running):
+
+| | Light engine | JakSim engine, light mode |
+|---|---|---|
+| Area | whole city | heritage core |
+| Everything loaded | 4.6 s | 48 s |
+| Frame rate at the opening view | 60 fps | 2.5 fps |
+| Drawn resolution in a 1280 x 800 window | 1280 x 800 | 1088 x 680 |
+| Memory of Chrome | 920 MB | 1,615 MB |
+| JavaScript memory | 147 MB | 562 MB |
+
+With the whole city in view the light engine draws about 32 fps. [docs/ringan.md](docs/ringan.md) explains how it works.
+
 ## Landmarks
 
 | | |
@@ -26,7 +59,7 @@ The pictures are from the full map (`npm run play -- --full`), except the last t
 
 ## The rest of the province
 
-Click the pin button between the Tugu button and the compass to open the Places menu. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
+In the light engine, click the green sign to open the places; in the JakSim engine, click the pin button between the Tugu button and the compass. It lists 66 places by regency. A place on the loaded map is reached at once. A place on another map loads that map, so only one map uses memory at a time.
 
 ![The Places menu open over Pantai Baron](docs/screenshots/yogya/places-menu.jpg)
 
@@ -68,22 +101,30 @@ Coasts, roads, buildings and temple outlines come from OpenStreetMap, and hills 
 
 ```bash
 npm install
-npm run dev        # http://127.0.0.1:8098/
-npm run build      # static site in dist/
+npm run play               # light engine in its own Chrome window
+npm run play -- --merapi   # another map; use any name from the ?map= column
+npm run play -- --kotagede # start in Kotagede; also --stasiun, --ugm and --zoo
+npm run play -- --build    # bake and build first, after changing the code
 ```
 
-On a laptop with integrated graphics, use the light mode in its own Chrome window:
+The first run bakes the 13 maps, which takes about a minute. `npm run dev:ringan` starts a development server at http://127.0.0.1:8099/, and `npm run build:ringan` writes a static site to `dist-ringan/`.
+
+Keys: W A S D move, Q E turn, R F zoom, T G tilt, Space pauses, L returns to live time, M opens the monitor, P opens the places, H hides the interface.
+
+### The JakSim engine
 
 ```bash
-npm run play               # light mode
-npm run play -- --sharp    # light mode at full resolution
-npm run play -- --kotagede # light mode for Kotagede instead of the heritage core
-npm run play -- --stasiun  # light mode for Tugu, both railway stations and Kridosono
-npm run play -- --ugm      # light mode for the UGM, UNY and Sanata Dharma campuses
-npm run play -- --zoo      # light mode for Gembira Loka zoo
-npm run play -- --merapi   # light mode for a separate map; use any name from the ?map= column
-npm run play -- --full     # whole map, full quality
-npm run play -- --build    # rebuild first, after changing the code
+npm run dev                          # http://127.0.0.1:8098/
+npm run build                        # static site in dist/
+npm run play -- --lama               # light mode
+npm run play -- --lama --sharp       # light mode at full resolution
+npm run play -- --lama --kotagede    # light mode for Kotagede instead of the heritage core
+npm run play -- --lama --stasiun     # light mode for Tugu, both railway stations and Kridosono
+npm run play -- --lama --ugm         # light mode for the UGM, UNY and Sanata Dharma campuses
+npm run play -- --lama --zoo         # light mode for Gembira Loka zoo
+npm run play -- --lama --merapi      # light mode for a separate map
+npm run play -- --full               # whole map, full quality
+npm run play -- --lama --build       # rebuild first, after changing the code
 ```
 
 Light mode (`?lite=1`) loads only the heritage core, from Tugu to the southern city wall: about 29,000 buildings, a small fleet and simpler effects. `?lite=kotagede` loads Kotagede instead, about 7,500 buildings. `?lite=stasiun` loads the strip from Tugu to Stasiun Lempuyangan, with the trains and Kridosono. `?lite=ugm` loads the northern campuses. Pakualaman is only on the full map. The Tugu button beside the compass brings the view back to Tugu; in Kotagede it returns to the opening view. Measured in the launcher on a Ryzen 5 2500U with Vega 8 graphics, repeat visits:
@@ -126,7 +167,7 @@ Most landmark heights are estimates from photographs. [docs/research/yogya-landm
 
 ## Disasters
 
-Open the Disasters menu, choose one, then click a place on the map. JakSim's meteors, nuclear blasts, earthquakes and alien tripods are still there. This fork adds three that move through the city:
+Disasters run in the JakSim engine only (`npm run play -- --lama`). Open the Disasters menu, choose one, then click a place on the map. JakSim's meteors, nuclear blasts, earthquakes and alien tripods are still there. This fork adds three that move through the city:
 
 | | Choices | What it does |
 |---|---|---|

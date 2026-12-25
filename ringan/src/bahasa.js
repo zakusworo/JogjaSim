@@ -1,0 +1,26 @@
+/** Words of the interface in English and Indonesian. */
+const KATA = {
+  en: {
+    muat: 'Loading the map', gagal: 'The map could not be loaded.', ulang: 'Try again', tempat: 'Places', cari: 'Search places, buildings, streets', petaLain: 'Other maps', hasil: 'Results', kosongCari: 'Nothing found with that name.',
+    pantau: 'Transport monitor', bus: 'Bus', ka: 'Train', halte: 'Stops', simpang: 'Junctions', utara: 'Turn the view to north', atas: 'View from above', bantuan: 'Help and sources', tutup: 'Close', bahasa: 'Ganti ke bahasa Indonesia',
+    langsung: 'Live', jeda: 'Pause', main: 'Play', laju: 'Clock speed', hari: 'Time of day', cerah: 'Clear', berawan: 'Cloudy', hujan: 'Rain', cuaca: 'Weather',
+    busJalan: 'buses on this map', busJalan1: 'bus on this map', kaJalan: 'trains on this map', kaJalan1: 'train on this map', simpangSini1: 'junction with traffic lights', semuaRute: 'All', tiba: 'at the stop', stasiunTiba: 'at the station', menuju: 'Next', telat: 'late', akhir: 'End of the line', tidakAda: 'No bus on this map right now.', tanpaRute: 'No bus or train lines on this map.',
+    dekatSini: 'Nearest stops', papanTiba: 'Next arrivals', kembali: 'All stops', kosongTiba: 'No arrival in the next two hours.', kini: 'now', mnt: 'min', dtk: 's', simpangSini: 'junctions with traffic lights', antre: 'waiting', kamera: 'Next camera', tanpaSimpang: 'No traffic lights on this map.', arahDari: 'from',
+    ikuti: 'Follow', ikutBelakang: 'Ride along', ikutAtas: 'Watch from above', tertahan: 'Held by traffic', selesai: 'has reached the end of its line.', jadwal: 'Positions are computed from the timetable. This is not GPS.', jadwalKa: 'Train times are estimates made for this simulation, not the KAI timetable.', tiapMenit: 'every {0} min',
+    kendali: 'Controls', geser: 'Move', geserI: 'Drag, or W A S D', putar: 'Turn', putarI: 'Right drag, or Q E', zum: 'Zoom', zumI: 'Wheel or pinch, or R F', miring: 'Tilt', miringI: 'Right drag up or down, or T G', pintas: 'Shortcuts', pintasI: 'Space pause, L live, M monitor, P places, H hide the interface', sumber: 'Sources', sumberI: 'Streets, buildings, bus lines, stops and service hours: OpenStreetMap contributors (ODbL). Most bus intervals come from there too.', sumberJ: 'Street traffic, delays, traffic light timing and walkers are simulated.', sumberK: 'JogjaSim is based on JakSim by 0xNihilist (MIT).', tinggi: 'about {0} m high', mata8: 'E SE S SW W NW N NE', atasPeta: 'Map of the area',
+  },
+  id: {
+    muat: 'Memuat peta', gagal: 'Peta tidak dapat dimuat.', ulang: 'Coba lagi', tempat: 'Tempat', cari: 'Cari tempat, bangunan, jalan', petaLain: 'Peta lain', hasil: 'Hasil', kosongCari: 'Tidak ada nama seperti itu.',
+    pantau: 'Pantau angkutan', bus: 'Bus', ka: 'Kereta', halte: 'Halte', simpang: 'Simpang', utara: 'Putar ke utara', atas: 'Lihat dari atas', bantuan: 'Bantuan dan sumber', tutup: 'Tutup', bahasa: 'Switch to English',
+    langsung: 'Langsung', jeda: 'Jeda', main: 'Jalan', laju: 'Laju jam', hari: 'Waktu', cerah: 'Cerah', berawan: 'Berawan', hujan: 'Hujan', cuaca: 'Cuaca',
+    busJalan: 'bus di peta ini', busJalan1: 'bus di peta ini', kaJalan: 'kereta di peta ini', kaJalan1: 'kereta di peta ini', simpangSini1: 'simpang berlampu', semuaRute: 'Semua', tiba: 'di halte', stasiunTiba: 'di stasiun', menuju: 'Berikutnya', telat: 'terlambat', akhir: 'Ujung jalur', tidakAda: 'Sekarang tidak ada bus di peta ini.', tanpaRute: 'Tidak ada jalur bus atau kereta di peta ini.',
+    dekatSini: 'Halte terdekat', papanTiba: 'Kedatangan berikutnya', kembali: 'Semua halte', kosongTiba: 'Tidak ada kedatangan dalam dua jam.', kini: 'kini', mnt: 'mnt', dtk: 'dtk', simpangSini: 'simpang berlampu', antre: 'antre', kamera: 'Kamera berikutnya', tanpaSimpang: 'Tidak ada lampu lalu lintas di peta ini.', arahDari: 'dari',
+    ikuti: 'Ikuti', ikutBelakang: 'Ikut naik', ikutAtas: 'Lihat dari atas', tertahan: 'Tertahan lalu lintas', selesai: 'sudah sampai di ujung jalur.', jadwal: 'Posisi dihitung dari jadwal, bukan GPS.', jadwalKa: 'Waktu kereta adalah perkiraan untuk simulasi ini, bukan jadwal KAI.', tiapMenit: 'tiap {0} mnt',
+    kendali: 'Kendali', geser: 'Geser', geserI: 'Seret, atau W A S D', putar: 'Putar', putarI: 'Seret kanan, atau Q E', zum: 'Zum', zumI: 'Roda tetikus atau cubit, atau R F', miring: 'Miring', miringI: 'Seret kanan naik turun, atau T G', pintas: 'Pintasan', pintasI: 'Spasi jeda, L langsung, M pantau, P tempat, H sembunyikan antarmuka', sumber: 'Sumber', sumberI: 'Jalan, bangunan, jalur bus, halte, dan jam layanan: kontributor OpenStreetMap (ODbL). Sebagian besar jarak antarbus juga dari sana.', sumberJ: 'Lalu lintas jalan, keterlambatan, waktu lampu, dan pejalan kaki adalah simulasi.', sumberK: 'JogjaSim berdasarkan JakSim karya 0xNihilist (MIT).', tinggi: 'tinggi sekitar {0} m', mata8: 'T TG S BD B BL U TL', atasPeta: 'Peta kawasan',
+  },
+};
+const baca = () => { try { return localStorage.getItem('jogjasim.bahasa'); } catch { return null; } };
+export let bahasa = baca() === 'id' ? 'id' : 'en';
+export const T = (k, ...v) => (KATA[bahasa][k] ?? k).replace(/\{(\d)\}/g, (q, i) => v[i]);
+export function gantiBahasa() { bahasa = bahasa === 'en' ? 'id' : 'en'; try { localStorage.setItem('jogjasim.bahasa', bahasa); } catch { /* private window: the choice lasts until reload */ } }
+export { KATA };

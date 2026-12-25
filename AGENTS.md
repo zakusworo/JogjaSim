@@ -103,3 +103,5 @@ Execute all stages of a task continuously end-to-end without splitting into arti
 3. **Visual Gate (3-layer check in `docs/reconstruction-playbook.md`)**: Inspect X-ray modes (`window.__setArchDebugMode`), sweep `plan` / `oblique` / `grazingN/E/S/W` / `rooftop` / `courtyardUp` via `window.__inspectTarget` against references, and run the strip-down litmus tests.
 4. **Screenshot Cleanup**: Immediately delete all temporary test captures (`.dev/*`, `tmp/`, `scratch/`, `.playwright-mcp/`, `playwright-report/`, `test-results/`, repo-root `*.png/*.jpg/*.webp`); keep only curated `docs/screenshots/` and `public/` (`audit:perf` enforces `[CLEAN-TEST-SCREENSHOTS]`).
 5. **Honest Status Reporting**: Label exact state (`Written, not rendered`, `Compiled, not visually inspected`, `Rendered, not compared with references`, `Visually inspected from listed views`, `Benchmarked under stated conditions`, `Verified against stated sources`). Never claim unverified visuals, runtime behavior, speedups, or hidden failures.
+
+**Light engine:** `ringan/`; read `docs/ringan.md` first.
