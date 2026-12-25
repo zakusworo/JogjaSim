@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export class Kamera {
   constructor(el, slab, tinggi) {
     this.c = new THREE.PerspectiveCamera(30, 1, 10, 60000); this.c.layers.enable(1); this.el = el; this.slab = slab; this.tinggi = tinggi;
-    this.now = { x: 0, z: 0, d: 900, yaw: 0.785, pitch: 0.7, y: 0, naik: 0 }; this.to = { ...this.now }; this.ikut = null; this.keys = new Set(); this.onGeser = null; this.gerakTerakhir = 0; this.k = 1; this.rata = false; this.goyang = [0, 0, 0]; this.pasang();
+    this.now = { x: 0, z: 0, d: 900, yaw: 0.785, pitch: 0.7, y: 0, naik: 0 }; this.to = { ...this.now }; this.ikut = null; this.keys = new Set(); this.onGeser = null; this.gerakTerakhir = 0; this.k = 1; this.rata = false; this.bebas = false; this.goyang = [0, 0, 0]; this.pasang();
   }
   static jarak(zoom) { return 900 / zoom / (2 * Math.tan(Math.PI / 12)); }
   pergi(o, langsung) { Object.assign(this.to, o); if (o.yaw !== undefined) { const t = this.to.yaw - this.now.yaw; this.now.yaw += Math.round(t / 6.28318) * 6.28318; } if (langsung) Object.assign(this.now, this.to); this.gerakTerakhir = performance.now(); }
@@ -31,7 +31,7 @@ export class Kamera {
     if (fx || fz) { a.x += (fx * c + fz * s) * v; a.z += (-fx * s + fz * c) * v; this.lepas(); this.gerakTerakhir = performance.now(); }
     if (K.has('KeyQ')) a.yaw -= dt * 1.1; if (K.has('KeyE')) a.yaw += dt * 1.1; if (K.has('KeyR')) this.zum(1 - dt * 1.1); if (K.has('KeyF')) this.zum(1 + dt * 1.1); if (K.has('KeyT')) a.pitch = Math.min(1.5, a.pitch + dt * 0.7); if (K.has('KeyG')) a.pitch = Math.max(0.06, a.pitch - dt * 0.7);
     if (this.ikut) { const q = this.ikut(); if (q) { a.x = q[0]; a.z = q[1]; if (q[2] !== undefined) a.yaw += Math.atan2(Math.sin(q[2] - a.yaw), Math.cos(q[2] - a.yaw)); } }
-    const [X0, Z0, X1, Z1] = this.slab; a.x = Math.min(X1 + 200, Math.max(X0 - 200, a.x)); a.z = Math.min(Z1 + 200, Math.max(Z0 - 200, a.z)); a.y = this.tinggi(a.x, a.z);
+    const [X0, Z0, X1, Z1] = this.slab; if (!this.bebas) { a.x = Math.min(X1 + 200, Math.max(X0 - 200, a.x)); a.z = Math.min(Z1 + 200, Math.max(Z0 - 200, a.z)); } a.y = this.tinggi(a.x, a.z);
     const k = 1 - Math.exp(-dt * 9), j = this.ikut ? 1 - Math.exp(-dt * 14) : k; n.x += (a.x - n.x) * j; n.z += (a.z - n.z) * j; for (const q of ['d', 'yaw', 'pitch', 'y', 'naik']) n[q] += (a[q] - n[q]) * k; this.susun();
   }
   /** `naik` lifts the point the camera looks at above the ground, for things that are taller than the city. */

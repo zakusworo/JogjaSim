@@ -254,6 +254,22 @@ export function bahanAktor(asal, { kulit = false, bias = 0.4, nyala = 1.6, corak
   return buat(V_AKTOR(kulit), F_AKTOR, { side: THREE.FrontSide }, { uEye, uTW: { value: asal.map }, uTN: { value: asal.normalMap }, uTO: { value: asal.roughnessMap }, uTE: { value: asal.emissiveMap || putih() }, uNyala: { value: nyala }, uLogam: { value: logam }, uCorak: { value: new THREE.Color(corak) }, uBias: { value: bias }, uPotong: { value: -1e6 } });
 }
 
+/** Open sea for the scene in which the kaiju rises (ringan/src/laut.js). uRaga: place, girth and swell over the body; uRiak: height and reach of the rings around it. */
+const OMBAK = /* glsl */`
+uniform vec4 uRaga; uniform vec2 uRiak;
+float gel(vec2 p, vec2 d, float l, float a, float j){ return a * sin(dot(d, p) * 6.2832 / l + uTime * sqrt(61.6 / l) + a) * smoothstep(l * 60., l * 14., j); }
+float tinggiAir(vec2 p, float j){ vec2 q = p - uRaga.xy; float r = length(q);
+  return gel(p, vec2(.36, .93), 270., 2.1, j) + gel(p, vec2(-.52, .85), 151., 1.3, j) + gel(p, vec2(.88, .47), 83., .8, j) + gel(p, vec2(-.1, .99), 41., .42, j) + gel(p, vec2(.7, -.71), 23., .24, j) + gel(p, vec2(-.94, .34), 11., .1, j) + uRaga.w * exp(-r * r / (uRaga.z * uRaga.z * 1.4)) + uRiak.x * sin(r * 6.2832 / (uRaga.z * .62) - uTime * 3.4) * exp(-r / uRiak.y); }`;
+export const bahanLaut = extra => buat(/* glsl */`precision highp float; in vec3 position; uniform mat4 modelMatrix, viewMatrix, projectionMatrix, uShM; uniform vec3 uEye; uniform float uTime; out vec3 vV, vS; out vec2 vP; out float vJ;${OMBAK}
+void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = w.xz; vJ = distance(w.xyz, uEye); w.y += tinggiAir(w.xz, max(vJ, length(position.xz) * 6.)); vS = (uShM * vec4(w.xyz, 1.)).xyz; vV = w.xyz - uEye; gl_Position = projectionMatrix * viewMatrix * w; }`, /* glsl */`${SAMA}${OMBAK}
+in vec3 vV, vS; in vec2 vP; in float vJ; out vec4 o;
+void main(){
+  float e = .35 + vJ * .0016, h = tinggiAir(vP, vJ), r = distance(vP, uRaga.xy) / uRaga.z, b = vn(vP * .55 + uTime * .5) + .5 * vn(vP * 1.7 - uTime * .7); vec3 N = normalize(vec3(h - tinggiAir(vP + vec2(e, 0.), vJ), e, h - tinggiAir(vP + vec2(0., e), vJ))); N = normalize(N + vec3(vn(vP * .9 + uTime) - .5, 0., vn(vP * .9 - uTime + 9.) - .5) * .5 * exp(-vJ / 700.));
+  vec3 E = normalize(-vV), R = reflect(-E, N); R.y = abs(R.y); float sh = bayang(vS), F = .02 + .75 * pow(1. - max(0., dot(N, E)), 5.);
+  vec3 langit = mix(uFog, uSky * 1.1, smoothstep(.0, .55, R.y)), c = vec3(.012, .062, .075) * (uSky + uSunC * max(0., uSun.y) * mix(.45, 1., sh)) + vec3(.02, .17, .15) * smoothstep(.4, 4.5, h) * uSunC * .35 * sh; c = mix(c, langit, F) + uSunC * sh * pow(max(0., dot(R, uSun)), 260.) * 2.4;
+  float puncak = smoothstep(2.1, 4.2, h + b * 1.1) * .55, tubuh = smoothstep(2.1, .55, r + (b - .75) * .9) * uRiak.x * .6 + smoothstep(.75, 1., sin(r * 10. - uTime * 3.4 + b * 2.)) * smoothstep(4.5, 1., r) * uRiak.x * .22, buih = clamp(max(puncak, tubuh) * smoothstep(.35, .95, b), 0., .95);
+  c = mix(c, vec3(.78, .84, .86) * (uSunC * max(.15, dot(N, uSun)) * sh + uSky * .9), buih); o = vec4(akhir(c, vJ * uDekat), 1.); }`, { depthWrite: false }, { uEye, ...extra });
+
 /** Noise block that repeats in every direction; one small texture for every storm. */
 let derau3 = null;
 function derauBlok() {

@@ -410,7 +410,7 @@ def paket(nama, h, tajam=1.35, nyala=(1.0, 0.24, 0.03)):
 
 def simpan(berkas, O, mutu=86, tangen=False, **k):
     pilih(*O)
-    bpy.ops.export_scene.gltf(filepath=berkas, export_format='GLB', use_selection=True, export_apply=False, export_yup=True, export_image_format='WEBP', export_image_quality=mutu, export_tangents=tangen, export_extras=True, export_influence_nb=4, **{'export_animations': False} | k)
+    bpy.ops.export_scene.gltf(filepath=berkas, export_format='GLB', use_selection=True, export_apply=False, export_yup=True, export_image_quality=mutu, export_tangents=tangen, export_extras=True, export_influence_nb=4, **{'export_animations': False, 'export_image_format': 'WEBP'} | k)
     catat('saved', berkas, f'{os.path.getsize(berkas) / 1e6:.2f} MB')
 
 

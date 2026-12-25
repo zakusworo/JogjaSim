@@ -26,7 +26,10 @@ All audio assets in `public/audio/` are processed excerpts of open-licensed real
 
 ## Robot Battle Music and Effects (Project-Owned Composition, light engine)
 
-`ringan/public/audio/laga/*.mp3`: **original composition and synthesis, no samples**. Made for JogjaSim by `ringan/bake/musik.mjs` (seeded; needs ffmpeg), MIT like the code.
+`ringan/public/audio/laga/*.mp3`: **original composition**. Made for JogjaSim, MIT like the code.
+
+- Music: `tiba`, `gabung`, `tema`, `menang`, `kalah`, `seri`. Composed and mixed in `ringan/bake/tema.py`; it quotes no existing tune. The instruments are samples of the sound font **FluidR3 GM**, Copyright (c) 2000-2002, 2008 Frank Wen, under the permissive licence that comes with it (the text of the MIT licence). Gongs and bonang are synthesised.
+- Blows, beams and voices: all other files. Synthesis without samples by `ringan/bake/musik.mjs` (seeded; needs ffmpeg).
 
 ## Indonesia Verified Recordings
 

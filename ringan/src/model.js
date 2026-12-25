@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { U, bahanAktor, bahanPusaran, jariPusaran } from './bahan.js';
-import { rangkaKaiju } from './kulit.js';
 
 /** Actors modelled in Blender (ringan/blender/). Each file is fetched when its disaster is first started, then kept. */
 const FILE = { kaiju: 'kaiju', kaijuTitan: 'titan', scouts: 'piring', mothership: 'induk', colossus: 'tripod', titan: 'tripod', incursion: 'tripod', meteor: 'meteor', meteorBesar: 'meteor', robot: 'robot' }, janji = new Map();
@@ -18,16 +17,6 @@ function siapkan(akar, klip) {
 const jala = (g, m, order = 7) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; return o; };
 const mesinnya = S => S.root.children.filter(o => !o.isMesh);
 
-/** Puts the sculpture on the joints that src/disaster/kaiju.js moves; its old lumps go, beam and glowing throat stay. */
-function pasangKaiju(S, M, H, titan) {
-  const q = Object.values(M)[0], N = rangkaKaiju(S.root), diam = JSON.parse(q.data.diam), Z = new THREE.Matrix4().makeScale(H, H, H);
-  for (const [k, o] of Object.entries(N)) for (const c of o.children.filter(c => c.isMesh)) if (k !== 'rahang' || c.material.blending !== THREE.AdditiveBlending) o.remove(c);
-  const m = bahanAktor(q.m, { kulit: true, bias: H * 0.006, nyala: titan ? 3.4 : 2.6, corak: titan ? 0xf2f0f4 : 0xffffff }), o = new THREE.SkinnedMesh(q.g, m); o.frustumCulled = false; o.renderOrder = 7;
-  o.bind(new THREE.Skeleton(q.tulang.map(n => N[n]), q.tulang.map(n => new THREE.Matrix4().fromArray(diam[n]).invert().premultiply(Z))), new THREE.Matrix4()); S.root.add(o); const asli = S.render, dasar = m.uniforms.uNyala.value, sinar = S.root.children.find(c => c.userData.aim), semburat = S.root.children[S.root.children.indexOf(sinar) + 1], [inti, tepi] = sinar.children; let t = 0;
-  // The straight ray stays as an unseen cone that gives the flames their depth in the lens; ringan/src/bencana.js draws the fire along it
-  const kerucut = new THREE.CylinderGeometry(0.06 * H, 0.014 * H, 1, 14, 1, true).translate(0, 0.5, 0); inti.geometry = kerucut; inti.scale.set(1, 1, 1); inti.renderOrder = 60; tepi.visible = false; Object.assign(inti.material, { colorWrite: false, depthWrite: true });
-  S.render = age => { asli(age); semburat.visible = false; S.napas = sinar.visible ? sinar : null; t = age; m.uniforms.uNyala.value = dasar * (0.82 + 0.18 * Math.sin(t * 1.7) + 0.06 * Math.sin(t * 7.3)); }; return [o.skeleton, m, kerucut];
-}
 /** Search light: bright at the lens, soft at its sides, gone before it touches the roofs. */
 const sinar = w => new THREE.ShaderMaterial({ uniforms: { uW: { value: new THREE.Color(w) }, uNight: U.uNight }, vertexShader: 'varying float vH; varying vec3 vN, vV; void main(){ vH = uv.y; vec4 m = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(m.xyz); gl_Position = projectionMatrix * m; }', fragmentShader: 'varying float vH; varying vec3 vN, vV; uniform vec3 uW; uniform float uNight; void main(){ float t = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uW * mix(.014, .06, uNight) * pow(t, 2.2) * smoothstep(0., .4, vH) * (.25 + .75 * vH * vH), 1.); }', transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false });
 /** A ship is stored as one slice; turned copies close the ring. */
@@ -50,4 +39,4 @@ function pasangPusaran(S, { core, top }) {
 export function tajamkan(root) { root.traverse(o => { if (o.userData.aim && o.children[0].material.colorWrite) o.children[0].material.depthWrite = true; }); }
 
 /** Dresses an actor of the shared modules in its model; returns what must be disposed with it. */
-export function pasangModel(id, S, M, spec) { return spec.roam === 'tornado' ? pasangPusaran(S, spec) : !M ? [] : id === 'kaiju' || id === 'kaijuTitan' ? pasangKaiju(S, M, spec.H, id === 'kaijuTitan') : id === 'scouts' || id === 'mothership' ? pasangKapal(S, M, spec.R) : []; }
+export function pasangModel(id, S, M, spec) { return spec.roam === 'tornado' ? pasangPusaran(S, spec) : !M ? [] : id === 'scouts' || id === 'mothership' ? pasangKapal(S, M, spec.R) : []; }

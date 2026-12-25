@@ -63,11 +63,11 @@ class App {
   // places
   pergi(x, z, d) { this.lepas(); this.K.pergi(d ? { x, z, d } : { x, z }); }
   keTempat(a) { this.lepas(); this.K.pergi({ x: a[1], z: a[2], d: Kamera.jarak(a[3]), yaw: a[4], pitch: 0.66 }); }
-  pindah(map, i) { const q = new URLSearchParams(location.search); for (const k of ['t', 'd', 'p', 'yaw', 'bencana', 'lawan', 'hasil', 'akhir']) q.delete(k); q.set('map', map); q.set('at', i); teks.textContent = T('muat'); muat.classList.remove('usai'); location.search = q; }
+  pindah(map, i) { const q = new URLSearchParams(location.search); for (const k of ['t', 'd', 'p', 'yaw', 'bencana', 'lawan', 'hasil', 'akhir', 'datang']) q.delete(k); q.set('map', map); q.set('at', i); teks.textContent = T('muat'); muat.classList.remove('usai'); location.search = q; }
   // disasters
-  async mulaiBencana(id, x, z, o = id === 'robot' ? this.pilihanLaga() : {}) { this.batalBidik(); this.lepas(); this.lipat(); this.gagalB = false; try { const j = this.bencana.mulai(id, x, z, o); this.antar.segarLaci(); await j; } catch (e) { console.error(e); this.bencana.menunggu = false; this.gagalB = true; } this.antar.segarLaci(); this.papanLaga.segar(); this.antar.hal.scrollTop = 0; }
-  /** Opponent and result chosen for the robot battle. */
-  pilihanLaga() { return { lawan: ingat('lawan') || 'kaiju', hasil: ingat('hasil') || 'acak' }; }
+  async mulaiBencana(id, x, z, o = this.pilihanLaga()) { this.batalBidik(); this.lepas(); this.lipat(); this.gagalB = false; try { const j = this.bencana.mulai(id, x, z, o); this.antar.segarLaci(); await j; } catch (e) { console.error(e); this.bencana.menunggu = false; this.gagalB = true; } this.antar.segarLaci(); this.papanLaga.segar(); this.antar.hal.scrollTop = 0; }
+  /** Opponent and result chosen for the robot battle, and the way a kaiju comes. */
+  pilihanLaga() { return { lawan: ingat('lawan') || 'kaiju', hasil: ingat('hasil') || 'acak', datang: ingat('datang') || 'acak' }; }
   aturLaga(k, v) { simpan(k, v); }
   /** Sends the robot against the attacker that is in the city now, or starts the last battle again in the same place. */
   kirimRobot({ ulang = false, akhir = null } = {}) { const L = this.bencana.laga, [x, z] = ulang && L ? L.asal : [], o = { ...this.pilihanLaga(), akhir, kini: !ulang && !!this.bencana.penyerang }; if (ulang && L) o.lawan = L.lawan; return this.mulaiBencana('robot', x, z, o); }
@@ -104,6 +104,6 @@ class App {
 async function mulai() {
   if (!document.createElement('canvas').getContext('webgl2')) { teks.textContent = T('tanpaGL'); batang.hidden = true; return; }
   const M = new Mesin(document.getElementById('kanvas')), P = await M.muat(MAP, './'), app = new App(M, P); window.__j = { M, K: app.K, P, U, app, berikutnya, judul, DAFTAR }; document.title = `${P.nama} | JogjaSim`; let last = performance.now(); const cukup = Math.min(6, M.petak.size), B = Q.get('bencana');
-  requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; app.bingkai(t, dt); if (!window.__awal) batang.value = M.siap / cukup; if (M.siap >= cukup && !window.__awal) { window.__awal = performance.now(); muat.classList.add('usai'); if (DAFTAR.some(d => d.id === B)) { app.antar.jenis = B; app.antar.ulangi('bencana'); app.mulaiBencana(B, undefined, undefined, B === 'robot' ? { ...app.pilihanLaga(), ...Object.fromEntries(['lawan', 'hasil', 'akhir'].filter(k => Q.has(k)).map(k => [k, Q.get(k)])) } : {}); } } if (M.semua && !window.__siap) window.__siap = performance.now(); });
+  requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; app.bingkai(t, dt); if (!window.__awal) batang.value = M.siap / cukup; if (M.siap >= cukup && !window.__awal) { window.__awal = performance.now(); muat.classList.add('usai'); if (DAFTAR.some(d => d.id === B)) { app.antar.jenis = B; app.antar.ulangi('bencana'); app.mulaiBencana(B, undefined, undefined, { ...app.pilihanLaga(), ...Object.fromEntries(['lawan', 'hasil', 'akhir', 'datang'].filter(k => Q.has(k)).map(k => [k, Q.get(k)])) }); } } if (M.semua && !window.__siap) window.__siap = performance.now(); });
 }
 mulai().catch(e => { console.error(e); batang.hidden = true; const ada = Object.hasOwn(YOGYA_MAPS, MAP); teks.replaceChildren(T(ada ? 'gagal' : 'petaSalah'), el('br'), tombol({ teks: T(ada ? 'ulang' : 'bukaKota'), onclick: () => (ada ? location.reload() : location.assign(location.pathname)) })); });

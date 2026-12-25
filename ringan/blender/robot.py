@@ -1,9 +1,10 @@
-"""Models, rigs and animates the giant robot Jagabaya: blender -b --python robot.py -- robot <out.glb> [uTEXTURE] [kasar] [foto=FOLDER] [simpan=FILE.blend] [dari=FILE.blend]
+"""Models, rigs and animates the giant robot Jagabaya: blender -b --python robot.py -- robot <out.glb> [uTEXTURE] [kasar] [gerak] [hanya=a,b] [foto=FOLDER] [simpan=FILE.blend] [dari=FILE.blend]
 
 The design is our own. Five machines make it up: the red one is head and trunk, and each limb has its own colour. The
 shoulders are three-tiered roofs, crest and chest plate have the outline of a gunungan, and the sword is a wavy keris.
 Height is 1, the figure looks along +z, so its right side ("Ka") is at -x. `kasar` skips baking for a quick look;
-`simpan` keeps the baked model and `dari` starts from it, to work on the motions alone.
+`simpan` keeps the baked model and `dari` starts from it, to work on the motions alone; `gerak` with `foto` draws the
+motions in place of the still pictures.
 """
 import math
 import os
@@ -13,23 +14,28 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gerak as G
 import mesin as M
 import pahat as P
-from pahat import catat
+from gerak import Gerak, putar, sebagian, Rx, Ry, Rz
+from pahat import catat, halus
 
 A = M.A
-KASAR, SIMPAN, DARI = 'kasar' in A, *(next((a[len(k):] for a in A if a.startswith(k)), None) for k in ('simpan=', 'dari='))
+KASAR, SIMPAN, DARI, HANYA = 'kasar' in A, *(next((a[len(k):] for a in A if a.startswith(k)), None) for k in ('simpan=', 'dari=', 'hanya='))
 MERAH, GADING, NILA, EMAS, BAJA, HITAM, BILAH, HIJAU = range(10, 18)
 M.CAT.update({MERAH: ((0.42, 0.016, 0.014), 0.3, 0.25), GADING: ((0.60, 0.575, 0.50), 0.36, 0.1), NILA: ((0.024, 0.062, 0.205), 0.32, 0.3), EMAS: ((0.66, 0.39, 0.085), 0.27, 0.95), BAJA: ((0.085, 0.09, 0.1), 0.46, 0.75), HITAM: ((0.022, 0.022, 0.027), 0.3, 0.35), BILAH: ((0.50, 0.51, 0.54), 0.2, 0.95), HIJAU: ((0.012, 0.125, 0.07), 0.32, 0.3)})
 PIJAR, MATA = 0.62, 1.0  # glow numbers: blue-white lamps, amber eyes
 
 # joint of every bone and the bone it hangs from; the side bones are written for the left
 TULANG = {'akar': (None, (0, 0, 0)), 'pinggul': ('akar', (0, 0.475, 0)), 'perut': ('pinggul', (0, 0.525, 0)), 'dada': ('perut', (0, 0.59, 0)), 'leher': ('dada', (0, 0.80, 0)), 'kepala': ('leher', (0, 0.83, 0.004))}
-SISI = {'bahu': ('dada', (0.150, 0.748, 0)), 'lengan': ('bahu', (0.186, 0.742, 0)), 'siku': ('lengan', (0.194, 0.588, 0)), 'tangan': ('siku', (0.196, 0.436, 0)), 'paha': ('pinggul', (0.074, 0.462, 0)), 'betis': ('paha', (0.082, 0.262, 0)), 'telapak': ('betis', (0.086, 0.064, -0.006))}
+SISI = {'bahu': ('dada', (0.150, 0.748, 0)), 'lengan': ('bahu', (0.186, 0.742, 0)), 'siku': ('lengan', (0.194, 0.588, 0)), 'tangan': ('siku', (0.196, 0.436, 0)), 'paha': ('pinggul', (0.074, 0.462, 0)), 'betis': ('paha', (0.082, 0.262, 0)), 'telapak': ('betis', (0.086, 0.064, -0.006)), 'ujung': ('telapak', (0.086, 0.020, 0.060)),
+        # shells that turn the parts into machines while they fly (mesh Mesin)
+        'sayap': ('dada', (0.125, 0.66, -0.03)), 'hidung': ('siku', (0.196, 0.45, 0)), 'sirip': ('siku', (0.196, 0.57, 0)), 'moncong': ('paha', (0.08, 0.40, 0)), 'ekor': ('betis', (0.084, 0.13, -0.03))}
 for k_, s_ in (('Ki', 1), ('Ka', -1)):
     for n_, (i_, (x_, y_, z_)) in SISI.items():
         TULANG[n_ + k_] = (i_ + k_ if i_ in SISI else i_, (x_ * s_, y_, z_))
 TULANG['keris'] = ('tanganKa', (-0.196, 0.394, 0.004))
+TULANG['tudung'] = ('dada', (0, 0.80, -0.055))
 SENDI = {k: np.array(v[1], float) for k, v in TULANG.items()}
 
 
@@ -299,6 +305,10 @@ def buat():
     tungkai(B, 1, 'Ki', GADING, MERAH)
     tungkai(B, -1, 'Ka', HITAM, GADING)
     keris(B['keris'])
+    return kulit(B)
+
+
+def kulit(B):
     O = []
     for k, q in B.items():
         if q.v:
@@ -312,12 +322,60 @@ def buat():
     return O
 
 
+def buat_mesin():
+    """Nose cones, wings, tail planes and engines: folded away once the parts have joined."""
+    B = {k: Bagian() for k in TULANG}
+    q = B['tudung']
+    q.bubut([0, 0.792, -0.004], [0, 1, 0], [(0.0, 0), (0.104, 0), (0.108, 0.016), (0.106, 0.026), (0.098, 0.09), (0.079, 0.165), (0.053, 0.228), (0.034, 0.262), (0.016, 0.284), (0.0, 0.292)], 22, lambda j: [EMAS, EMAS, EMAS, MERAH, MERAH, MERAH, GADING, GADING, EMAS][j], pipih=(1, 0.74))
+    q.prisma('xy', geser(GUNUNGAN, 0, 0.806, 0.150), 0.040, 0.080, EMAS, 0.003, susut=(0.92, 0.94))
+    q.prisma('xy', geser(GUNUNGAN, 0, 0.816, 0.114), 0.078, 0.085, GADING, 0.002)
+    q.bubut([0, 0.830, -0.066], [0, 1, 0.16], [(0.0, 0), (0.026, 0.012), (0.034, 0.04), (0.030, 0.082), (0.016, 0.118), (0.0, 0.13)], 14, lambda j: HITAM, lambda j: PIJAR * 0.55 if 0 < j < 4 else 0)
+    for s in (1, -1):
+        q.cermin = s
+        q.prisma('xy', [(0.088, 0.806), (0.140, 0.812), (0.128, 0.850), (0.078, 0.948), (0.070, 0.900)], -0.010, 0.002, EMAS, 0.002)
+    for k, s, w in (('Ki', 1, HIJAU), ('Ka', -1, NILA)):
+        q = B['sayap' + k]
+        q.cermin = s
+        q.prisma('xy', [(0.118, 0.775), (0.205, 0.705), (0.440, 0.585), (0.446, 0.540), (0.300, 0.556), (0.118, 0.600)], -0.042, -0.024, MERAH, 0.004)
+        q.prisma('xy', [(0.150, 0.722), (0.212, 0.675), (0.405, 0.578), (0.408, 0.566), (0.298, 0.580), (0.150, 0.622)], -0.025, -0.020, EMAS, 0.0015)
+        q.prisma('xy', [(0.165, 0.696), (0.214, 0.660), (0.360, 0.588), (0.298, 0.596), (0.165, 0.636)], -0.021, -0.0175, GADING, 0.001)
+        q.prisma('xy', [(0.150, 0.722), (0.212, 0.675), (0.405, 0.578), (0.408, 0.566), (0.298, 0.580), (0.150, 0.622)], -0.041, -0.046, EMAS, 0.0015)
+        q.bubut([0.446, 0.500, -0.033], [0, 1, 0], [(0.0, 0), (0.012, 0), (0.017, 0.014), (0.017, 0.085), (0.010, 0.120), (0.0, 0.135)], 12, lambda j: GADING if j == 2 else EMAS, lambda j: PIJAR if j == 0 else 0)
+        q = B['hidung' + k]
+        q.cermin = s
+        q.bubut([0.196, 0.458, 0], [0, -1, 0], [(0.0, 0), (0.052, 0), (0.056, 0.014), (0.054, 0.022), (0.050, 0.080), (0.037, 0.150), (0.022, 0.200), (0.010, 0.226), (0.0055, 0.232), (0.004, 0.292), (0.0, 0.294)], 18, lambda j: [EMAS, EMAS, EMAS, w, w, GADING, EMAS, BAJA, BAJA, BAJA][j])
+        q.bubut([0.196, 0.420, 0.044], [0, -1, -0.24], [(0.0, 0), (0.015, 0.010), (0.019, 0.034), (0.012, 0.076), (0.0, 0.094)], 12, HITAM, lambda j: PIJAR * 0.55 if j in (1, 2) else 0)
+        q = B['sirip' + k]
+        q.cermin = s
+        for m in (1, -1):
+            f = lambda L: [(0.196 + m * (x - 0.196), y) for x, y in L]
+            q.prisma('xy', f([(0.236, 0.478), (0.300, 0.560), (0.372, 0.668), (0.372, 0.706), (0.306, 0.672), (0.236, 0.632)]), -0.008, 0.008, w, 0.003)
+            q.prisma('xy', f([(0.250, 0.520), (0.302, 0.586), (0.352, 0.664), (0.304, 0.644), (0.250, 0.612)]), 0.007, 0.0115, EMAS, 0.0012)
+            q.prisma('xy', f([(0.250, 0.520), (0.302, 0.586), (0.352, 0.664), (0.304, 0.644), (0.250, 0.612)]), -0.007, -0.0115, EMAS, 0.0012)
+            q.bubut([0.196, 0.640, m * 0.058], [0, 1, 0], [(0.0, -0.05), (0.014, -0.045), (0.022, -0.02), (0.022, 0.03), (0.018, 0.036), (0.027, 0.066), (0.022, 0.066), (0.010, 0.036), (0.0, 0.034)], 14, lambda j: [BAJA, BAJA, GADING, EMAS, BAJA, BAJA, HITAM, HITAM][j], lambda j: PIJAR if j == 7 else 0)
+        q.prisma('zy', [(-0.040, 0.520), (-0.092, 0.610), (-0.128, 0.704), (-0.128, 0.734), (-0.080, 0.700), (-0.040, 0.660)], 0.190, 0.202, w, 0.003)
+    for k, s, w, l in (('Ki', 1, GADING, MERAH), ('Ka', -1, HITAM, GADING)):
+        q = B['moncong' + k]
+        q.cermin = s
+        q.bubut([0.080, 0.404, 0.006], [0, 1, 0], [(0.0, 0), (0.066, 0), (0.071, 0.014), (0.069, 0.026), (0.066, 0.090), (0.053, 0.155), (0.034, 0.202), (0.014, 0.232), (0.0, 0.240)], 20, lambda j: [EMAS, EMAS, EMAS, w, w, l, l, EMAS][j], pipih=(0.92, 1.02))
+        q.prisma('xy', geser(GUNUNGAN, 0.080, 0.420, 0.120), 0.050, 0.079, EMAS, 0.003, susut=(0.92, 0.94))
+        q.bubut([0.080, 0.470, -0.050], [0, 1, 0.22], [(0.0, 0), (0.018, 0.012), (0.024, 0.042), (0.016, 0.088), (0.0, 0.108)], 12, HITAM, lambda j: PIJAR * 0.55 if j in (1, 2) else 0)
+        q = B['ekor' + k]
+        q.cermin = s
+        q.prisma('xy', [(0.128, 0.226), (0.214, 0.122), (0.262, 0.020), (0.262, -0.020), (0.206, 0.018), (0.128, 0.074)], -0.036, -0.020, w, 0.004)
+        q.prisma('xy', [(0.146, 0.184), (0.212, 0.100), (0.246, 0.020), (0.206, 0.044), (0.146, 0.092)], -0.021, -0.0165, EMAS, 0.0015)
+        q.prisma('zy', [(-0.056, 0.236), (-0.128, 0.120), (-0.168, 0.012), (-0.168, -0.024), (-0.118, 0.014), (-0.056, 0.074)], 0.078, 0.090, l, 0.003)
+        for x in (0.052, 0.116):
+            q.bubut([x, 0.096, -0.076], [0, -1, 0], [(0.0, -0.05), (0.018, -0.044), (0.027, -0.02), (0.027, 0.028), (0.022, 0.036), (0.034, 0.072), (0.028, 0.072), (0.012, 0.036), (0.0, 0.034)], 14, lambda j: [BAJA, BAJA, w, EMAS, BAJA, BAJA, HITAM, HITAM][j], lambda j: PIJAR if j == 7 else 0)
+    return kulit(B)
+
+
 SUDUT = {'depan': ([0.55, 0.62, 2.3], [0, 0.5, 0], 62), 'samping': ([2.2, 0.75, 0.75], [0, 0.5, 0], 62), 'belakang': ([-0.9, 0.95, -2.1], [0, 0.5, 0], 62), 'kepala': ([0.18, 0.9, 0.62], [0, 0.82, 0], 62), 'bawah': ([-0.45, 0.06, 1.15], [0, 0.55, 0], 32)}
 
 
-def rias(O):
+def rias(O, nama='Jagabaya'):
     """One texture space for the whole figure, baked."""
-    s = P.satukan(O, 'Jagabaya')
+    s = P.satukan(O, nama)
     catat(P.segitiga(s), 'triangles')
     M.bentang(s, 0.0022)
     pijar = lambda k: np.where(k > 0.8, k * np.array([1.0, 0.42, 0.06]), k / PIJAR * np.array([0.22, 0.72, 1.0]))
@@ -328,6 +386,12 @@ def rias(O):
 def belah(s):
     """Triangles only, and the sword as a mesh of its own so that the page can hide it."""
     import bmesh
+    for k in ('Ki', 'Ka'):  # the front of the foot bends on its own
+        a, b = s.vertex_groups['telapak' + k], s.vertex_groups.get('ujung' + k) or s.vertex_groups.new(name='ujung' + k)
+        q = P.titik(s)
+        i = [v.index for v in s.data.vertices if v.groups[0].group == a.index and q[v.index][2] > 0.061]
+        a.remove(i)
+        b.add(i, 1.0, 'REPLACE')
     g, O = s.vertex_groups['keris'].index, []
     for nama, simpan_ in (('Jagabaya', lambda k: k != g), ('Keris', lambda k: k == g)):
         o = P.salin(s, nama + '_')
@@ -342,7 +406,7 @@ def belah(s):
                 o.data.attributes.remove(o.data.attributes[a])
         P.ubah(o, 'TRIANGULATE', keep_custom_normals=True)
         O.append(o)
-    for o in [x for x in bpy.data.objects if x.type == 'MESH' and x not in O]:
+    for o in [x for x in bpy.data.objects if x.type == 'MESH' and x not in O and x.name != 'Mesin']:
         bpy.data.objects.remove(o)
     for o in O:
         o.name = o.data.name = o.name[:-1]
@@ -351,206 +415,168 @@ def belah(s):
 
 # rig
 
-ANAK = {'pinggul': 'perut', 'perut': 'dada', 'dada': 'leher', 'leher': 'kepala', **{a + k: b + k for k in ('Ka', 'Ki') for a, b in (('bahu', 'lengan'), ('lengan', 'siku'), ('siku', 'tangan'), ('paha', 'betis'), ('betis', 'telapak'))}}
-UJUNG = {'akar': (0, 0.08, 0), 'kepala': (0, 0.1, 0), 'tangan': (0, -0.05, 0), 'telapak': (0, -0.02, 0.09), 'keris': (0, 0, 0.3)}
-C = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)  # city axes to Blender axes
+ANAK = {'pinggul': 'perut', 'perut': 'dada', 'dada': 'leher', 'leher': 'kepala', **{a + k: b + k for k in ('Ka', 'Ki') for a, b in (('bahu', 'lengan'), ('lengan', 'siku'), ('siku', 'tangan'), ('paha', 'betis'), ('betis', 'telapak'), ('telapak', 'ujung'))}}
+UJUNG = {'akar': (0, 0.08, 0), 'kepala': (0, 0.1, 0), 'tangan': (0, -0.05, 0), 'ujung': (0, 0, 0.05), 'keris': (0, 0, 0.3), 'tudung': (0, 0.2, 0), 'sayap': (0.2, 0, 0), 'hidung': (0, -0.2, 0), 'sirip': (0, 0.1, 0), 'moncong': (0, 0.2, 0), 'ekor': (0, -0.1, 0)}
+SAMPING = ('Ki', 1), ('Ka', -1)
+# what the channels of the joining scene say while the figure is whole
+UTUH = {'turun': (0,), 'tudung': (0, 1), **{a + k: v for k in ('Ki', 'Ka') for a, v in (('sayap', (0, 1)), ('lepasTangan', (0, 0, 0, 0.34)), ('lepasKaki', (0, 0, 0, 0, 0, 0, 0)), ('mesinTangan', (1, 1)), ('mesinKaki', (1, 1)))}}
 
 
-def rangka(O):
-    a = bpy.data.armatures.new('rangka')
-    r = bpy.data.objects.new('rangka', a)
-    bpy.context.scene.collection.objects.link(r)
-    P.pilih(r)
-    bpy.ops.object.mode_set(mode='EDIT')
-    for k, (induk, p) in TULANG.items():
-        e = a.edit_bones.new(k)
-        u = SENDI[ANAK[k]] if k in ANAK else SENDI[k] + UJUNG.get(k, UJUNG.get(k[:-2]))
-        e.head, e.tail = (P.ke_blender(np.array([q], float))[0].tolist() for q in (p, u))
-        if induk:
-            e.parent = a.edit_bones[induk]
-    bpy.ops.object.mode_set(mode='OBJECT')
-    for o in O:
-        o.parent = r
-        o.modifiers.new('rangka', 'ARMATURE').object = r
-    for b in r.pose.bones:
-        b.rotation_mode = 'QUATERNION'
-    return r
-
-
-def Rx(d):
-    c, s = math.cos(math.radians(d)), math.sin(math.radians(d))
-    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-
-
-def Ry(d):
-    c, s = math.cos(math.radians(d)), math.sin(math.radians(d))
-    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
-
-
-def Rz(d):
-    c, s = math.cos(math.radians(d)), math.sin(math.radians(d))
-    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-
-
-def poros(v, *u):
-    """Axes from a main direction and a hint for the third one."""
-    v = v / np.linalg.norm(v)
-    f = u[0] - v * np.dot(u[0], v)
-    f /= np.linalg.norm(f)
-    return np.stack([np.cross(v, f), v, f], 1)
-
-
-def pecah(p):
-    """Turns a pose into the turn of every bone inside its parent. Legs follow the place of the foot."""
-    R, G = {}, {'akar': np.array(p['akar'][:3]), 'pinggul': np.array(p['h'][:3])}
-    putar = lambda x, y, z: Ry(y) @ Rz(z) @ Rx(x)
-    R['akar'], R['pinggul'] = putar(*p['akar'][3:]), putar(*p['h'][3:])
+def pecah(g, t):
+    """Turns, shifts and sizes of all bones at a time. Legs follow the place of the foot unless they fly by themselves."""
+    p, S, U = (lambda k, d=0.0: g(k, t - d) if k in g.D else np.array(UTUH[k], float)), {}, {}
+    R = {k: np.eye(3) for k in TULANG}
+    R['akar'], R['pinggul'] = putar(*p('akar')[3:]), putar(*p('h')[3:])
+    S['akar'], S['pinggul'] = p('akar')[:3], p('h')[:3]
     for k in ('perut', 'dada', 'leher', 'kepala'):
-        R[k] = putar(*p[k])
-    for k, s in (('Ki', 1), ('Ka', -1)):
-        x, y, z = p['lengan' + k]
-        L = putar(x, y * s, z * s)
-        q = P_quat(L)
-        w = 2 * math.acos(min(1, abs(q[0])))
-        ax = q[1:] * (1 if q[0] >= 0 else -1)
-        n = np.linalg.norm(ax)
-        B = np.eye(3) if n < 1e-6 else P_putar(ax / n, w * 0.34)  # the shoulder roof follows the arm a third of the way
+        R[k] = putar(*p(k))
+    lepas = 'turun' in g.D
+    if lepas:
+        S['leher'] = np.array([0, p('turun')[0], 0])
+        a, U['tudung'] = p('tudung')
+        R['tudung'] = Rx(-a)
+    for k, s in SAMPING:
+        x, y, z = p('lengan' + k)
+        L, (ox, oy, oz, f) = putar(x, y * s, z * s), p('lepasTangan' + k)
+        B = sebagian(L, f)  # the shoulder roof follows the arm a third of the way, or all of it while the arm flies
         R['bahu' + k], R['lengan' + k] = B, B.T @ L
-        x, y, z = p['siku' + k]
+        x, y, z = p('siku' + k)
         R['siku' + k] = Rx(x) @ Ry(y * s) @ Rz(z * s)
-        x, y, z = p['tangan' + k]
+        x, y, z = p('tangan' + k, 0.02)
         R['tangan' + k] = putar(x, y * s, z * s)
-        fx, fy, fz, angkat, serong = p['kaki' + k]
+        fx, fy, fz, angkat, serong = p('kaki' + k)
         H = R['pinggul']
-        a = SENDI['pinggul'] + G['pinggul'] + H @ (SENDI['paha' + k] - SENDI['pinggul'])
-        c = np.array([fx * s, SENDI['telapak' + k][1] + fy, fz + SENDI['telapak' + k][2]])
-        t0, b0 = SENDI['betis' + k] - SENDI['paha' + k], SENDI['telapak' + k] - SENDI['betis' + k]
-        la, lb = np.linalg.norm(t0), np.linalg.norm(b0)
-        v = c - a
-        d = np.linalg.norm(v)
-        if d > (la + lb) * 0.998:
-            v *= (la + lb) * 0.998 / d
-            d = np.linalg.norm(v)
-            c = a + v
-        v /= d
+        a = SENDI['pinggul'] + S['pinggul'] + H @ (SENDI['paha' + k] - SENDI['pinggul'])
+        naik = math.sin(math.radians(max(0, angkat))) * 0.062  # a heel lifts while the toes stay
+        c = np.array([fx * s, SENDI['telapak' + k][1] + fy + naik, fz + SENDI['telapak' + k][2] + naik * 0.3])
         F = Ry(serong * s * 0.7) @ (H @ np.array([0, 0.25, 1.0]))
-        F -= v * np.dot(F, v)
-        F /= np.linalg.norm(F)
-        m = (la * la - lb * lb + d * d) / (2 * d)
-        lutut = a + v * m + F * math.sqrt(max(0, la * la - m * m))
-        z0 = np.array([0, 0, 1.0])
-        T = poros(lutut - a, F) @ poros(t0, z0).T
-        S = poros(c - lutut, F) @ poros(b0, z0).T
-        R['paha' + k], R['betis' + k], R['telapak' + k] = H.T @ T, T.T @ S, S.T @ (Ry(serong * s) @ Rx(angkat))
-    R['keris'] = np.eye(3)
-    return R, G
+        T, B = G.kaki(a, c, SENDI['betis' + k] - SENDI['paha' + k], SENDI['telapak' + k] - SENDI['betis' + k], F)
+        K = Ry(serong * s) @ Rx(angkat)
+        R['paha' + k], R['betis' + k], R['telapak' + k] = H.T @ T, T.T @ B, B.T @ K
+        R['ujung' + k] = Rx(G.jari(fy, -0.8 * max(0, angkat), 0))
+        if not lepas:
+            continue
+        S['bahu' + k] = np.array([ox * s, oy, oz])
+        ox, oy, oz, x, z, w, tumit = p('lepasKaki' + k)
+        S['paha' + k] = np.array([ox * s, oy, oz])
+        for b, V in (('paha', putar(x, 0, z * s)), ('betis', np.eye(3)), ('telapak', Rx(tumit)), ('ujung', np.eye(3))):
+            R[b + k] = R[b + k] @ sebagian(R[b + k].T @ V, w)
+        a, U['sayap' + k] = p('sayap' + k)
+        R['sayap' + k] = Ry(a * s)
+        U['hidung' + k], U['sirip' + k] = p('mesinTangan' + k)
+        U['moncong' + k], U['ekor' + k] = p('mesinKaki' + k)
+    return R, S, {k: max(0.004, float(v)) for k, v in U.items()}
 
 
-def P_quat(R):
-    from mathutils import Matrix
-    return np.array(Matrix(R.tolist()).to_quaternion())
+# motions
 
-
-def P_putar(u, w):
-    from mathutils import Quaternion
-    return np.array(Quaternion(u.tolist(), w).to_matrix())
-
-
-# motions: [(second, what changes, how it gets there)]; "s" eases, "c" speeds up into a blow, "l" is even
-
-SIAGA = {'akar': (0, 0, 0, 0, 0, 0), 'h': (0, -0.045, 0, 4, -20, 0), 'perut': (3, 5, 0), 'dada': (4, 7, 0), 'leher': (0, 4, 0), 'kepala': (3, 4, 0), 'lenganKi': (-50, -6, 14), 'sikuKi': (-92, 0, 0), 'tanganKi': (0, 0, 0), 'lenganKa': (-30, -2, 20), 'sikuKa': (-104, 0, 0), 'tanganKa': (0, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8), 'kakiKa': (0.118, 0, -0.10, 0, 30)}
+SIAGA = {'akar': (0, 0, 0, 0, 0, 0), 'h': (0, -0.050, 0, 5, -20, 0), 'perut': (3, 5, 0), 'dada': (4, 7, 0), 'leher': (0, 4, 0), 'kepala': (2, 4, 0), 'lenganKi': (-50, -6, 14), 'sikuKi': (-92, 0, 0), 'tanganKi': (0, 0, 0), 'lenganKa': (-30, -2, 20), 'sikuKa': (-104, 0, 0), 'tanganKa': (0, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8), 'kakiKa': (0.118, 0, -0.10, 0, 30)}
 TEGAK = {'akar': (0, 0, 0, 0, 0, 0), 'h': (0, -0.006, 0, 0, 0, 0), 'perut': (0, 0, 0), 'dada': (0, 0, 0), 'leher': (0, 0, 0), 'kepala': (0, 0, 0), 'lenganKi': (0, 0, 12), 'sikuKi': (-10, 0, 0), 'tanganKi': (0, 0, 0), 'lenganKa': (0, 0, 12), 'sikuKa': (-10, 0, 0), 'tanganKa': (0, 0, 0), 'kakiKi': (0.100, 0, 0.0, 0, 8), 'kakiKa': (0.100, 0, 0.0, 0, 8)}
 TELENTANG = {**TEGAK, 'akar': (0, 0.128, 0.30, -89, 0, 0), 'h': (0, -0.02, 0, 0, 0, 0), 'kepala': (8, 14, 0), 'lenganKi': (-12, 0, 58), 'sikuKi': (-24, 0, 0), 'lenganKa': (-8, 0, 44), 'sikuKa': (-36, 0, 0), 'kakiKi': (0.12, 0.03, 0.05, 24, 20), 'kakiKa': (0.10, 0.01, 0.01, 20, 24)}
-BERLUTUT = {**TEGAK, 'h': (0, -0.215, -0.01, 8, 0, 0), 'perut': (8, 0, 0), 'dada': (14, 0, 0), 'leher': (8, 0, 0), 'kepala': (26, 0, 0), 'lenganKi': (-26, 0, 10), 'sikuKi': (-14, 0, 0), 'lenganKa': (-26, 0, 10), 'sikuKa': (-10, 0, 0), 'kakiKi': (0.105, 0, 0.13, 0, 6), 'kakiKa': (0.095, 0.052, -0.17, 62, 6)}
+BERLUTUT = {**TEGAK, 'h': (0, -0.215, -0.01, 8, 0, 0), 'perut': (8, 0, 0), 'dada': (14, 0, 0), 'leher': (8, 0, 0), 'kepala': (26, 0, 0), 'lenganKi': (-26, 0, 10), 'sikuKi': (-14, 0, 0), 'lenganKa': (-26, 0, 10), 'sikuKa': (-10, 0, 0), 'kakiKi': (0.105, 0, 0.13, 0, 6), 'kakiKa': (0.095, 0, -0.17, 62, 6)}
+PADU = {**TEGAK, 'h': (0, -0.070, 0, 4, 0, 0), 'dada': (-6, 0, 0), 'kepala': (-2, 0, 0), 'lenganKi': (-14, 0, 44), 'sikuKi': (-96, 0, 0), 'lenganKa': (-14, 0, 44), 'sikuKa': (-96, 0, 0), 'kakiKi': (0.150, 0, 0.02, 0, 22), 'kakiKa': (0.150, 0, -0.02, 0, 22)}
+
+KEPALA = {'leher': (3.0, 0.55), 'kepala': (3.0, 0.5)}
+KIRI = {'lenganKi': (3.0, 0.55), 'sikuKi': (2.8, 0.5), 'tanganKi': (3.4, 0.5)}
+KANAN = {'lenganKa': (3.0, 0.55), 'sikuKa': (2.8, 0.5), 'tanganKa': (3.4, 0.5)}
+TANGAN = {**KEPALA, **KIRI, **KANAN}
+
+
+def G_(lama, K, ulang=False, lentur=KEPALA, duluan=None):
+    return Gerak(lama, K, ulang, lentur, duluan)
+
+
 GERAK = {
-    'siaga': (3.0, [(0, SIAGA), (1.5, {'h': (0, -0.053, 0, 4, -20, 0), 'dada': (6, 7, 0), 'lenganKi': (-47, -6, 15), 'lenganKa': (-27, -2, 21)}), (3.0, SIAGA)]),
-    'jalan': (2.4, [(0, {**SIAGA, 'h': (0, -0.034, 0, 5, -7, 0), 'perut': (2, 3, 0), 'dada': (2, 8, 0), 'leher': (0, 0, 0), 'kepala': (0, -4, 0), 'lenganKi': (14, 0, 12), 'sikuKi': (-38, 0, 0), 'lenganKa': (-34, 0, 12), 'sikuKa': (-52, 0, 0), 'kakiKi': (0.092, 0.006, 0.15, -12, 5), 'kakiKa': (0.092, 0.020, -0.15, 20, 5)}, 'l'),
-                    (0.3, {'kakiKi': (0.092, 0, 0.075, 0, 5), 'kakiKa': (0.092, 0.055, -0.09, 26, 5)}, 'l'), (0.6, {'h': (0.016, -0.012, 0, 4, 0, -2), 'dada': (2, 0, 0), 'kepala': (0, 0, 0), 'lenganKi': (-10, 0, 12), 'lenganKa': (-10, 0, 12), 'kakiKi': (0.092, 0, 0, 0, 5), 'kakiKa': (0.092, 0.075, 0.03, 8, 5)}, 'l'),
-                    (0.9, {'kakiKi': (0.092, 0, -0.075, 0, 5), 'kakiKa': (0.092, 0.05, 0.12, -10, 5)}, 'l'), (1.2, {'h': (0, -0.034, 0, 5, 7, 0), 'perut': (2, -3, 0), 'dada': (2, -8, 0), 'kepala': (0, 4, 0), 'lenganKi': (-34, 0, 12), 'sikuKi': (-52, 0, 0), 'lenganKa': (14, 0, 12), 'sikuKa': (-38, 0, 0), 'kakiKi': (0.092, 0.020, -0.15, 20, 5), 'kakiKa': (0.092, 0.006, 0.15, -12, 5)}, 'l'),
-                    (1.5, {'kakiKa': (0.092, 0, 0.075, 0, 5), 'kakiKi': (0.092, 0.055, -0.09, 26, 5)}, 'l'), (1.8, {'h': (-0.016, -0.012, 0, 4, 0, 2), 'dada': (2, 0, 0), 'kepala': (0, 0, 0), 'lenganKi': (-10, 0, 12), 'lenganKa': (-10, 0, 12), 'kakiKa': (0.092, 0, 0, 0, 5), 'kakiKi': (0.092, 0.075, 0.03, 8, 5)}, 'l'),
-                    (2.1, {'kakiKa': (0.092, 0, -0.075, 0, 5), 'kakiKi': (0.092, 0.05, 0.12, -10, 5)}, 'l'), (2.4, {'h': (0, -0.034, 0, 5, -7, 0), 'perut': (2, 3, 0), 'dada': (2, 8, 0), 'kepala': (0, -4, 0), 'lenganKi': (14, 0, 12), 'sikuKi': (-38, 0, 0), 'lenganKa': (-34, 0, 12), 'sikuKa': (-52, 0, 0), 'kakiKi': (0.092, 0.006, 0.15, -12, 5), 'kakiKa': (0.092, 0.020, -0.15, 20, 5)}, 'l')]),
-    'tinjuKa': (1.2, [(0, SIAGA), (0.34, {'h': (0, -0.055, -0.03, 0, -40, 0), 'dada': (0, -4, 0), 'leher': (0, 14, 0), 'kepala': (3, 24, 0), 'lenganKa': (12, 6, 30), 'sikuKa': (-116, 0, 0), 'lenganKi': (-64, 6, 12), 'sikuKi': (-70, 0, 0)}), (0.5, {'h': (0, -0.075, 0.06, 10, 22, 0), 'perut': (6, 8, 0), 'dada': (6, 16, 0), 'leher': (-4, -14, 0), 'kepala': (-4, -28, 0), 'lenganKa': (-100, 34, 8), 'sikuKa': (-4, 0, 0), 'lenganKi': (-24, 0, 22), 'sikuKi': (-118, 0, 0), 'kakiKi': (0.105, 0, 0.18, 0, 4)}, 'c'), (0.68, {'h': (0, -0.077, 0.064, 10, 24, 0)}), (1.2, SIAGA)]),
-    'tinjuKi': (1.15, [(0, SIAGA), (0.32, {'h': (0, -0.06, 0, 2, 16, 0), 'dada': (2, 14, 0), 'leher': (0, -10, 0), 'kepala': (3, -22, 0), 'lenganKi': (-34, 40, 40), 'sikuKi': (-76, 0, 0), 'lenganKa': (-54, -8, 12)}), (0.48, {'h': (0, -0.07, 0.05, 6, -52, 0), 'perut': (3, -6, 0), 'dada': (4, -10, 0), 'leher': (0, 24, 0), 'kepala': (0, 40, 0), 'lenganKi': (-86, 26, 6), 'sikuKi': (-46, 0, 0), 'lenganKa': (-24, 0, 24), 'sikuKa': (-120, 0, 0), 'kakiKi': (0.09, 0, 0.16, 0, -20)}, 'c'), (0.66, {'lenganKi': (-86, 6, 6)}), (1.15, SIAGA)]),
-    'tendang': (1.35, [(0, SIAGA), (0.36, {'h': (0.03, -0.03, 0.02, -6, 0, 0), 'dada': (6, 0, 0), 'kepala': (6, 0, 0), 'kakiKa': (0.07, 0.17, 0.10, 20, 5), 'kakiKi': (0.07, 0, 0.03, 0, 14), 'lenganKi': (-40, 0, 26), 'lenganKa': (-12, 0, 34)}), (0.54, {'h': (0.02, -0.018, 0.05, -24, 14, 0), 'dada': (14, -6, 0), 'kepala': (14, -6, 0), 'kakiKa': (0.03, 0.40, 0.37, -62, 0), 'lenganKa': (26, 0, 40), 'sikuKa': (-60, 0, 0), 'lenganKi': (-50, 0, 30)}, 'c'), (0.72, {}), (1.0, {'h': (0.01, -0.05, 0.03, 0, -6, 0), 'kakiKa': (0.09, 0.10, 0.06, 10, 10), 'dada': (6, 4, 0)}), (1.35, SIAGA)]),
-    'tebas': (1.4, [(0, SIAGA), (0.42, {'h': (0, -0.03, -0.02, -4, -38, 0), 'dada': (-8, -14, 0), 'leher': (0, 18, 0), 'kepala': (6, 30, 0), 'lenganKa': (-158, 10, 26), 'sikuKa': (-52, 0, 0), 'tanganKa': (14, 0, 0), 'lenganKi': (-66, -4, 14), 'sikuKi': (-60, 0, 0)}), (0.6, {'h': (0, -0.09, 0.08, 14, 30, 0), 'perut': (8, 10, 0), 'dada': (12, 20, 0), 'leher': (-10, -16, 0), 'kepala': (-14, -30, 0), 'lenganKa': (-66, 6, 6), 'sikuKa': (-6, 0, 0), 'tanganKa': (52, 0, 0), 'lenganKi': (20, 0, 34), 'sikuKi': (-70, 0, 0), 'kakiKi': (0.11, 0, 0.21, 0, 4), 'kakiKa': (0.12, 0.012, -0.13, 14, 34)}, 'c'), (0.8, {'lenganKa': (-34, -34, 0), 'tanganKa': (30, 0, 0), 'h': (0, -0.095, 0.08, 14, 36, 0)}), (1.4, SIAGA)]),
-    'pamungkas': (3.0, [(0, SIAGA), (0.8, {'h': (0, -0.012, 0, -4, 0, 0), 'perut': (-3, 0, 0), 'dada': (-10, 0, 0), 'leher': (0, 0, 0), 'kepala': (8, 0, 0), 'lenganKa': (-166, -4, 4), 'sikuKa': (-22, 0, 0), 'tanganKa': (88, 0, 0), 'lenganKi': (-158, -14, 4), 'sikuKi': (-44, 0, 0), 'kakiKi': (0.10, 0, 0.05, 0, 8), 'kakiKa': (0.11, 0, -0.06, 0, 20)}), (1.6, {'dada': (-14, 0, 0), 'tanganKa': (80, 0, 0)}), (1.8, {'h': (0, -0.13, 0.11, 16, 4, 0), 'perut': (10, 0, 0), 'dada': (20, 2, 0), 'leher': (-12, 0, 0), 'kepala': (-22, 0, 0), 'lenganKa': (-52, -8, 0), 'sikuKa': (-6, 0, 0), 'tanganKa': (30, 0, 0), 'lenganKi': (-54, -22, 0), 'sikuKi': (-14, 0, 0), 'kakiKi': (0.11, 0, 0.27, 0, 4), 'kakiKa': (0.12, 0.018, -0.17, 22, 30)}, 'c'), (2.4, {'h': (0, -0.138, 0.114, 17, 4, 0)}), (3.0, {**TEGAK, 'lenganKa': (-6, 0, 24), 'sikuKa': (-8, 0, 0), 'tanganKa': (46, 0, 0)})]),
-    'tangkis': (1.2, [(0, SIAGA), (0.2, {'h': (0, -0.075, -0.03, 8, -8, 0), 'dada': (12, 2, 0), 'kepala': (10, 2, 0), 'lenganKi': (-76, -18, 8), 'sikuKi': (-96, -34, 0), 'lenganKa': (-76, -18, 8), 'sikuKa': (-96, -34, 0)}), (0.34, {'h': (0, -0.085, -0.055, 4, -8, 0)}), (0.8, {}), (1.2, SIAGA)]),
-    'kena': (1.0, [(0, SIAGA), (0.13, {'h': (0, -0.05, -0.06, -14, -28, 0), 'perut': (-8, 0, 0), 'dada': (-16, -6, 4), 'leher': (-6, 0, 0), 'kepala': (-18, 16, 8), 'lenganKi': (-30, 14, 50), 'sikuKi': (-46, 0, 0), 'lenganKa': (-6, 10, 58), 'sikuKa': (-44, 0, 0)}, 'l'), (0.4, {'h': (0, -0.08, -0.07, 2, -24, 0), 'dada': (8, 0, 0), 'kepala': (10, 6, 0), 'kakiKa': (0.125, 0, -0.19, 0, 34)}), (1.0, SIAGA)]),
-    'jatuh': (2.0, [(0, SIAGA), (0.22, {'h': (0, -0.04, -0.05, -16, -10, 0), 'dada': (-16, 0, 0), 'kepala': (-16, 0, 0), 'lenganKi': (-60, 0, 60), 'sikuKi': (-30, 0, 0), 'lenganKa': (-50, 0, 66), 'sikuKa': (-30, 0, 0)}, 'l'), (0.95, {**TELENTANG, 'lenganKi': (-50, 0, 60), 'lenganKa': (-44, 0, 60), 'kakiKi': (0.12, 0.05, 0.12, 10, 16)}, 'c'), (1.12, {'akar': (0, 0.142, 0.30, -85, 0, 0), 'kakiKi': (0.12, 0.05, 0.09, 20, 18)}), (1.32, TELENTANG), (2.0, {})]),
-    'bangun': (2.6, [(0, TELENTANG), (0.8, {'akar': (0, 0.05, 0.20, -52, 0, 0), 'h': (0, -0.13, -0.02, 34, 0, 0), 'dada': (20, 0, 0), 'kepala': (16, 0, 0), 'lenganKi': (30, 0, 30), 'sikuKi': (-10, 0, 0), 'lenganKa': (30, 0, 30), 'sikuKa': (-10, 0, 0), 'kakiKi': (0.11, 0.02, 0.10, 0, 12), 'kakiKa': (0.11, 0, 0.02, 10, 16)}), (1.5, {**BERLUTUT, 'kepala': (0, 0, 0), 'lenganKi': (-50, 0, 12), 'sikuKi': (-40, 0, 0)}), (2.6, SIAGA)]),
-    'sinar': (3.6, [(0, SIAGA), (0.55, {'h': (0, -0.05, -0.01, 6, 0, 0), 'perut': (4, 0, 0), 'dada': (12, 0, 0), 'leher': (0, 0, 0), 'kepala': (10, 0, 0), 'lenganKi': (-66, -26, 10), 'sikuKi': (-98, -30, 0), 'lenganKa': (-66, -26, 10), 'sikuKa': (-98, -30, 0), 'kakiKi': (0.125, 0, 0.05, 0, 16), 'kakiKa': (0.125, 0, -0.06, 0, 16)}), (0.95, {'h': (0, -0.075, 0, -4, 0, 0), 'perut': (-6, 0, 0), 'dada': (-10, 0, 0), 'kepala': (8, 0, 0), 'lenganKi': (14, 0, 56), 'sikuKi': (-62, 0, 0), 'lenganKa': (14, 0, 56), 'sikuKa': (-62, 0, 0)}, 'c'), (3.0, {'h': (0, -0.082, -0.03, -6, 0, 0)}), (3.6, SIAGA)]),
-    'terbang': (1.6, [(0, {**TEGAK, 'akar': (0, 0, 0, 58, 0, 0), 'dada': (-8, 0, 0), 'kepala': (-34, 0, 0), 'lenganKa': (-166, 0, 4), 'sikuKa': (-4, 0, 0), 'lenganKi': (18, 0, 16), 'sikuKi': (-16, 0, 0), 'kakiKi': (0.08, 0.02, -0.06, 46, 4), 'kakiKa': (0.085, 0.07, -0.13, 58, 4)}), (0.8, {'kakiKi': (0.08, 0.03, -0.08, 50, 4), 'lenganKi': (22, 0, 18)}), (1.6, {'kakiKi': (0.08, 0.02, -0.06, 46, 4), 'lenganKi': (18, 0, 16)})]),
-    'melayang': (2.4, [(0, {**TEGAK, 'akar': (0, 0, 0, 7, 0, 0), 'kepala': (-4, 0, 0), 'lenganKi': (6, 0, 26), 'sikuKi': (-34, 0, 0), 'lenganKa': (6, 0, 26), 'sikuKa': (-34, 0, 0), 'kakiKi': (0.09, 0.012, -0.03, 34, 6), 'kakiKa': (0.09, 0.08, -0.03, 40, 6)}), (1.2, {'lenganKi': (2, 0, 31), 'lenganKa': (2, 0, 31), 'kakiKa': (0.09, 0.09, -0.04, 44, 6)}), (2.4, {'lenganKi': (6, 0, 26), 'lenganKa': (6, 0, 26), 'kakiKa': (0.09, 0.08, -0.03, 40, 6)})]),
-    'terjang': (1.0, [(0, {**TEGAK, 'akar': (0, 0, 0, 20, 0, 0)}), (0.3, {'akar': (0, 0, 0, -34, 10, 0), 'h': (0, 0, 0, -10, 12, 0), 'dada': (18, -10, 0), 'kepala': (22, -8, 0), 'lenganKi': (-30, 0, 48), 'sikuKi': (-70, 0, 0), 'lenganKa': (38, 0, 34), 'sikuKa': (-50, 0, 0), 'kakiKa': (0.03, 0.23, 0.36, -36, 0), 'kakiKi': (0.09, 0.19, 0.02, 40, 14)}), (1.0, {})]),
-    'menang': (3.2, [(0, SIAGA), (0.9, {**TEGAK, 'h': (0, 0, 0, -2, -8, 0), 'dada': (-6, 4, 0), 'kepala': (-10, 4, 0), 'lenganKa': (-170, 0, 12), 'sikuKa': (-4, 0, 0), 'tanganKa': (82, 0, 0), 'lenganKi': (22, 0, 44), 'sikuKi': (-92, -50, 0), 'kakiKi': (0.115, 0, 0.03, 0, 16), 'kakiKa': (0.115, 0, -0.03, 0, 20)}), (3.2, {'dada': (-9, 4, 0)})]),
-    'sedekap': (2.6, [(0, SIAGA), (0.9, {**TEGAK, 'dada': (-6, 0, 0), 'kepala': (4, 0, 0), 'lenganKi': (-40, -14, 12), 'sikuKi': (-92, -62, 0), 'lenganKa': (-52, -16, 12), 'sikuKa': (-88, -62, 0), 'kakiKi': (0.12, 0, 0.0, 0, 16), 'kakiKa': (0.12, 0, 0.0, 0, 16)}), (2.6, {'dada': (-8, 0, 0)})]),
-    'salam': (3.4, [(0, SIAGA), (1.0, {**TEGAK, 'lenganKi': (-48, -20, 14), 'sikuKi': (-92, -36, 0), 'lenganKa': (-48, -20, 14), 'sikuKa': (-92, -36, 0), 'kakiKi': (0.085, 0, 0, 0, 6), 'kakiKa': (0.085, 0, 0, 0, 6)}), (1.8, {'h': (0, -0.012, -0.012, 8, 0, 0), 'perut': (6, 0, 0), 'dada': (8, 0, 0), 'kepala': (18, 0, 0)}), (2.6, {}), (3.4, {'h': (0, -0.006, 0, 0, 0, 0), 'perut': (0, 0, 0), 'dada': (0, 0, 0), 'kepala': (0, 0, 0)})]),
-    'lutut': (3.0, [(0, SIAGA), (0.5, {'h': (0.02, -0.07, -0.02, 10, -10, -5), 'dada': (18, 4, -4), 'kepala': (20, 4, -6), 'lenganKi': (-20, 0, 12), 'sikuKi': (-30, 0, 0), 'lenganKa': (-14, 0, 14), 'sikuKa': (-30, 0, 0)}), (1.0, {'h': (-0.02, -0.09, 0, 8, -6, 5), 'dada': (14, 0, 5), 'kepala': (16, 0, 6)}), (1.7, {**BERLUTUT, 'h': (0, -0.225, -0.01, 12, 0, 0)}, 'c'), (2.0, BERLUTUT), (3.0, {'dada': (19, 0, 0), 'kepala': (31, 0, 0)})]),
-    'rebah': (1.8, [(0, {**BERLUTUT, 'dada': (19, 0, 0), 'kepala': (31, 0, 0)}), (0.9, {**TEGAK, 'akar': (0, 0.105, -0.30, 88, 0, 0), 'h': (0, -0.01, 0, 2, 0, 0), 'kepala': (-6, 38, 0), 'lenganKi': (-120, 0, 40), 'sikuKi': (-40, 0, 0), 'lenganKa': (-20, 0, 30), 'sikuKa': (-20, 0, 0), 'kakiKi': (0.11, 0.0, 0.0, 50, 14), 'kakiKa': (0.10, 0.02, -0.02, 54, 10)}, 'c'), (1.05, {'akar': (0, 0.118, -0.30, 86, 0, 0)}), (1.2, {'akar': (0, 0.105, -0.30, 88, 0, 0)}), (1.8, {})]),
-    'datang': (2.4, [(0, {**BERLUTUT, 'h': (0, -0.235, 0, 22, 14, 0), 'dada': (22, 10, 0), 'kepala': (6, -10, 0), 'lenganKa': (-62, -4, 6), 'sikuKa': (-6, 0, 0), 'lenganKi': (24, 0, 48), 'sikuKi': (-30, 0, 0)}), (0.12, {'h': (0, -0.25, 0, 26, 14, 0)}), (0.9, {'kepala': (-14, -10, 0)}), (2.4, SIAGA)]),
-    'lempar': (3.2, [(0, SIAGA), (0.5, {'h': (0, -0.11, 0.02, 20, 0, 0), 'perut': (6, 0, 0), 'dada': (12, 0, 0), 'leher': (-6, 0, 0), 'kepala': (-16, 0, 0), 'lenganKi': (-76, -14, 4), 'sikuKi': (-18, 0, 0), 'lenganKa': (-76, -14, 4), 'sikuKa': (-18, 0, 0), 'kakiKi': (0.125, 0, 0.06, 0, 14), 'kakiKa': (0.125, 0, -0.06, 0, 20)}), (0.9, {'h': (0, -0.07, -0.05, -8, 0, 0), 'dada': (-4, 0, 0), 'lenganKi': (-88, -14, 4), 'lenganKa': (-88, -14, 4)}), (2.3, {}), (2.5, {'h': (0, -0.04, 0.04, -10, 0, 0), 'dada': (-14, 0, 0), 'kepala': (-12, 0, 0), 'lenganKi': (-146, 6, 14), 'sikuKi': (-6, 0, 0), 'lenganKa': (-146, 6, 14), 'sikuKa': (-6, 0, 0)}, 'c'), (3.2, SIAGA)]),
-    'terangkat': (2.4, [(0, {**TEGAK, 'akar': (0, 0, 0, -16, 0, 4), 'dada': (-10, 0, 0), 'kepala': (24, 10, 0), 'lenganKi': (20, 0, 40), 'sikuKi': (-22, 0, 0), 'lenganKa': (26, 0, 34), 'sikuKa': (-14, 0, 0), 'kakiKi': (0.10, 0.02, 0.05, 40, 12), 'kakiKa': (0.10, 0.05, -0.02, 46, 12)}), (1.2, {'akar': (0, 0, 0, -20, 0, -4), 'lenganKi': (28, 0, 48), 'kakiKi': (0.10, 0.05, 0.0, 44, 12), 'kakiKa': (0.10, 0.02, 0.04, 42, 12)}), (2.4, {'akar': (0, 0, 0, -16, 0, 4), 'lenganKi': (20, 0, 40), 'kakiKi': (0.10, 0.02, 0.05, 40, 12), 'kakiKa': (0.10, 0.05, -0.02, 46, 12)})]),
-    'gabung': (3.0, [(0, {**TEGAK, 'lenganKi': (0, 0, 24), 'lenganKa': (0, 0, 24)}), (1.7, {}), (1.95, {**TEGAK, 'h': (0, -0.05, 0, 4, 0, 0), 'dada': (10, 0, 0), 'kepala': (18, 0, 0), 'lenganKi': (-10, 0, 20), 'sikuKi': (-84, 0, 0), 'lenganKa': (-10, 0, 20), 'sikuKa': (-84, 0, 0), 'kakiKi': (0.125, 0, 0.02, 0, 14), 'kakiKa': (0.125, 0, -0.02, 0, 14)}, 'c'), (2.35, {'dada': (-8, 0, 0), 'kepala': (-6, 0, 0), 'h': (0, -0.02, 0, 0, 0, 0)}), (3.0, SIAGA)]),
-    'cabut': (1.8, [(0, SIAGA), (0.5, {**TEGAK, 'h': (0, -0.01, 0, -2, -14, 0), 'dada': (-8, 0, 0), 'kepala': (-16, 8, 0), 'lenganKa': (-168, 0, 14), 'sikuKa': (-6, 0, 0), 'tanganKa': (80, 0, 0), 'lenganKi': (-10, 0, 20), 'sikuKi': (-60, 0, 0), 'kakiKi': (0.105, 0, 0.06, 0, 8), 'kakiKa': (0.115, 0, -0.06, 0, 26)}), (0.8, {}), (1.15, {'lenganKa': (-60, 20, 40), 'sikuKa': (-10, 0, 0), 'tanganKa': (30, 0, 0), 'h': (0, -0.05, 0, 4, 12, 0), 'dada': (4, 10, 0), 'kepala': (4, -14, 0)}, 'c'), (1.8, SIAGA)]),
+    'siaga': G_(3.0, [(0, SIAGA), (0.75, {'h': (0.010, -0.058, 0.004, 6, -18, -1), 'dada': (5, 5, 1), 'kepala': (1, 5, 0), 'lenganKi': (-46, -6, 17), 'sikuKi': (-95, 0, 0), 'lenganKa': (-33, -2, 18)}), (1.5, {'h': (0, -0.046, 0, 4, -20, 0), 'dada': (3, 8, 0), 'lenganKi': (-52, -6, 13), 'sikuKi': (-90, 0, 0), 'lenganKa': (-28, -2, 21), 'sikuKa': (-107, 0, 0)}), (2.25, {'h': (-0.010, -0.058, -0.004, 6, -22, 1), 'dada': (5, 9, -1), 'kepala': (3, 2, 0), 'lenganKi': (-54, -6, 12), 'lenganKa': (-26, -2, 23), 'sikuKa': (-102, 0, 0)}), (3.0, SIAGA)], True, TANGAN),
+    'tinjuKa': G_(1.2, [(0, SIAGA), (0.12, {'h': (0, -0.066, -0.010, 6, -28, 0)}), (0.34, {'h': (0, -0.070, -0.035, 0, -46, 0), 'perut': (2, -2, 0), 'dada': (0, -10, 0), 'leher': (0, 18, 0), 'kepala': (3, 28, 0), 'lenganKa': (22, 6, 34), 'sikuKa': (-122, 0, 0), 'lenganKi': (-70, 6, 12), 'sikuKi': (-62, 0, 0), 'kakiKa': (0.118, 0, -0.10, 0, 34)}), (0.5, {'h': (0.006, -0.080, 0.070, 11, 26, 0), 'perut': (6, 9, 0), 'dada': (6, 18, 0), 'leher': (-4, -16, 0), 'kepala': (-4, -30, 0), 'lenganKa': (-98, 34, 8), 'sikuKa': (-3, 0, 0), 'lenganKi': (-14, 0, 26), 'sikuKi': (-122, 0, 0), 'kakiKi': (0.105, 0, 0.19, 0, 4), 'kakiKa': (0.118, 0, -0.10, 24, 22)}, 'c'), (0.62, {'h': (0.008, -0.086, 0.078, 13, 31, 0), 'lenganKa': (-94, 40, 6)}), (0.86, {'h': (0, -0.062, 0.03, 7, -4, 0), 'dada': (5, 10, 0), 'lenganKa': (-60, 10, 18), 'sikuKa': (-84, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8)}), (1.2, SIAGA)], False, {**KEPALA, **KIRI}),
+    'tinjuKi': G_(1.15, [(0, SIAGA), (0.12, {'h': (0, -0.064, -0.004, 5, -12, 0)}), (0.32, {'h': (0, -0.070, -0.02, 2, 22, 0), 'perut': (3, 6, 0), 'dada': (2, 18, 0), 'leher': (0, -14, 0), 'kepala': (3, -28, 0), 'lenganKi': (-26, 40, 48), 'sikuKi': (-84, 0, 0), 'lenganKa': (-56, -8, 12)}), (0.48, {'h': (-0.006, -0.078, 0.06, 7, -56, 0), 'perut': (3, -8, 0), 'dada': (4, -14, 0), 'leher': (0, 28, 0), 'kepala': (0, 44, 0), 'lenganKi': (-88, 26, 6), 'sikuKi': (-40, 0, 0), 'lenganKa': (-14, 0, 30), 'sikuKa': (-122, 0, 0), 'kakiKi': (0.09, 0, 0.17, 0, -20)}, 'c'), (0.62, {'h': (-0.008, -0.082, 0.064, 8, -64, 0), 'lenganKi': (-86, 0, 4)}), (0.84, {'h': (0, -0.060, 0.02, 6, -30, 0), 'lenganKi': (-62, 0, 14), 'sikuKi': (-84, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8)}), (1.15, SIAGA)], False, {**KEPALA, **KANAN}),
+    'siku': G_(1.2, [(0, SIAGA), (0.32, {'h': (0, -0.150, 0.0, 20, -34, 0), 'perut': (8, 0, 0), 'dada': (12, -8, 0), 'leher': (-6, 14, 0), 'kepala': (-10, 16, 0), 'lenganKa': (20, 0, 20), 'sikuKa': (-70, 0, 0), 'lenganKi': (-70, 0, 12)}), (0.5, {'h': (0, -0.012, 0.055, -8, 24, 0), 'perut': (-4, 6, 0), 'dada': (-12, 14, 0), 'leher': (0, -12, 0), 'kepala': (-6, -24, 0), 'lenganKa': (-152, 24, 6), 'sikuKa': (-58, 0, 0), 'lenganKi': (16, 0, 26), 'sikuKi': (-110, 0, 0), 'kakiKi': (0.105, 0, 0.17, 0, 4), 'kakiKa': (0.115, 0, -0.08, 34, 20)}, 'c'), (0.66, {'h': (0, 0.0, 0.05, -12, 32, 0), 'lenganKa': (-166, 24, 4)}), (0.9, {'h': (0, -0.045, 0.02, 2, 0, 0), 'lenganKa': (-80, 8, 20), 'sikuKa': (-96, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8), 'kakiKa': (0.118, 0, -0.10, 0, 30)}), (1.2, SIAGA)], False, {**KEPALA, **KIRI}),
+    'tendang': G_(1.35, [(0, SIAGA), (0.16, {'h': (0.012, -0.072, -0.01, 6, -24, 0)}), (0.36, {'h': (0.03, -0.03, 0.02, -8, 0, 0), 'dada': (8, 0, 0), 'kepala': (6, 0, 0), 'kakiKa': (0.07, 0.19, 0.10, 24, 5), 'kakiKi': (0.07, 0, 0.03, 0, 14), 'lenganKi': (-36, 0, 32), 'lenganKa': (-8, 0, 40)}), (0.54, {'h': (0.02, -0.012, 0.055, -27, 16, 0), 'dada': (16, -8, 0), 'kepala': (14, -6, 0), 'kakiKa': (0.03, 0.41, 0.38, -62, 0), 'lenganKa': (32, 0, 44), 'sikuKa': (-54, 0, 0), 'lenganKi': (-56, 0, 34)}, 'c'), (0.68, {'h': (0.02, -0.012, 0.06, -29, 18, 0), 'kakiKa': (0.03, 0.42, 0.385, -64, 0)}), (0.84, {'kakiKa': (0.05, 0.26, 0.20, -20, 4), 'h': (0.018, -0.03, 0.05, -12, 4, 0)}), (1.04, {'h': (0.008, -0.075, 0.04, 4, -8, 0), 'kakiKa': (0.10, 0.0, 0.02, 0, 12), 'dada': (8, 4, 0)}), (1.35, SIAGA)], False, TANGAN),
+    'sapuan': G_(1.5, [(0, SIAGA), (0.26, {'akar': (0, 0, 0, 0, 34, 0), 'h': (0, -0.085, 0, 8, -6, 0), 'dada': (6, 22, 0), 'kepala': (2, -30, 0), 'lenganKi': (-40, 20, 40), 'lenganKa': (-60, 0, 20)}), (0.52, {'akar': (0, 0, 0, 0, -120, 0), 'h': (0.02, -0.03, 0, 4, 0, 8), 'dada': (6, -26, 0), 'kepala': (0, 40, 0), 'kakiKi': (0.10, 0.12, 0.0, 30, 0), 'kakiKa': (0.05, 0, 0.0, 24, 10), 'lenganKi': (-20, 0, 60), 'lenganKa': (-20, 0, 50), 'sikuKi': (-60, 0, 0), 'sikuKa': (-60, 0, 0)}),
+                         (0.78, {'akar': (0, 0, 0, 0, -285, 0), 'h': (-0.02, -0.02, 0, 0, 0, 24), 'dada': (0, -10, -14), 'kepala': (0, 14, -8), 'kakiKi': (0.40, 0.42, 0.10, -30, 40), 'lenganKi': (10, 0, 70), 'lenganKa': (-60, 0, 40)}, 'c'), (0.92, {'akar': (0, 0, 0, 0, -322, 0), 'kakiKi': (0.36, 0.40, 0.18, -26, 30)}), (1.14, {'akar': (0, 0, 0, 0, -356, 0), 'h': (0, -0.075, 0, 8, -14, 4), 'dada': (6, 4, 0), 'kakiKi': (0.12, 0, 0.10, 0, 8), 'kakiKa': (0.118, 0, -0.10, 0, 30)}), (1.5, {**SIAGA, 'akar': (0, 0, 0, 0, -360, 0)})], False, TANGAN),
+    'tebas': G_(1.4, [(0, SIAGA), (0.14, {'h': (0, -0.072, 0, 8, -26, 0)}), (0.42, {'h': (0, -0.03, -0.025, -5, -44, 0), 'perut': (-2, -4, 0), 'dada': (-10, -18, 0), 'leher': (0, 22, 0), 'kepala': (6, 34, 0), 'lenganKa': (-166, 10, 28), 'sikuKa': (-58, 0, 0), 'tanganKa': (20, 0, 0), 'lenganKi': (-70, -4, 14), 'sikuKi': (-54, 0, 0)}), (0.6, {'h': (0, -0.095, 0.08, 15, 32, 0), 'perut': (8, 11, 0), 'dada': (13, 22, 0), 'leher': (-10, -18, 0), 'kepala': (-14, -32, 0), 'lenganKa': (-66, 6, 6), 'sikuKa': (-5, 0, 0), 'tanganKa': (52, 0, 0), 'lenganKi': (30, 0, 38), 'sikuKi': (-64, 0, 0), 'kakiKi': (0.11, 0, 0.21, 0, 4), 'kakiKa': (0.12, 0, -0.13, 18, 34)}, 'c'), (0.76, {'lenganKa': (-24, -44, -2), 'tanganKa': (22, 0, 0), 'h': (0, -0.108, 0.085, 17, 42, 0)}), (1.05, {'h': (0, -0.070, 0.03, 8, 0, 0), 'lenganKa': (-28, -14, 12), 'sikuKa': (-60, 0, 0), 'tanganKa': (10, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8)}), (1.4, SIAGA)], False, {**KEPALA, **KIRI}),
+    # up again from where the first cut ended
+    'tebasBalik': G_(1.25, [(0, SIAGA), (0.3, {'h': (0, -0.115, 0.02, 16, 34, 0), 'perut': (6, 10, 0), 'dada': (12, 20, 0), 'leher': (-6, -16, 0), 'kepala': (-8, -30, 0), 'lenganKa': (-20, -56, -4), 'sikuKa': (-26, 0, 0), 'tanganKa': (20, 0, 0), 'lenganKi': (-60, 0, 14)}), (0.48, {'h': (0, -0.040, 0.07, -4, -26, 0), 'perut': (-3, -6, 0), 'dada': (-8, -12, 0), 'leher': (0, 14, 0), 'kepala': (2, 26, 0), 'lenganKa': (-96, 34, 30), 'sikuKa': (-4, 0, 0), 'tanganKa': (66, 0, 0), 'lenganKi': (10, 0, 40), 'sikuKi': (-70, 0, 0), 'kakiKi': (0.105, 0, 0.19, 0, 6)}, 'c'), (0.64, {'h': (0, -0.028, 0.07, -8, -40, 0), 'lenganKa': (-138, 50, 44), 'tanganKa': (50, 0, 0)}), (0.9, {'h': (0, -0.050, 0.03, 2, -24, 0), 'lenganKa': (-60, 10, 30), 'sikuKa': (-84, 0, 0), 'tanganKa': (10, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8)}), (1.25, SIAGA)], False, {**KEPALA, **KIRI}),
+    # once round with the blade at arm's length
+    'putar': G_(1.7, [(0, SIAGA), (0.34, {'akar': (0, 0, 0, 0, -40, 0), 'h': (0, -0.110, 0, 10, -14, 0), 'dada': (8, -20, 0), 'kepala': (0, 44, 0), 'lenganKa': (-60, 40, 60), 'sikuKa': (-40, 0, 0), 'tanganKa': (60, 0, 0), 'lenganKi': (-50, 0, 20)}), (0.62, {'akar': (0, 0, 0, 0, 120, 0), 'h': (0, -0.060, 0, 6, 10, 0), 'dada': (4, 10, 0), 'kepala': (0, -30, 0), 'lenganKa': (-84, 40, 30), 'sikuKa': (-4, 0, 0), 'tanganKa': (84, 0, 0), 'lenganKi': (10, 0, 60), 'sikuKi': (-40, 0, 0), 'kakiKa': (0.10, 0.09, 0.02, 24, 10), 'kakiKi': (0.06, 0, 0.02, 18, 10)}, 'c'), (0.86, {'akar': (0, 0, 0, 0, 322, 0), 'h': (0, -0.095, 0.07, 12, 24, 0), 'perut': (6, 8, 0), 'dada': (8, 20, 0), 'kepala': (-4, -30, 0), 'lenganKa': (-84, 6, 10), 'sikuKa': (-4, 0, 0), 'tanganKa': (80, 0, 0), 'kakiKi': (0.11, 0, 0.20, 0, 4), 'kakiKa': (0.12, 0, -0.12, 16, 30)}, 'l'), (1.04, {'akar': (0, 0, 0, 0, 354, 0), 'h': (0, -0.105, 0.075, 14, 36, 0), 'lenganKa': (-70, -40, 6)}), (1.3, {'akar': (0, 0, 0, 0, 360, 0), 'h': (0, -0.070, 0.02, 8, 0, 0), 'lenganKa': (-34, -8, 16), 'sikuKa': (-70, 0, 0), 'tanganKa': (10, 0, 0), 'kakiKi': (0.105, 0, 0.10, 0, 8)}), (1.7, {**SIAGA, 'akar': (0, 0, 0, 0, 360, 0)})], False, {**KEPALA, **KIRI}),
+    'pamungkas': G_(3.0, [(0, SIAGA), (0.3, {'h': (0, -0.080, 0.02, 14, -10, 0), 'dada': (14, 0, 0), 'kepala': (12, 0, 0), 'lenganKa': (-20, 0, 14), 'lenganKi': (-30, 0, 12)}), (0.9, {'h': (0, -0.012, 0, -4, 0, 0), 'perut': (-3, 0, 0), 'dada': (-10, 0, 0), 'leher': (0, 0, 0), 'kepala': (8, 0, 0), 'lenganKa': (-166, -4, 4), 'sikuKa': (-22, 0, 0), 'tanganKa': (88, 0, 0), 'lenganKi': (-158, -14, 4), 'sikuKi': (-44, 0, 0), 'kakiKi': (0.10, 0, 0.05, 0, 8), 'kakiKa': (0.11, 0, -0.06, 0, 20)}), (1.6, {'h': (0, -0.016, -0.02, -8, 0, 0), 'dada': (-16, 0, 0), 'tanganKa': (72, 0, 0), 'lenganKa': (-174, -4, 4), 'kakiKi': (0.10, 0.05, 0.08, -8, 8)}), (1.8, {'h': (0, -0.14, 0.11, 17, 4, 0), 'perut': (10, 0, 0), 'dada': (21, 2, 0), 'leher': (-12, 0, 0), 'kepala': (-22, 0, 0), 'lenganKa': (-52, -8, 0), 'sikuKa': (-6, 0, 0), 'tanganKa': (30, 0, 0), 'lenganKi': (-54, -22, 0), 'sikuKi': (-14, 0, 0), 'kakiKi': (0.11, 0, 0.27, 0, 4), 'kakiKa': (0.12, 0, -0.17, 24, 30)}, 'c'), (1.98, {'h': (0, -0.152, 0.116, 20, 5, 0), 'lenganKa': (-40, -8, 0), 'tanganKa': (24, 0, 0)}), (2.4, {'h': (0, -0.146, 0.114, 18, 4, 0)}), (3.0, {**TEGAK, 'lenganKa': (-6, 0, 24), 'sikuKa': (-8, 0, 0), 'tanganKa': (46, 0, 0)})], False, {**KEPALA, **KIRI}),
+    'tangkis': G_(1.2, [(0, SIAGA), (0.2, {'h': (0, -0.085, -0.03, 9, -8, 0), 'dada': (13, 2, 0), 'kepala': (10, 2, 0), 'lenganKi': (-76, -18, 8), 'sikuKi': (-96, -34, 0), 'lenganKa': (-76, -18, 8), 'sikuKa': (-96, -34, 0)}), (0.34, {'h': (0, -0.100, -0.060, 2, -8, 0), 'dada': (6, 2, 0), 'kakiKa': (0.125, 0, -0.17, 0, 34)}, 'c'), (0.8, {'h': (0, -0.080, -0.045, 6, -10, 0)}), (1.2, SIAGA)], False, KEPALA, {}),
+    'hindar': G_(1.1, [(0, SIAGA), (0.12, {'h': (0.01, -0.060, 0.01, 6, -20, 0)}), (0.38, {'h': (0.045, -0.150, -0.05, 24, -34, -16), 'perut': (8, 0, -8), 'dada': (10, 0, -10), 'leher': (0, 6, 8), 'kepala': (-6, 14, 16), 'lenganKi': (-60, 0, 26), 'lenganKa': (-20, 0, 36), 'kakiKi': (0.16, 0, 0.07, 0, 20)}), (0.66, {'h': (-0.015, -0.110, 0, 16, -10, 8), 'dada': (8, 0, 6), 'kepala': (0, 6, -4)}), (1.1, SIAGA)], False, TANGAN),
+    'kena': G_(1.1, [(0, SIAGA), (0.1, {'h': (0, -0.05, -0.06, -16, -30, 0), 'perut': (-10, 0, 0), 'dada': (-19, -8, 5), 'leher': (-8, 0, 0), 'kepala': (-20, 18, 10), 'lenganKi': (-34, 14, 54), 'sikuKi': (-40, 0, 0), 'lenganKa': (-6, 10, 62), 'sikuKa': (-38, 0, 0)}, 'l'), (0.38, {'h': (0, -0.100, -0.07, 8, -22, 0), 'perut': (6, 0, 0), 'dada': (12, 0, 0), 'kepala': (14, 6, 0), 'lenganKi': (-20, 0, 18), 'lenganKa': (-10, 0, 20), 'kakiKa': (0.125, 0, -0.20, 0, 34)}), (0.7, {'h': (0, -0.060, -0.03, 6, -20, 0), 'dada': (6, 6, 0), 'kepala': (2, 4, 0)}), (1.1, SIAGA)], False, TANGAN, {}),
+    'jatuh': G_(2.0, [(0, SIAGA), (0.2, {'h': (0, -0.04, -0.05, -18, -10, 0), 'dada': (-18, 0, 0), 'kepala': (-18, 0, 0), 'lenganKi': (-66, 0, 64), 'sikuKi': (-26, 0, 0), 'lenganKa': (-56, 0, 70), 'sikuKa': (-26, 0, 0)}, 'l'), (0.5, {'akar': (0, 0.01, 0.06, -30, 0, 2), 'h': (0, -0.08, -0.02, -4, -4, 0), 'dada': (6, 0, 0), 'kepala': (14, 0, 0), 'lenganKi': (-90, 0, 50), 'lenganKa': (-80, 0, 56), 'kakiKi': (0.11, 0.05, 0.10, -14, 10), 'kakiKa': (0.11, 0, -0.02, 0, 20)}), (0.95, {**TELENTANG, 'lenganKi': (-50, 0, 60), 'lenganKa': (-44, 0, 60), 'kakiKi': (0.12, 0.09, 0.16, 6, 16), 'kakiKa': (0.10, 0.05, 0.06, 10, 20)}, 'c'), (1.1, {'akar': (0, 0.146, 0.30, -84, 0, 0), 'kakiKi': (0.12, 0.08, 0.11, 16, 18)}), (1.32, TELENTANG), (2.0, {})], False, TANGAN, {}),
+    'bangun': G_(2.6, [(0, TELENTANG), (0.35, {'akar': (0, 0.115, 0.28, -78, 0, 8), 'dada': (12, -8, 0), 'kepala': (22, 4, 0), 'lenganKa': (26, 0, 34), 'kakiKi': (0.12, 0.03, 0.10, 6, 14)}), (0.85, {'akar': (0, 0.05, 0.20, -48, 0, 4), 'h': (0, -0.13, -0.02, 34, 0, 0), 'dada': (20, 0, 0), 'kepala': (14, 0, 0), 'lenganKi': (30, 0, 30), 'sikuKi': (-10, 0, 0), 'lenganKa': (34, 0, 26), 'sikuKa': (-8, 0, 0), 'kakiKi': (0.11, 0.0, 0.10, 0, 12), 'kakiKa': (0.11, 0, 0.02, 10, 16)}), (1.5, {**BERLUTUT, 'h': (0, -0.215, 0.01, 20, 0, 0), 'kepala': (2, 0, 0), 'lenganKi': (-62, 0, 8), 'sikuKi': (-30, 0, 0), 'lenganKa': (-10, 0, 14)}), (1.95, {'h': (0, -0.130, 0.05, 20, -8, 0), 'dada': (12, 0, 0), 'kakiKa': (0.118, 0, -0.10, 14, 24)}), (2.6, SIAGA)], False, TANGAN),
+    'sinar': G_(3.6, [(0, SIAGA), (0.55, {'h': (0, -0.07, -0.01, 12, 0, 0), 'perut': (6, 0, 0), 'dada': (16, 0, 0), 'leher': (0, 0, 0), 'kepala': (14, 0, 0), 'lenganKi': (-66, -26, 10), 'sikuKi': (-98, -30, 0), 'lenganKa': (-66, -26, 10), 'sikuKa': (-98, -30, 0), 'kakiKi': (0.135, 0, 0.05, 0, 18), 'kakiKa': (0.135, 0, -0.06, 0, 18)}), (0.95, {'h': (0, -0.075, 0.01, -5, 0, 0), 'perut': (-7, 0, 0), 'dada': (-12, 0, 0), 'kepala': (8, 0, 0), 'lenganKi': (20, 0, 58), 'sikuKi': (-62, 0, 0), 'lenganKa': (20, 0, 58), 'sikuKa': (-62, 0, 0)}, 'c'), (1.2, {'h': (0, -0.088, -0.02, -7, 0, 0)}), (3.0, {'h': (0, -0.094, -0.04, -7, 0, 0), 'lenganKi': (26, 0, 60), 'lenganKa': (26, 0, 60)}), (3.6, SIAGA)], False, TANGAN),
+    'terbang': G_(1.6, [(0, {**TEGAK, 'akar': (0, 0, 0, 58, 0, 0), 'dada': (-8, 0, 0), 'kepala': (-34, 0, 0), 'lenganKa': (-166, 0, 4), 'sikuKa': (-4, 0, 0), 'lenganKi': (18, 0, 16), 'sikuKi': (-16, 0, 0), 'kakiKi': (0.08, 0.02, -0.06, 46, 4), 'kakiKa': (0.085, 0.07, -0.13, 58, 4)}), (0.8, {'akar': (0, 0.01, 0, 56, 0, 3), 'kakiKi': (0.08, 0.04, -0.09, 50, 4), 'lenganKi': (24, 0, 20)}), (1.6, {'akar': (0, 0, 0, 58, 0, 0), 'kakiKi': (0.08, 0.02, -0.06, 46, 4), 'lenganKi': (18, 0, 16)})], True, TANGAN),
+    'melayang': G_(2.4, [(0, {**TEGAK, 'akar': (0, 0, 0, 7, 0, 0), 'kepala': (-4, 0, 0), 'lenganKi': (6, 0, 26), 'sikuKi': (-34, 0, 0), 'lenganKa': (6, 0, 26), 'sikuKa': (-34, 0, 0), 'kakiKi': (0.09, 0.012, -0.03, 34, 6), 'kakiKa': (0.09, 0.08, -0.03, 40, 6)}), (0.6, {'akar': (0.006, 0.010, 0, 8, 0, 1.5)}), (1.2, {'akar': (0, 0.016, 0, 6, 0, 0), 'lenganKi': (0, 0, 33), 'lenganKa': (0, 0, 33), 'kakiKa': (0.09, 0.095, -0.05, 46, 6)}), (1.8, {'akar': (-0.006, 0.008, 0, 8, 0, -1.5)}), (2.4, {'akar': (0, 0, 0, 7, 0, 0), 'lenganKi': (6, 0, 26), 'lenganKa': (6, 0, 26), 'kakiKa': (0.09, 0.08, -0.03, 40, 6)})], True, TANGAN),
+    'terjang': G_(1.0, [(0, {**TEGAK, 'akar': (0, 0, 0, 20, 0, 0)}), (0.34, {'akar': (0, 0, 0, -34, 10, 0), 'h': (0, 0, 0, -10, 12, 0), 'dada': (18, -10, 0), 'kepala': (22, -8, 0), 'lenganKi': (-30, 0, 48), 'sikuKi': (-70, 0, 0), 'lenganKa': (38, 0, 34), 'sikuKa': (-50, 0, 0), 'kakiKa': (0.03, 0.23, 0.36, -36, 0), 'kakiKi': (0.09, 0.19, 0.02, 40, 14)}, 'c'), (1.0, {})], False, TANGAN),
+    'menang': G_(3.2, [(0, SIAGA), (0.4, {'h': (0, -0.090, 0, 16, -10, 0), 'dada': (14, 0, 0), 'kepala': (12, 0, 0), 'lenganKa': (0, 0, 30), 'sikuKa': (-90, 0, 0)}), (0.95, {**TEGAK, 'h': (0, 0, 0, -2, -8, 0), 'dada': (-7, 4, 0), 'kepala': (-12, 4, 0), 'lenganKa': (-172, 0, 12), 'sikuKa': (-3, 0, 0), 'tanganKa': (82, 0, 0), 'lenganKi': (22, 0, 44), 'sikuKi': (-92, -50, 0), 'kakiKi': (0.125, 0, 0.03, 0, 18), 'kakiKa': (0.125, 0, -0.03, 0, 20)}, 'c'), (1.3, {'h': (0, -0.010, 0, 0, -8, 0), 'lenganKa': (-168, 0, 12)}), (3.2, {'dada': (-10, 4, 0), 'lenganKa': (-171, 0, 12)})], False, TANGAN),
+    'sedekap': G_(2.6, [(0, SIAGA), (0.4, {**TEGAK, 'h': (0, -0.03, 0, 4, 0, 0), 'lenganKi': (-30, 0, 30), 'sikuKi': (-70, 0, 0), 'lenganKa': (-40, 0, 30), 'sikuKa': (-70, 0, 0), 'kakiKi': (0.125, 0, 0.0, 0, 18), 'kakiKa': (0.125, 0, 0.0, 0, 18)}), (0.95, {'h': (0, -0.006, 0, 0, 0, 0), 'dada': (-7, 0, 0), 'kepala': (5, 0, 0), 'lenganKi': (-40, -14, 12), 'sikuKi': (-92, -62, 0), 'lenganKa': (-52, -16, 12), 'sikuKa': (-88, -62, 0)}), (2.6, {'dada': (-9, 0, 0)})], False, KEPALA),
+    'salam': G_(3.4, [(0, SIAGA), (1.0, {**TEGAK, 'lenganKi': (-48, -20, 14), 'sikuKi': (-92, -36, 0), 'lenganKa': (-48, -20, 14), 'sikuKa': (-92, -36, 0), 'kakiKi': (0.085, 0, 0, 0, 6), 'kakiKa': (0.085, 0, 0, 0, 6)}), (1.8, {'h': (0, -0.012, -0.012, 10, 0, 0), 'perut': (7, 0, 0), 'dada': (9, 0, 0), 'kepala': (18, 0, 0)}), (2.5, {}), (3.4, {'h': (0, -0.006, 0, 0, 0, 0), 'perut': (0, 0, 0), 'dada': (0, 0, 0), 'kepala': (0, 0, 0)})], False, KEPALA),
+    'lutut': G_(3.0, [(0, SIAGA), (0.5, {'h': (0.025, -0.08, -0.02, 12, -10, -6), 'dada': (20, 4, -5), 'kepala': (22, 4, -8), 'lenganKi': (-14, 0, 14), 'sikuKi': (-24, 0, 0), 'lenganKa': (-8, 0, 16), 'sikuKa': (-24, 0, 0), 'kakiKi': (0.12, 0, 0.13, 0, 8)}), (1.05, {'h': (-0.025, -0.10, 0, 10, -6, 6), 'dada': (15, 0, 6), 'kepala': (18, 0, 8)}), (1.7, {**BERLUTUT, 'h': (0, -0.228, -0.01, 14, 0, 0)}, 'c'), (1.9, {**BERLUTUT, 'h': (0, -0.205, -0.01, 6, 0, 0)}), (2.15, BERLUTUT), (3.0, {'dada': (19, 0, 0), 'kepala': (31, 0, 0)})], False, TANGAN),
+    'rebah': G_(1.8, [(0, {**BERLUTUT, 'dada': (19, 0, 0), 'kepala': (31, 0, 0)}), (0.3, {'h': (0, -0.21, 0.01, 18, 0, 0)}), (0.9, {**TEGAK, 'akar': (0, 0.105, -0.30, 88, 0, 0), 'h': (0, -0.01, 0, 2, 0, 0), 'kepala': (-6, 38, 0), 'lenganKi': (-120, 0, 40), 'sikuKi': (-40, 0, 0), 'lenganKa': (-20, 0, 30), 'sikuKa': (-20, 0, 0), 'kakiKi': (0.11, 0.04, 0.0, 50, 14), 'kakiKa': (0.10, 0.04, -0.02, 54, 10)}, 'c'), (1.05, {'akar': (0, 0.120, -0.30, 85, 0, 0)}), (1.24, {'akar': (0, 0.105, -0.30, 88, 0, 0)}), (1.8, {})], False, KEPALA, {}),
+    'datang': G_(2.4, [(0, {**BERLUTUT, 'h': (0, -0.205, 0, 18, 14, 0), 'dada': (18, 10, 0), 'kepala': (4, -10, 0), 'lenganKa': (-62, -4, 6), 'sikuKa': (-6, 0, 0), 'lenganKi': (30, 0, 60), 'sikuKi': (-24, 0, 0)}), (0.1, {'h': (0, -0.255, 0, 28, 14, 0), 'dada': (26, 10, 0), 'kepala': (18, -10, 0), 'lenganKi': (14, 0, 40)}, 'c'), (0.4, {'h': (0, -0.232, 0, 22, 14, 0), 'dada': (22, 10, 0)}), (0.95, {'kepala': (-16, -10, 0), 'lenganKi': (24, 0, 48)}), (1.6, {'h': (0, -0.13, 0.02, 14, -4, 0), 'dada': (12, 6, 0), 'lenganKa': (-40, 0, 14), 'sikuKa': (-60, 0, 0), 'kakiKa': (0.118, 0, -0.13, 20, 24)}), (2.4, SIAGA)], False, KEPALA, {}),
+    'lempar': G_(3.2, [(0, SIAGA), (0.5, {'h': (0, -0.13, 0.02, 24, 0, 0), 'perut': (6, 0, 0), 'dada': (12, 0, 0), 'leher': (-6, 0, 0), 'kepala': (-16, 0, 0), 'lenganKi': (-76, -14, 4), 'sikuKi': (-18, 0, 0), 'lenganKa': (-76, -14, 4), 'sikuKa': (-18, 0, 0), 'kakiKi': (0.135, 0, 0.06, 0, 16), 'kakiKa': (0.135, 0, -0.06, 0, 20)}), (0.9, {'h': (0, -0.07, -0.05, -8, 0, 0), 'dada': (-4, 0, 0), 'lenganKi': (-88, -14, 4), 'lenganKa': (-88, -14, 4)}), (2.3, {'h': (0, -0.09, -0.05, -6, 0, 0)}), (2.5, {'h': (0, -0.03, 0.04, -12, 0, 0), 'dada': (-16, 0, 0), 'kepala': (-12, 0, 0), 'lenganKi': (-150, 6, 14), 'sikuKi': (-6, 0, 0), 'lenganKa': (-150, 6, 14), 'sikuKa': (-6, 0, 0)}, 'c'), (2.72, {'h': (0, -0.04, 0.05, -4, 0, 0), 'lenganKi': (-120, 6, 20), 'lenganKa': (-120, 6, 20)}), (3.2, SIAGA)], False, KEPALA),
+    'terangkat': G_(2.4, [(0, {**TEGAK, 'akar': (0, 0, 0, -16, 0, 4), 'dada': (-10, 0, 0), 'kepala': (24, 10, 0), 'lenganKi': (20, 0, 40), 'sikuKi': (-22, 0, 0), 'lenganKa': (26, 0, 34), 'sikuKa': (-14, 0, 0), 'kakiKi': (0.10, 0.02, 0.07, 40, 12), 'kakiKa': (0.10, 0.06, -0.04, 46, 12)}), (0.6, {'kakiKi': (0.10, 0.05, 0.02, 44, 12), 'kakiKa': (0.10, 0.03, 0.04, 42, 12), 'lenganKi': (30, 0, 50)}), (1.2, {'akar': (0, 0, 0, -21, 0, -4), 'dada': (-6, 4, 0), 'lenganKi': (18, 0, 44), 'lenganKa': (34, 0, 44), 'kakiKi': (0.10, 0.06, -0.04, 46, 12), 'kakiKa': (0.10, 0.02, 0.07, 40, 12)}), (1.8, {'kakiKi': (0.10, 0.03, 0.04, 42, 12), 'kakiKa': (0.10, 0.05, 0.02, 44, 12)}), (2.4, {'akar': (0, 0, 0, -16, 0, 4), 'dada': (-10, 0, 0), 'lenganKi': (20, 0, 40), 'lenganKa': (26, 0, 34), 'kakiKi': (0.10, 0.02, 0.07, 40, 12), 'kakiKa': (0.10, 0.06, -0.04, 46, 12)})], True, TANGAN),
+    'cabut': G_(1.8, [(0, SIAGA), (0.2, {'h': (0, -0.085, 0, 12, -18, 0), 'dada': (12, 0, 0), 'lenganKa': (0, 0, 24)}), (0.55, {**TEGAK, 'h': (0, -0.01, 0, -3, -14, 0), 'dada': (-10, 0, 0), 'kepala': (-18, 8, 0), 'lenganKa': (-170, 0, 14), 'sikuKa': (-5, 0, 0), 'tanganKa': (80, 0, 0), 'lenganKi': (-10, 0, 20), 'sikuKi': (-60, 0, 0), 'kakiKi': (0.110, 0, 0.06, 0, 10), 'kakiKa': (0.120, 0, -0.06, 0, 26)}, 'c'), (0.85, {}), (1.15, {'lenganKa': (-60, 20, 40), 'sikuKa': (-10, 0, 0), 'tanganKa': (30, 0, 0), 'h': (0, -0.06, 0, 6, 16, 0), 'dada': (6, 14, 0), 'kepala': (4, -18, 0), 'lenganKi': (16, 0, 34)}, 'c'), (1.3, {'lenganKa': (-34, 0, 44), 'h': (0, -0.07, 0, 7, 20, 0)}), (1.8, SIAGA)], False, {**KEPALA, **KIRI}),
 }
-LAJU = 24
 
 
-def pose_pada(K, t):
-    p = {}
-    q0 = None
-    for w, d, *e in K:
-        q1 = {**p, **d}
-        if w >= t - 1e-9 and q0 is not None:
-            f = 0 if w == w0 else min(1, max(0, (t - w0) / (w - w0)))
-            j = e[0] if e else 's'
-            f = f * f * (3 - 2 * f) if j == 's' else f ** 2.4 if j == 'c' else f
-            return {k: tuple(a + (b - a) * f for a, b in zip(q0[k], q1[k])) for k in q1}
-        p, q0, w0 = q1, q1, w
-    return p
+def jalan(T=2.0, diam=0.6, langkah=0.15):
+    """Walk on the spot; a foot is on the ground for the share `diam` of the time and goes back evenly."""
+    g = Gerak(T, [(0, SIAGA), (T, SIAGA)], True)
+    w = g.t / T * math.tau
+    kol = lambda *k: np.stack([np.broadcast_to(np.asarray(q, float), g.t.shape) for q in k], 1)
+    for k, f0 in (('Ki', 0.0), ('Ka', 0.5)):
+        u = (g.t / T + f0) % 1
+        v = np.clip((u - diam) / (1 - diam), 0, 1)
+        m = v * v * (3 - 2 * v)
+        z = np.where(u < diam, langkah * (1 - 2 * u / diam), langkah * (2 * m - 1))
+        tumit = 34 * halus(diam * 0.62, diam, u) * (1 - halus(0, 0.45, v)) - 16 * halus(0.55, 0.95, v) * (v > 0) - 16 * (1 - halus(0, 0.09, u)) * (u < 0.1)
+        g.D['kaki' + k] = kol(0.092, 0.072 * np.sin(np.pi * v) ** 1.3, z, tumit, 6)
+    g.D['h'] = kol(0.017 * np.sin(w - 0.5), -0.040 - 0.013 * np.cos(2 * w - 0.9), 0.004 * np.sin(2 * w - 0.9), 6 + np.cos(2 * w), -8 * np.cos(w), -3 * np.sin(w - 0.35))
+    g.D['perut'] = kol(2, 4 * np.cos(w - 0.25), 1.5 * np.sin(w - 0.4))
+    g.D['dada'] = kol(2 + 1.5 * np.cos(2 * w - 1.3), 9 * np.cos(w - 0.4), 2 * np.sin(w - 0.6))
+    g.D['leher'] = kol(0, -2 * np.cos(w - 0.5), 0)
+    g.D['kepala'] = kol(-2 - 1.5 * np.cos(2 * w - 2.0), -4 * np.cos(w - 0.6), 0)
+    for k, a in (('Ki', 1), ('Ka', -1)):
+        g.D['lengan' + k] = kol(-10 + a * 25 * np.cos(w - 0.35), 0, 13)
+        g.D['siku' + k] = kol(-46 + a * 14 * np.cos(w - 0.9), 0, 0)
+        g.D['tangan' + k] = kol(a * 6 * np.cos(w - 1.4), 0, 0)
+    return g
 
 
-def gerakkan(r):
-    """Writes every motion as an action on the rig."""
-    from mathutils import Matrix
-    s = bpy.context.scene
-    s.render.fps = LAJU
-    r.animation_data_create()
-    diam = {b.name: np.array(b.bone.matrix_local.to_3x3()) for b in r.pose.bones}
-    for nama, (lama, K) in GERAK.items():
-        a = bpy.data.actions.new(nama)
-        a.use_fake_user = True
-        r.animation_data.action = a
-        n = round(lama * LAJU)
-        lalu = {}
-        for i in range(n + 1):
-            R, G = pecah(pose_pada(K, i / LAJU))
-            for b in r.pose.bones:
-                m = diam[b.name]
-                q = Matrix((m.T @ C @ R[b.name] @ C.T @ m).tolist()).to_quaternion()
-                if b.name in lalu and lalu[b.name].dot(q) < 0:
-                    q.negate()
-                lalu[b.name] = q
-                b.rotation_quaternion = q
-                b.keyframe_insert('rotation_quaternion', frame=i)
-                if b.name in G:
-                    b.location = (m.T @ C @ G[b.name]).tolist()
-                    b.keyframe_insert('location', frame=i)
-    catat(len(GERAK), 'motions')
+GERAK['jalan'] = jalan()
+
+# The joining scene. The five machines fly in line ahead of the city, climb, and lock on one after another; the page
+# knows the moments of the locks as KUNCI in ringan/src/gabung.js. Machine channels say how far a part is from its
+# place on the figure; the arms fly fist first, the legs with the thigh in front.
+TERBANG = {**TEGAK, 'akar': (0, 0, 0, 84, 0, 0), 'h': (0, 0, 0, 0, 0, 0), 'turun': (-0.205,), 'tudung': (0, 1), **{a + k: v for k in ('Ki', 'Ka') for a, v in (('lengan', (0, 0, 180)), ('siku', (0, 0, 0)), ('sayap', (0, 1)), ('lepasTangan', (0.52, -0.20, 0.0, 1)), ('lepasKaki', (0.19, -0.66, 0.05, 0, 0, 1, 76)), ('mesinTangan', (1, 1)), ('mesinKaki', (1, 1)))}}
+# drawn by eye, then moved onto the beats of the music (0.375 s)
+KETUK = [(0, 0), (3.10, 3.0), (4.05, 4.125), (4.30, 4.5), (5.10, 5.25), (5.35, 5.625), (6.45, 6.75), (7.25, 7.5), (9.0, 9.0)]
+GERAK['gabung'] = Gerak(9.0, [(float(np.interp(w, *zip(*KETUK))), *q) for w, *q in [
+    (0, {**TERBANG, 'lepasTanganKi': (0.62, -0.42, -0.04, 1), 'lepasTanganKa': (0.60, -0.34, 0.06, 1), 'lepasKakiKi': (0.26, -1.05, 0.10, 0, 0, 1, 76), 'lepasKakiKa': (0.24, -0.92, -0.02, 0, 0, 1, 76)}),
+    (0.9, {'akar': (0, 0, 0, 84, 0, 5), 'lepasTanganKi': (0.50, -0.16, 0.02, 1), 'lepasKakiKa': (0.18, -0.70, 0.04, 0, 0, 1, 76)}),
+    (1.9, {**TERBANG, 'akar': (0, 0, 0, 86, 0, -4), 'lepasTanganKa': (0.48, -0.14, -0.02, 1)}),
+    (3.1, {'akar': (0, 0, 0, 0, 0, 0), 'lepasTanganKi': (0.46, 0.30, 0.05, 1), 'lepasTanganKa': (0.46, 0.24, 0.05, 1), 'lepasKakiKi': (0.15, -0.52, 0.03, 0, 0, 1, 76), 'lepasKakiKa': (0.15, -0.46, 0.03, 0, 0, 1, 76)}),
+    (3.55, {'lepasKakiKa': (0.05, -0.27, 0.01, 0, 0, 1, 76), 'mesinKakiKa': (1, 1)}),
+    (3.80, {'mesinKakiKa': (0, 1), 'lepasKakiKa': (0.015, -0.20, 0, 0, 0, 1, 70), 'mesinKakiKi': (1, 1), 'lepasKakiKi': (0.06, -0.30, 0.01, 0, 0, 1, 76)}),
+    (4.05, {'lepasKakiKa': (0, 0, 0, 0, 0, 1, 60), 'akar': (0, 0, 0, 0, 0, 0), 'mesinKakiKi': (0, 1), 'lepasKakiKi': (0.015, -0.20, 0, 0, 0, 1, 70)}, 'c'),
+    (4.30, {'lepasKakiKi': (0, 0, 0, 0, 0, 1, 60), 'akar': (0, 0.045, 0, 0, 0, -2), 'mesinKakiKa': (0, 0)}, 'c'),
+    (4.55, {'mesinKakiKi': (0, 0), 'akar': (0, 0.035, 0, 0, 0, 1), 'lepasTanganKa': (0.42, 0.18, 0.02, 1), 'lenganKa': (0, 0, 132), 'lepasKakiKa': (0, 0, 0, 0, 0, 1, 10), 'mesinTanganKa': (1, 1), 'sayapKi': (0, 1), 'sayapKa': (0, 1)}),
+    (4.85, {'lepasTanganKa': (0.24, 0.02, 0, 1), 'lenganKa': (0, 0, 92), 'lepasKakiKi': (0, 0, 0, 0, 0, 1, 10), 'mesinTanganKa': (0, 0.9), 'lepasTanganKi': (0.42, 0.18, 0.02, 1), 'lenganKi': (0, 0, 132), 'sayapKi': (80, 0.6), 'sayapKa': (80, 0.6)}),
+    (5.10, {'lepasTanganKa': (0, 0, 0, 1), 'lenganKa': (0, 0, 84), 'akar': (0.0, 0.03, 0, 0, 0, 0), 'lepasTanganKi': (0.24, 0.02, 0, 1), 'lenganKi': (0, 0, 92), 'mesinTanganKi': (0, 0.9), 'mesinTanganKa': (0, 0), 'sayapKi': (86, 0), 'sayapKa': (86, 0)}, 'c'),
+    (5.35, {'lepasTanganKi': (0, 0, 0, 1), 'lenganKi': (0, 0, 84), 'akar': (0.02, 0.03, 0, 0, 0, -3), 'lepasTanganKa': (0, 0, 0, 0.34), 'mesinTanganKi': (0, 0), 'lepasKakiKi': (0, 0, 0, 0, 0, 0, 0), 'lepasKakiKa': (0, 0, 0, 0, 0, 0, 0)}, 'c'),
+    (5.65, {'akar': (0, 0.03, 0, 0, 0, 0), 'lepasTanganKi': (0, 0, 0, 0.34), 'tudung': (0, 1), 'turun': (-0.205,), 'lenganKi': (0, 0, 70), 'lenganKa': (0, 0, 70)}),
+    (6.00, {'tudung': (118, 1), 'lenganKi': (0, 0, 40), 'lenganKa': (0, 0, 40)}),
+    (6.10, {'turun': (-0.200,), 'tudung': (150, 0.8)}),
+    (6.45, {'turun': (0.012,), 'tudung': (165, 0)}),
+    (6.60, {'turun': (0,), 'kepala': (0, 0, 0), 'h': (0, 0, 0, 0, 0, 0)}),
+    (6.95, {'kepala': (14, 0, 0), 'dada': (10, 0, 0), 'h': (0, -0.03, 0, 6, 0, 0), 'lenganKi': (-30, -10, 12), 'sikuKi': (-108, -20, 0), 'lenganKa': (-30, -10, 12), 'sikuKa': (-108, -20, 0)}),
+    (7.25, {**PADU}, 'c'), (7.5, {'h': (0, -0.080, 0, 6, 0, 0), 'dada': (-3, 0, 0)}), (9.0, {'dada': (-7, 0, 0), 'h': (0, -0.070, 0, 4, 0, 0)}),
+]], False, {'kepala': (3.0, 0.55), 'sikuKi': (3.2, 0.5), 'sikuKa': (3.2, 0.5)}, {})
 
 
-def lembar_gerak(r, O, folder):
-    """Small pictures of four moments of every motion, to judge the poses."""
-    for nama, (lama, K) in GERAK.items():
-        r.animation_data.action = bpy.data.actions[nama]
-        for j, t in enumerate([k[0] for k in K][:5] if len(K) < 6 else np.linspace(0, lama, 5)):
-            bpy.context.scene.frame_set(round(t * LAJU))
-            P.potret(f'{folder}/g-{nama}-{j}.jpg', O, [1.9, 0.75, 2.0], [0, 0.42, 0.06], 52, ukuran=(200, 220), contoh=4)
-
-
-if KASAR:
-    O = buat()
-    catat(sum(P.segitiga(o) for o in O), 'triangles')
+def bahan_cepat(O):
     for o in O:
         c = np.zeros((len(o.data.loops), 4), np.float32)
         t = np.zeros_like(c)
@@ -563,23 +589,50 @@ if KASAR:
     for o in O:
         o.data.materials.clear()
         o.data.materials.append(m)
+
+
+def bersih(o):
+    for a in ('pan', 'cat', 'nyala'):
+        if a in o.data.attributes:
+            o.data.attributes.remove(o.data.attributes[a])
+    P.ubah(o, 'TRIANGULATE', keep_custom_normals=True)
+    return o
+
+
+if KASAR:
+    O = buat()
+    X = buat_mesin()
+    catat(sum(P.segitiga(o) for o in O), 'triangles and', sum(P.segitiga(o) for o in X), 'for the machines')
+    bahan_cepat(O + X)
+    O += X
     if 'gerak' not in A:
         P.potret_semua(M.FOTO, 'robot', O, SUDUT, ukuran=(700, 900), contoh=16)
-elif DARI:
-    bpy.ops.wm.open_mainfile(filepath=DARI)
-    O = belah(max((o for o in bpy.data.objects if o.type == 'MESH'), key=lambda o: len(o.data.vertices)))
 else:
-    s = rias(buat())
+    if DARI:
+        bpy.ops.wm.open_mainfile(filepath=DARI)
+    else:
+        rias(buat())
+    if 'Mesin' not in bpy.data.objects:
+        M.UK = 1024
+        M.rng = np.random.default_rng(12)
+        rias(buat_mesin(), 'Mesin')
     if SIMPAN:
         bpy.ops.wm.save_as_mainfile(filepath=SIMPAN)
-    O = belah(s)
-    if M.FOTO:
-        P.potret_semua(M.FOTO, 'robot', O, SUDUT, ukuran=(700, 900), contoh=16)
-r = rangka(O)
-gerakkan(r)
+    X = bersih(bpy.data.objects['Mesin'])
+    O = belah(max((o for o in bpy.data.objects if o.type == 'MESH' and o is not X), key=lambda o: len(o.data.vertices))) + [X]
+    if M.FOTO and 'gerak' not in A:
+        P.potret_semua(M.FOTO, 'robot', O[:2], SUDUT, ukuran=(700, 900), contoh=16)
+r = G.rangka('rangka', TULANG, lambda k: SENDI[ANAK[k]] if k in ANAK else SENDI[k] + UJUNG.get(k, UJUNG.get(k[:-2])), O)
+if HANYA:
+    GERAK = {k: v for k, v in GERAK.items() if k in HANYA.split(',')}
+G.tulis(r, GERAK, pecah)
 if M.FOTO and 'gerak' in A:
-    lembar_gerak(r, O, M.FOTO)
-if not KASAR:
+    B = [o for o in O if not (o.name.startswith('Mesin') or o.name[:-2] in ('sayap', 'hidung', 'sirip', 'moncong', 'ekor') or o.name == 'tudung')]
+    G.lembar(r, B, {k: v for k, v in GERAK.items() if k != 'gabung'}, M.FOTO)
+    if 'gabung' in GERAK:
+        r.location.z = 4  # clear of the floor of the picture
+        G.lembar(r, [o for o in O if o.name not in ('Keris', 'keris')], {'gabung': GERAK['gabung']}, M.FOTO, dari=(1.7, 4.25, 3.3), ke=(0, 4.45, 0.15), lensa=44, n=20, ukuran=(300, 300))
+if not KASAR and M.KELUAR != '-':
     bpy.context.scene.frame_set(0)
     P.simpan(M.KELUAR, [*O, r], tangen=True, export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True, export_optimize_animation_size=True, export_def_bones=False)
 catat('done')

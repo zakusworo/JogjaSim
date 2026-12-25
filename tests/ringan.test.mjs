@@ -10,7 +10,9 @@ import { buka } from '../ringan/src/muat.js';
 import { berkasSuara } from '../ringan/src/suara.js';
 import { TEMPAT_SUARA, deruJalan, isiTempat, racik, waktuSalat } from '../ringan/src/tempat-suara.js';
 import { kontras } from '../ringan/src/unsur.js';
-import { MULAI_TEMA, NAMA_LAGA } from '../ringan/bake/musik.mjs';
+import { NAMA_LAGA } from '../ringan/bake/musik.mjs';
+import { KEDATANGAN, pilihTiba, TIBA } from '../ringan/src/kedatangan.js';
+import { KUNCI, MENDARAT, PANJANG, POSE } from '../ringan/src/gabung.js';
 import { JENIS, pack } from '../ringan/bake/jala.mjs';
 import { ruteBus } from '../ringan/bake/rute-bus.mjs';
 import { aturan } from '../ringan/bake/searah.mjs';
@@ -149,9 +151,9 @@ const glb = id => { const b = fs.readFileSync(new URL(`../ringan/public/model/${
 const larik = ({ j, d }, i) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], T = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType], n = a.count * { SCALAR: 1, VEC3: 3 }[a.type], o = (v.byteOffset || 0) + (a.byteOffset || 0); return new T(d.buffer.slice(d.byteOffset + o, d.byteOffset + o + n * T.BYTES_PER_ELEMENT)); };
 
 test('every attacker has a model with the parts and pictures the engine asks for', () => {
-  const bagian = { kaiju: ['rahang', 'ekor8', 'telapakKi'], titan: ['rahang', 'ekor8', 'telapakKi'], tripod: ['badan', 'paha', 'betis', 'lutut', 'telapak'], induk: ['Induk'], piring: ['Piring'], meteor: ['Meteor'] };
+  const bagian = { kaiju: ['rahang', 'ekor11', 'telapakKi', 'jariKa', 'ujungKi'], titan: ['rahang', 'ekor11', 'telapakKi', 'jariKa', 'ujungKi'], tripod: ['badan', 'paha', 'betis', 'lutut', 'telapak'], induk: ['Induk'], piring: ['Piring'], meteor: ['Meteor'] };
   for (const [id, nama] of Object.entries(bagian)) {
-    const m = glb(id), ada = m.j.nodes.map(n => n.name); for (const n of nama) assert.ok(ada.includes(n), `${id} has no part ${n}`); assert.ok(m.besar < 5e6, `${id} is ${m.besar} bytes`); assert.equal(m.j.images.length, 4, `${id}: colour, relief, surface and glow`);
+    const m = glb(id), ada = m.j.nodes.map(n => n.name); for (const n of nama) assert.ok(ada.includes(n), `${id} has no part ${n}`); assert.ok(m.besar < 6e6, `${id} is ${m.besar} bytes`); assert.equal(m.j.images.length, 4, `${id}: colour, relief, surface and glow`);
   }
   assert.equal(glb('induk').j.nodes[0].extras.iris, 16); assert.equal(glb('piring').j.nodes[0].extras.iris, 8);
 });
@@ -230,10 +232,25 @@ test('an ending fits the opponent and the chosen result, and new endings come fi
 });
 
 test('the battle has its words, its scenes and its sounds', async () => {
-  const { KATA } = await import('../ringan/src/bahasa.js'), laga = sumber('laga'); for (const b of ['en', 'id']) for (const k of [...Object.keys(AKHIR).map(k => `a-${k}`), ...HASIL.map(k => `p-${k}`), ...HASIL.slice(1).map(k => `h-${k}`), ...['datang', 'gabung', 'laga', 'keris', 'puncak'].map(k => `l-${k}`)]) assert.ok(KATA[b][k], `${b} ${k}`); for (const k of Object.keys(AKHIR)) assert.ok(laga.includes(`*a_${k}(`), k);
-  const ada = fs.readdirSync(new URL('../ringan/public/audio/laga/', import.meta.url)).map(f => f.replace('.mp3', '')).sort(); assert.deepEqual(ada, [...NAMA_LAGA].sort()); for (const m of laga.matchAll(/bunyi\.(?:efek|dengung)\('(\w+)'/g)) assert.ok(ada.includes(m[1]), m[1]); assert.ok(sumber('suara-laga').includes('AWAL = 20 / 3')); assert.ok(Math.abs(MULAI_TEMA - 20 / 3) < 1e-9);
+  const { KATA } = await import('../ringan/src/bahasa.js'), laga = sumber('laga'); for (const b of ['en', 'id']) for (const k of [...Object.keys(AKHIR).map(k => `a-${k}`), ...HASIL.map(k => `p-${k}`), ...HASIL.slice(1).map(k => `h-${k}`), ...[...TIBA, 'datang', 'gabung', 'laga', 'keris', 'puncak'].map(k => `l-${k}`), ...KEDATANGAN.map(k => `d-${k}`)]) assert.ok(KATA[b][k], `${b} ${k}`); for (const k of Object.keys(AKHIR)) assert.ok(laga.includes(`*a_${k}(`), k);
+  const ada = fs.readdirSync(new URL('../ringan/public/audio/laga/', import.meta.url)).map(f => f.replace('.mp3', '')).sort(); const musik = [...fs.readFileSync(new URL('../ringan/bake/tema.py', import.meta.url), 'utf8').match(/^KERAS = \{(.+)\}/m)[1].matchAll(/'(\w+)'/g)].map(m => m[1]); assert.equal(musik.length, 6); assert.deepEqual(ada, [...NAMA_LAGA, ...musik].sort()); for (const m of laga.matchAll(/bunyi\.(?:efek|dengung)\('(\w+)'/g)) assert.ok(ada.includes(m[1]), m[1]);
+});
+
+test('a kaiju comes from the sea, the sky or the ground, and not the same way twice in a row', () => {
+  let r = 7; const acak = () => (r = r * 16807 % 2147483647) / 2147483647, n = {}; let lalu = null; for (let i = 0; i < 300; i++) { const k = pilihTiba('acak', lalu, acak); assert.ok(TIBA.includes(k)); assert.notEqual(k, lalu); n[k] = (n[k] || 0) + 1; lalu = k; } for (const k of TIBA) { assert.ok(n[k] > 60, `${k}: ${n[k]}`); assert.equal(pilihTiba(k, k), k); } assert.ok(TIBA.includes(pilihTiba('../x', null, () => 0.999999)));
+});
+
+test('the joining scene, its motion and its music share one clock', () => {
+  const tema = fs.readFileSync(new URL('../ringan/bake/tema.py', import.meta.url), 'utf8'), pukulan = [...tema.match(/KUNCI = \((\(.+\))\)/)[1].matchAll(/\(([\d.]+),/g)].map(m => +m[1]); assert.deepEqual(KUNCI.map(k => k[0]), pukulan); assert.ok(tema.includes(`POSE = ${POSE}`)); assert.ok(tema.includes(`k(${MENDARAT})`)); assert.ok(sumber('suara-laga').includes(`GABUNG = ${PANJANG}`));
+  for (const [t] of [...KUNCI, [POSE], [MENDARAT], [PANJANG]]) assert.ok(Number.isInteger(t / 0.375), `${t} s is not on a beat of 160 a minute`);
+});
+
+test('the kaiju has every motion the scenes ask for, and its loops close', () => {
+  const kode = ['laga', 'kedatangan', 'kaiju', 'efek', 'petarung'].map(sumber).join(''), minta = new Set([...kode.matchAll(/\bm\.main\('(\w+)'/g)].map(m => m[1])); assert.ok(minta.size > 9, [...minta].join());
+  for (const id of ['kaiju', 'titan']) { const m = glb(id), G = new Map(m.j.animations.map(a => [a.name, a])); for (const k of [...minta, 'siaga', 'jalan', 'goyah', 'jatuh', 'bangun', 'gali', 'cakarKi', 'ekor', 'seruduk']) assert.ok(G.has(k), `${id} ${k}`);
+    for (const k of ['siaga', 'jalan', 'goyah', 'meringkuk', 'lontar', 'gali']) for (const { sampler, target } of G.get(k).channels) { if (target.path !== 'rotation') continue; const a = m.j.accessors[G.get(k).samplers[sampler].output], v = m.j.bufferViews[a.bufferView], o = m.d.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0), f = i => m.d.buffer.slice(o + i * 16, o + i * 16 + 16), [p, q] = [new Float32Array(f(0)), new Float32Array(f(a.count - 1))], dot = Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3]); assert.ok(dot > 0.9995, `${id} ${k} ${m.j.nodes[target.node].name} jumps at its end`); } }
 });
 
 test('the robot has every motion and joint the battle asks for', () => {
-  const m = glb('robot'), gerak = m.j.animations.map(a => a.name), ada = m.j.nodes.map(n => n.name), kode = sumber('laga') + sumber('petarung'); assert.ok(m.besar < 5e6, `${m.besar} bytes`); let n = 0; for (const q of kode.matchAll(/\bR\.main\(([^,)]+)/g)) for (const [, k] of q[1].matchAll(/'(\w+)'/g)) { n++; assert.ok(gerak.includes(k), k); } assert.ok(n > 30, `${n} motions found`); for (const k of ['Jagabaya', 'Keris', 'keris', 'kepala', 'bahuKa', 'bahuKi', 'pahaKa', 'pahaKi', 'tanganKa', 'tanganKi']) assert.ok(ada.includes(k), k);
+  const m = glb('robot'), gerak = m.j.animations.map(a => a.name), ada = m.j.nodes.map(n => n.name), kode = sumber('laga') + sumber('petarung') + sumber('gabung'); assert.ok(m.besar < 6e6, `${m.besar} bytes`); let n = 0; for (const q of kode.matchAll(/\bR\.main\(([^,)]+)/g)) for (const [, k] of q[1].matchAll(/'(\w+)'/g)) { n++; assert.ok(gerak.includes(k), k); } assert.ok(n > 30, `${n} motions found`); for (const k of ['Jagabaya', 'Keris', 'keris', 'kepala', 'bahuKa', 'bahuKi', 'pahaKa', 'pahaKi', 'tanganKa', 'tanganKi']) assert.ok(ada.includes(k), k);
 });
