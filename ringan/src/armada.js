@@ -2,13 +2,17 @@ import * as THREE from 'three';
 import { BENDA, ORANG } from '../../src/world/landmarks/yogya/benda.js';
 import { berjalan, Lintasan, posisi } from './angkutan.js';
 import { bahanTapak, uKuat, U } from './bahan.js';
-import { BENTUK, dariLama, geoTapak } from './kendaraan.js';
+import { BENTUK, dariLama, geoLampu, geoTapak } from './kendaraan.js';
 import { ramai } from './lalin.js';
 import { Kawanan } from './mesin.js';
+import { ambil, buka } from './muat.js';
 
 /** Make-up of a train: [shape, turned round] from head to tail, one entry per car of 20.6 m. */
 const RANGKAI = { krl: [['krlUjung', 0], ['krl', 0], ['krl', 0], ['krlUjung', 1]], bandara: [['bandaraUjung', 0], ['bandara', 0], ['bandara', 0], ['bandaraUjung', 1]], prameks: [['prameksUjung', 0], ['prameks', 0], ['prameks', 0], ['prameks', 0], ['prameksUjung', 1]], jarakjauh: [['lok', 0], ...Array(8).fill(['kereta', 0])] };
 const GERBONG = 20.6, MALIOBORO = [5351, 803, 5330, 969, 5302, 1203, 5281, 1365, 5265, 1491, 5238, 1711, 5222, 1836, 5204, 1977], o = {};
+
+/** Detailed models drawn close to the camera, by kind of vehicle; a vehicle keeps the same one. */
+const RINCI = { mobil: ['mobil', 'suv', 'hatch', 'mewah'], sedan: ['sedan'], pikap: ['pikap'], truk: ['truk'], motor: ['motor', 'matik', 'motor', 'bonceng'], ojol: ['ojol'] }, LAMPU = { merah: 0xff2a1c, kuning: 0xffb020, hijau: 0x2dff7a };
 
 /** Puts streets, buses, trains and people on the map, all from one clock. */
 export class Armada {
@@ -18,12 +22,17 @@ export class Armada {
     for (const [k, n] of Object.entries(max)) this.S[k] = new Kawanan(mesin, k === 'andong' ? dariLama(BENDA.andong()) : BENTUK[k](), 0.01, n);
     const flat = (x0, x1, w, sorot, n) => { const k = new Kawanan(mesin, geoTapak(x0, x1, w), 0.01, n); k.mesh.material = bahanTapak(sorot); k.mesh.renderOrder = sorot ? 41 : 40; return k; }; this.tapak = flat(-0.5, 0.5, 1, false, 1500); this.sorot = flat(0, 1, 1, true, 900);
     if (peta.map === 'kota') { lalin.wisata = [5300, 1500, 1500]; this.jalanKaki = new Lintasan(MALIOBORO); this.orang = ORANG.map(f => { const k = new Kawanan(mesin, dariLama(f()), 0.01, 46); const W = [0xffffff, 0xe6e6e6, 0xffe9d6, 0xd9e4f2]; for (let i = 0; i < 46; i++) k.warna(i, W[i % 4]); return k; }); }
+    this.kepala = new Kawanan(mesin, geoLampu(), 0.01, 520); this.tiang = lalin.simpang.flatMap(S => S.masuk.map(a => ({ a, ...lalin.tiang(a) })));
     // Where the lines of buses meet signals and level crossings
     const G = new Map(), taruh = (x, z, q) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = (Math.floor(x / 60) + i) * 65536 + Math.floor(z / 60) + j; (G.get(k) || G.set(k, []).get(k)).push(q); } }; for (const S of lalin.simpang) for (const a of S.masuk) taruh(a.x, a.z, { a, x: a.x, z: a.z }); for (const g of lalin.lintas) taruh(g.x, g.z, { g, x: g.x, z: g.z }); const q = [0, 0], h = {};
     for (const l of layanan) {
       l.tanda = []; l.silang = []; const P = l.jalur, best = new Map(); for (let s = 0; s < P.L; s += 12) { P.titik(s, q); const c = G.get(Math.floor(q[0] / 60) * 65536 + Math.floor(q[1] / 60)); if (!c) continue; for (const t of c) { const d = Math.hypot(q[0] - t.x, q[1] - t.z); if (l.bus ? d > 14 : !t.g || d > 45) continue; if (t.a) { P.at(s, h, 0, 5); if (h.ux * Math.cos(t.a.arah) + h.uz * Math.sin(t.a.arah) < 0.8) continue; } const b = best.get(t), e = b?.at(-1); if (e && s - e.akhir < 60) { e.akhir = s; if (d < e.d) { e.d = d; e.s = s; } } else (b || best.set(t, []).get(t)).push({ d, s, akhir: s }); } }
       for (const [t, list] of best) for (const e of list) if (!l.bus) l.silang.push([t.g, e.s]); else if (t.g) l.tanda.push({ s: e.s - 14, g: t.g }); else { P.titik(e.s, q); P.at(e.s, h, 0, 5); l.tanda.push({ s: e.s + (t.x - q[0]) * h.ux + (t.z - q[1]) * h.uz, a: t.a }); } l.tanda.sort((a, b) => a.s - b.s);
     }
+  }
+  /** Loads the detailed vehicles; until then the simple ones are drawn everywhere. */
+  async muatRinci(url) {
+    const f = buka(await ambil(url)), R = {}; for (const [n, d] of Object.entries(f.daftar)) { if (/^parkir/.test(n)) continue; const [ab, p] = f.buf(d.b), [, l] = f.buf(d.b + 1), [, i] = f.buf(d.b + 2), g = new THREE.BufferGeometry(), ib = new THREE.InterleavedBuffer(new Uint8Array(ab, l, d.n * 8), 8); g.setAttribute('aPos', new THREE.BufferAttribute(new Int16Array(ab, p, d.n * 4), 4)); g.setAttribute('aCol', new THREE.InterleavedBufferAttribute(ib, 4, 0, true)); g.setAttribute('aLook', new THREE.InterleavedBufferAttribute(ib, 4, 4, false)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(ab, i, d.i), 1)); R[n] = new Kawanan(this.M, g, f.satuan, n === 'motor' ? 90 : 48); } this.rinci = R;
   }
   relY(x) { for (const r of this.peta.relTanjak || []) if (x > r.from && x < r.to) { const t = x < r.x0 ? (x - r.from) / (r.x0 - r.from) : x > r.x1 ? (r.to - x) / (r.to - r.x1) : 1; return r.h * t * t * (3 - 2 * t); } return 0; }
   didalam(x, z, m = 0) { const [a, b, c, d] = this.slab; return x > a - m && z > b - m && x < c + m && z < d + m; }
@@ -42,17 +51,20 @@ export class Armada {
     this.bus = bus; this.ka = ka; const S = this.S, C = []; if (dekat) C.push([n.x, n.z, Math.min(1300, Math.max(260, n.d * 1.25))]); if (sorotan) C.push([sorotan.x, sorotan.z, 230]); this.pusat = C; const near = bus.filter(b => b.dalam && C.some(c => Math.hypot(b.x - c[0], b.z - c[1]) < c[2] * 1.4)); if (C.length && dt > 0) { const want = Math.round((dekat ? Math.min(620, 90 + C[0][2] * 0.62) : 0) * Math.min(1.15, ramai(detik / 3600) * this.faktor)) + (sorotan ? Math.round(150 * ramai(detik / 3600)) : 0), step = Math.min(dt, cepat > 10 ? 0.4 : 1.2), m = Math.max(1, Math.ceil(step / 0.12)); for (let i = 0; i < m; i++) this.L.langkah(step / m, detik, C, want, tampak, near); } else if (!C.length && this.L.A.length) this.L.kosongkan();
     const c = {}; for (const k in S) c[k] = 0; let nt = 0, ns = 0; const malam = U.uNight.value > 0.25, T = this.tapak, H = this.sorot, sun = U.uSun.value, kx = -sun.x / Math.max(0.25, sun.y), kz = -sun.z / Math.max(0.25, sun.y); uKuat.value = sun.y > 0 && !malam ? 0.42 : 0.3; const LEBAR = { motor: 0.8, ojol: 0.8, becak: 1.1, andong: 1.6 };
     const bayang = (x, y, z, ry, len, w, h) => { if (nt >= T.max || n.d > 1500) return; T.tulis(nt, x + kx * h * 0.3, y + 0.03, z + kz * h * 0.3, ry, 1); T.ukur(nt++, len + 0.5, w + 0.5); }, lampu = (x, y, z, ry, len, w) => { if (!malam || ns >= H.max || n.d > 1500) return; H.tulis(ns, x + Math.cos(ry) * len / 2, y + 0.05, z - Math.sin(ry) * len / 2, ry, 1); H.ukur(ns++, 11, w); };
-    if (C.length) for (const b of this.L.A) { const k = S[b.j], i = c[b.j]; if (i >= k.max) continue; k.tulis(i, b.x, b.y, b.z, b.ry); k.warna(i, b.warna); c[b.j]++; bayang(b.x, b.y, b.z, b.ry, b.len, LEBAR[b.j] || 1.8, 1.4); if (!/becak|andong/.test(b.j)) lampu(b.x, b.y, b.z, b.ry, b.len, LEBAR[b.j] ? 2.6 : 4.4); }
+    const R = this.rinci, cr = {}; if (R) for (const k in R) cr[k] = 0; const mata = kam.c.position;
+    if (C.length) for (const b of this.L.A) { let k = S[b.j], w = c, j = b.j; if (R && RINCI[j] && Math.hypot(b.x - mata.x, b.y - mata.y, b.z - mata.z) < 170) { const l = RINCI[j], q = l[b.id % l.length]; if (cr[q] < R[q].max) { k = R[q]; w = cr; j = q; } } const i = w[j]; if (i >= k.max) continue; k.tulis(i, b.x, b.y, b.z, b.ry); k.warna(i, b.j === 'ojol' ? 0x1f8f45 : b.warna); w[j]++; bayang(b.x, b.y, b.z, b.ry, b.len, LEBAR[b.j] || 1.8, 1.4); if (!/becak|andong/.test(b.j)) lampu(b.x, b.y, b.z, b.ry, b.len, LEBAR[b.j] ? 2.6 : 4.4); }
     const besar = n.d > 2400 ? Math.min(3, n.d / 2400) : 1; for (const b of bus) { if (!b.dalam || c.bus >= S.bus.max) continue; S.bus.tulis(c.bus, b.x, 0, b.z, b.ry, besar); S.bus.warna(c.bus++, b.lay.hex ??= parseInt(b.lay.warna.slice(1), 16)); bayang(b.x, 0, b.z, b.ry, 8.3, 2.4, 2.8); lampu(b.x, 0, b.z, b.ry, 8.3, 5); }
     for (const r of ka) { if (!r.dalam) continue; r.kereta.forEach(([k, balik], i) => { const s = r.s - 10.3 - i * GERBONG; if (s < 0 || c[k] >= S[k].max) return; r.lay.jalur.at(s, o, 0, 6.8); if (!this.didalam(o.x, o.z)) return; S[k].tulis(c[k]++, o.x, this.relY(o.x) + 0.12, o.z, o.ry + (balik ? Math.PI : 0)); bayang(o.x, this.relY(o.x), o.z, o.ry, 19.6, 3, 3.6); if (!i) lampu(o.x, this.relY(o.x), o.z, o.ry, 20, 5); }); }
     for (const q of this.bangkai) { const k = S[q.j], i = c[q.j]; if (!k || i >= k.max) continue; k.tulis(i, q.x, q.y - 0.18, q.z, q.ry); k.warna(i, 0x1d1915); c[q.j]++; } // burnt-out vehicles stay where they were
-    for (const k in S) { S[k].n = c[k]; S[k].kirim(true); } T.n = nt; T.kirim(true); H.n = ns; H.kirim(true); this.orangJalan(detik, n);
+    for (const k in S) { S[k].n = c[k]; S[k].kirim(true); } if (R) for (const k in R) { R[k].n = cr[k]; R[k].kirim(true); } this.nyalaLampu(detik, n); T.n = nt; T.kirim(true); H.n = ns; H.kirim(true); this.orangJalan(detik, n);
   }
+  /** The lit lamp of every signal head near the view. */
+  nyalaLampu(detik, n) { const K = this.kepala; let i = 0; if (n.d < 900) for (const q of this.tiang) { if (Math.hypot(q.x - n.x, q.z - n.z) > n.d * 1.6 + 60) continue; const w = this.L.lampu(q.a, detik).w, dy = w === 'merah' ? 0.33 : w === 'kuning' ? 0 : -0.33, ry = Math.atan2(-q.uz, q.ux); for (const [x, y, z] of q.kepala) { if (i >= K.max) break; K.tulis(i, x - q.ux * 0.15, y + dy, z - q.uz * 0.15, ry); K.warna(i++, LAMPU[w]); } } K.n = i; K.kirim(true); }
   /** Where the drawn walkers are now, for the inspector. */
   pejalan() { return [...(this.letakOrang || new Map()).values()]; }
   /** Walkers on the pavements of Malioboro; how many follows the hour. */
   orangJalan(t, n) {
-    if (!this.orang) return; const on = n.d < 900 && Math.abs(n.x - 5280) < 700 && n.z > 500 && n.z < 2300, jam = t / 3600, isi = Math.min(1, (jam < 5 ? 0.05 : jam < 8 ? 0.3 : jam < 16 ? 0.65 : jam < 22 ? 1 : 0.35) * this.faktorOrang * (1 - this.panik)), lari = this.panik > 0 ? 2.6 : 1, jalan = this.L.adaTutup, J = this.jalanKaki;
+    if (!this.orang) return; const on = n.d < 900 && Math.abs(n.x - 5280) < 700 && n.z > 500 && n.z < 2300, jam = t / 3600, isi = Math.min(1, (jam < 5 ? 0.05 : jam < 8 ? 0.3 : jam < 16 ? 0.65 : jam < 22 ? 1 : 0.35) * this.faktorOrang * (1 - this.panik)), lari = this.panik > 0 ? 2.6 : 1, jalan = this.L.adaTutup || this.L.malamBebas, J = this.jalanKaki;
     const P = this.letakOrang ||= new Map(); if (P.size && P.size !== this.orang.reduce((s, k) => s + (on ? Math.round(k.max * isi) : 0), 0)) P.clear();
     this.orang.forEach((k, a) => { k.n = on ? Math.round(k.max * isi) : 0; for (let i = 0; i < k.n; i++) { const q = i * 9 + a, r = Math.abs(Math.sin(q * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(q * 78.233) * 12543.123) % 1, arah = r2 < 0.5 ? 1 : -1, v = (0.8 + r * 0.6) * lari, u = (r * J.L + t * v) % J.L, s = arah > 0 ? u : J.L - u, sisi = q % 2 ? 1 : -1; J.at(s, o, sisi * (jalan ? 0.6 + r2 * 7.6 : 5.4 + r2 * 3.4), 1); { const w = P.get(q) || P.set(q, { i: q }).get(q); w.x = o.x; w.z = o.z; w.v = v; w.ux = o.ux * arah; w.uz = o.uz * arah; } k.tulis(i, o.x, 0.02 + Math.abs(Math.sin(t * 6 + q)) * 0.05, o.z, o.ry + (arah > 0 ? 0 : Math.PI), 0.94 + r2 * 0.12); } k.kirim(false); });
   }

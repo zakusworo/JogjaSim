@@ -14,7 +14,7 @@ The JakSim engine reads map data in the browser, builds every mesh there, compil
 | Shaders | About ten small programs. Windows, roof tiles, shop signs and lane lines are drawn by the shader, not by textures. |
 | Drawing | One pass at the resolution of the screen with four-sample smoothing. The miniature lens is an optional step after it. |
 | Shadows | One map that is redrawn only when the view, the sun or the tiles change. |
-| Far tiles | Beyond 1.7 km a simpler shader is used, because a window is then smaller than a pixel. The meshes stay the same. |
+| Far tiles | Beyond 1.5 km a simpler shader is used, because a window is then smaller than a pixel. The meshes stay the same. |
 
 ## What it can show
 
@@ -66,7 +66,9 @@ The lens (`ringan/src/lensa.js`, key K, on at first) makes the city look like a 
 | `ringan/bake/panggang.mjs` | Bakes one map: ground, streets, railway, buildings, trees, road graph, routes |
 | `ringan/bake/tengara.mjs` | Runs the landmark builders in Node and collects their triangles |
 | `ringan/bake/bentuk-kota.mjs`, `jala.mjs` | Shapes of ordinary buildings and streets; mesh writer and file format |
-| `ringan/bake/rute.mjs` | Turns an Overpass answer into `ringan/data/rute-osm.json` |
+| `ringan/bake/pohon.mjs`, `perabot.mjs`, `kendaraan.mjs` | Trees; street furniture (signals, arrows, one-way signs, power lines, parked vehicles); the vehicle models of the JakSim engine in the light format |
+| `ringan/bake/rute.mjs`, `rute-bus.mjs` | Turn Overpass answers into `ringan/data/rute-osm.json`; the second one builds the bus trips |
+| `ringan/bake/searah.mjs` | Reads the raw map tiles and writes `ringan/data/searah.json`, the direction rules by hour and vehicle |
 | `ringan/src/mesin.js`, `bahan.js` | Renderer and shaders |
 | `ringan/src/angkutan.js` | Timetable of buses and trains, as functions of the clock |
 | `ringan/src/lalin.js` | Street traffic, traffic lights and level crossings |
@@ -82,13 +84,13 @@ The lens (`ringan/src/lensa.js`, key K, on at first) makes the city look like a 
 | `ringan/src/udara.js`, `hujan.js`, `suara.js` | Aircraft, birds, wind and lightning; rain; sound |
 | `ringan/src/bahasa.js` | All words, in English and Indonesian |
 
-The files in `ringan/public/peta/` are generated and not in the repository (104 MB for all 13 maps).
+The files in `ringan/public/peta/` are generated and not in the repository (131 MB for all 13 maps).
 
 ## What is real and what is not
 
-- **From OpenStreetMap:** streets, buildings, 115 routes (23 bus, 92 train; read on 25 December 2026), stops, service hours, most bus intervals, positions of traffic lights and stations.
-- **Inferred:** the order of route pieces where a route has gaps. Some bus lines come out longer than in reality. Lines without an interval get one of 20 minutes, or 12 on the UGM campus. An unnamed stop takes the name of the nearest stop or street; stops outside the map have no name and are shown as "beyond this map".
-- **Invented:** train times, traffic light timing, the number of vehicles, delays, walkers and the running speed between stops. A bus is late only when simulated traffic, a red light or a closed crossing holds it.
+- **From OpenStreetMap:** streets, their direction, buildings, 116 routes (24 bus, 92 train; read on 25 December 2026), stops, service hours, most bus intervals, positions of traffic lights and stations.
+- **Inferred:** the path of a bus between two stops, as described below, and the order of pieces where a train route has gaps. Lines without an interval get one of 20 minutes, or 12 on the UGM campus. An unnamed stop takes the name of the nearest stop or street; stops outside the map have no name and are shown as "beyond this map".
+- **Invented:** train times, traffic light timing, the number of vehicles, delays, walkers and the running speed between stops. So are parked vehicles, power lines, awnings, shop signs, equipment on roofs, and the colours and window patterns of ordinary buildings. A bus is late only when simulated traffic, a red light or a closed crossing holds it.
 
 - **Simulated:** weather, wind, crowds, street closures, disasters and all damage counts. Nothing of it is a forecast or a warning.
 
@@ -100,11 +102,32 @@ About 100 to 600 vehicles exist at a time, in a circle around the view and aroun
 
 In runs of 24 simulated minutes at four places the mean speed was 19 to 24 km/h, no vehicle passed a red light, and none waited more than a minute. Vehicles still overlap now and then: on average up to one pair in every two snapshots of 420 vehicles.
 
+## One-way streets
+
+Every vehicle follows the direction in OpenStreetMap. Besides plain one-way streets the engine knows three kinds of rule, kept in `ringan/data/searah.json`: one-way for cars only, one-way at certain hours, and closed to motor vehicles at certain hours. `Lalin.aturJam` applies them when the clock moves. Malioboro and Margo Mulyo are therefore empty of cars and motorcycles from 17:00 to 22:00, while Trans Jogja, becak and andong still pass and people use the street.
+
+A bus line is rebuilt from its mapped streets and stops. The builder looks for the shortest round trip that passes every stop on the left side and never runs against a street. Streets that are not part of the line cost three times their length, a U-turn costs as much as 900 m, and a stop that needs a detour of more than 1.7 km off the line is left out. A line may run against a street only if its own mapped route does so and there is no other way; that happens on UGM line 1, for 318 m. A test drives every line over the baked city map and fails if a bus goes against a street.
+
+Streets, sources and open points are listed in [research/yogya-one-way.md](research/yogya-one-way.md). To read the map again:
+
+```bash
+node ringan/bake/rute.mjs answer1.json answer2.json   # Overpass answers; later ones replace earlier ones
+node ringan/bake/searah.mjs                            # reads the raw map tiles of the compiler
+```
+
+## Buildings, trees and vehicles
+
+- **Fronts:** offices use one of five patterns (curtain wall, ribbon windows, pilasters and others) and shops one of four, chosen by the building's number. Awnings, blade signs, air conditioners, stair houses and tanks are real triangles and are drawn up to 1 km away.
+- **Trees:** six kinds with crowns of uneven clumps. Cards on the clumps carry leaves that the shader cuts out. Beyond 520 m a tree is a simple ball with smooth shading.
+- **Vehicles:** within 170 m of the camera the models of the JakSim engine are drawn (`kendaraan.bin.gz`, made by `npm run bake`), beyond that simple ones. A vehicle keeps its model and paint.
+- **Signals:** poles stand at the stop line on the left, and the lit lamp is the one the traffic obeys.
+- **Light:** the sun has its true place for the date and hour. In December it stands south of the city at noon, so a view from the south-east in the morning shows few shadows; turn the map or change the hour to see the relief.
+
 ## Limits
 
 - No interiors. People are walkers on the pavement; they have no homes, jobs or trips, as in the JakSim engine.
 - The damage shader works per building, so walls do not break into pieces.
-- Large clouds of dust cost time. On the laptop used here (AMD Vega 8, window 1280 x 800, map 1166 x 616) the picture drops to 48 fps after a large meteor and 38 fps in a nuclear explosion; the lens costs about 4 fps of that. Other views measured, by day and night, hold 56 to 60 fps.
+- Large clouds of dust cost time. On the laptop used here (AMD Vega 8, window 1280 x 800, map 1166 x 616) the picture drops to 45 fps after a large meteor and 35 fps in a nuclear explosion; the lens costs about 4 fps of that. Other views measured, by day and night, hold 55 to 60 fps.
 - Merapi and Merbabu are fitted curves at the true place and height, not survey data. On the Merapi map the real terrain is used.
 - Trans Jogja lines leave the maps; a bus is drawn only while it is on the loaded map.
 - `npm run bake` needs about 1.5 GB of memory for the city.

@@ -1,16 +1,19 @@
 /**
- * Reduces an Overpass answer (route relations with their ways and nodes) to ringan/data/rute-osm.json.
- *   node ringan/bake/rute.mjs <answer.json>
- * Data: OpenStreetMap contributors, ODbL. Lines are cut to the province; intervals and hours are the OSM tags.
+ * Reduces Overpass answers (route relations with their ways and nodes) to ringan/data/rute-osm.json.
+ *   node ringan/bake/rute.mjs <answer.json> [<answer.json> ...]     later answers replace earlier ones
+ * Ways need their tags ("out body"), or the direction of a street is unknown. Data: OpenStreetMap contributors, ODbL.
+ * Lines are cut to the province; intervals and hours are the OSM tags. Bus lines come from rute-bus.mjs.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { ruteBus } from './rute-bus.mjs';
 
-const BOX = [109.98, -8.22, 110.78, -7.5], file = process.argv[2]; if (!file) throw new Error('usage: node ringan/bake/rute.mjs <overpass.json>');
-const d = JSON.parse(readFileSync(file, 'utf8')), N = new Map(), W = new Map(), out = [];
+const BOX = [109.98, -8.22, 110.78, -7.5], files = process.argv.slice(2); if (!files.length) throw new Error('usage: node ringan/bake/rute.mjs <overpass.json> [...]');
+const jawab = files.map(f => JSON.parse(readFileSync(f, 'utf8'))), semuaE = new Map(); for (const q of jawab) for (const e of q.elements) { const k = e.type + e.id; if (e.tags || !semuaE.has(k)) semuaE.set(k, e); }
+const d = { elements: [...semuaE.values()], osm3s: { timestamp_osm_base: jawab.map(q => q.osm3s?.timestamp_osm_base).filter(Boolean).sort().at(-1) } }, N = new Map(), W = new Map(), out = [];
 for (const e of d.elements) { if (e.type === 'node') N.set(e.id, [e.lon, e.lat]); if (e.type === 'way') W.set(e.id, e); }
 const inside = p => p[0] > BOX[0] && p[0] < BOX[2] && p[1] > BOX[1] && p[1] < BOX[3], XY = p => [p[0] * 110290, p[1] * 110594], dist = (a, b) => Math.hypot((a[0] - b[0]) * 110290, (a[1] - b[1]) * 110594);
 
-const one = w => (w.tags?.oneway === '-1' ? -1 : /^(yes|1|true)$/.test(w.tags?.oneway || '') || /roundabout|circular/.test(w.tags?.junction || '') ? 1 : 0);
+const one = () => 0; // trains use every track both ways
 /** Directed graph over ways, with a shortest path from a node to any of `goals`. */
 function jaring(ways) {
   const G = new Map(), link = (a, b) => { const l = dist(N.get(a), N.get(b)); (G.get(a) || G.set(a, []).get(a)).push([b, l]); };
@@ -46,10 +49,10 @@ function rangkai(ways) {
   return runs;
 }
 
-const semua = jaring([...new Set(d.elements.filter(r => r.type === 'relation' && r.tags.route === 'bus').flatMap(r => r.members.filter(m => m.type === 'way').map(m => m.ref)))].filter(q => W.has(q)).map(q => ({ n: W.get(q).nodes.filter(k => N.has(k)), tags: W.get(q).tags })).filter(w => w.n.length > 1));
+const semua = jaring([]), kode = l => { const P = []; let px = 0, pz = 0; for (const p of l) { const x = Math.round(p[0] * 1e6), z = Math.round(p[1] * 1e6); P.push(x - px, z - pz); px = x; pz = z; } return P; }, isi = (r, l, km, putar, h, nh) => { const t = r.tags; return { id: r.id, jenis: t.route, ref: t.ref || '', nama: t.name || '', warna: /^#/.test(t.colour || t.color || '') ? t.colour || t.color : null, dari: t.from || '', ke: t.to || '', lewat: t.via || '', jeda: parseInt(t.interval) || null, jam: t.opening_hours || null, op: t.operator || t.network || '', km, putus: 0, putar, p: kode(l), h, ...(nh ? { nh } : {}) }; };
 for (const r of d.elements) {
-  if (r.type !== 'relation' || !/^(bus|train)$/.test(r.tags.route)) continue;
-  const ways = r.members.filter(m => m.type === 'way' && !/platform|stop/.test(m.role || '') && W.has(m.ref)).map(m => ({ n: W.get(m.ref).nodes.filter(q => N.has(q)), tags: r.tags.route === 'bus' ? W.get(m.ref).tags : null })).filter(w => w.n.length > 1);
+  if (r.type !== 'relation' || r.tags.route !== 'train') continue;
+  const ways = r.members.filter(m => m.type === 'way' && !/platform|stop/.test(m.role || '') && W.has(m.ref)).map(m => ({ n: W.get(m.ref).nodes.filter(q => N.has(q)), tags: null })).filter(w => w.n.length > 1);
   if (!ways.length) continue; const { line, far: breaks } = sambung(rangkai(ways), semua), runs = [line.map(q => N.get(q))];
   const cut = runs.flatMap(l => { const o = []; let c = null; for (const p of l) { if (inside(p)) { if (!c || dist(c.at(-1), p) > 0.3) (c ||= []).push(p); } else { if (c) o.push(c); c = null; } } if (c) o.push(c); return o; }).filter(l => l.length > 1);
   if (!cut.length) continue; const len = l => l.reduce((t, p, i) => t + (i ? dist(p, l[i - 1]) : 0), 0), best = cut.reduce((a, b) => (len(b) > len(a) ? b : a)); if (len(best) < 900) continue;
@@ -57,13 +60,17 @@ for (const r of d.elements) {
   // Stops: each on the pass of the line that has it on the left hand, because traffic keeps left
   const pts = r.members.filter(m => m.type === 'node' && /stop|platform/.test(m.role || '') && N.has(m.ref)).map(m => ({ p: N.get(m.ref), side: /platform/.test(m.role) })).filter(q => inside(q.p)), marks = [];
   for (const q of pts.filter(q => q.side || !pts.some(o => o.side && dist(o.p, q.p) < 28))) {
-    const [x, z] = XY(q.p); let b = null; for (let i = 0; i + 1 < best.length; i++) { const [ax, az] = XY(best[i]), [bx, bz] = XY(best[i + 1]), ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), e = Math.hypot(ax + ux * t - x, az + uz * t - z), left = ux * (z - az) - uz * (x - ax) > 0, m = e + (q.side && r.tags.route === 'bus' && !left ? 25 : 0); if (e < 40 && (!b || m < b.m - 0.01)) b = { m, s: S[i] + (S[i + 1] - S[i]) * t }; }
+    const [x, z] = XY(q.p); let b = null; for (let i = 0; i + 1 < best.length; i++) { const [ax, az] = XY(best[i]), [bx, bz] = XY(best[i + 1]), ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), e = Math.hypot(ax + ux * t - x, az + uz * t - z), left = ux * (z - az) - uz * (x - ax) > 0, m = e + (0); if (e < 40 && (!b || m < b.m - 0.01)) b = { m, s: S[i] + (S[i + 1] - S[i]) * t }; }
     if (b) marks.push(b.s);
   }
   marks.sort((a, b) => a - b); const stops = marks.filter((q, i) => !i || q - marks[i - 1] > 40).map(q => Math.round(q));
-  const t = r.tags, P = []; let px = 0, pz = 0; for (const p of best) { const x = Math.round(p[0] * 1e6), z = Math.round(p[1] * 1e6); P.push(x - px, z - pz); px = x; pz = z; }
-  out.push({ id: r.id, jenis: t.route, ref: t.ref || '', nama: t.name || '', warna: /^#/.test(t.colour || t.color || '') ? t.colour || t.color : null, dari: t.from || '', ke: t.to || '', lewat: t.via || '', jeda: parseInt(t.interval) || null, jam: t.opening_hours || null, op: t.operator || t.network || '', km: Math.round(s / 100) / 10, putus: breaks, putar: dist(best[0], best.at(-1)) < 400, p: P, h: stops });
+out.push({ ...isi(r, best, Math.round(s / 100) / 10, dist(best[0], best.at(-1)) < 400, stops), putus: breaks });
+}
+for (const b of ruteBus(d)) {
+  if (!b.titik.every(inside)) continue; // Trans Jateng touches the province only in passing
+  const h = b.henti.filter(([s], k) => !k || s - b.henti[k - 1][0] > 40); out.push(isi(b, b.titik, Math.round(b.km * 10) / 10, true, h.map(q => q[0]), h.map(q => q[1])));
+  const c = b.periksa; console.log('bus', (b.tags.ref || '').padEnd(3), `${b.km.toFixed(1)} km, ${h.length} stops, ${Math.round(c.daftar * 100)}% on listed streets, breaks ${c.putus}, U-turns ${c.putarBalik}, against one-way ${c.lawan} m${c.buang.length ? ', left out: ' + c.buang.join('; ') : ''}`);
 }
 out.sort((a, b) => a.jenis.localeCompare(b.jenis) || a.ref.localeCompare(b.ref, 'id', { numeric: true }) || a.nama.localeCompare(b.nama));
 writeFileSync(new URL('../data/rute-osm.json', import.meta.url), JSON.stringify({ sumber: 'OpenStreetMap contributors, ODbL (route relations via Overpass)', diambil: d.osm3s?.timestamp_osm_base || null, rute: out }));
-for (const r of out) { const all = d.elements.find(e => e.id === r.id && e.type === 'relation').members.filter(m => m.type === 'way' && W.has(m.ref)).reduce((t, m) => { const n = W.get(m.ref).nodes.map(q => N.get(q)).filter(Boolean); return t + n.reduce((u, p, i) => u + (i ? dist(p, n[i - 1]) : 0), 0); }, 0) / 1000; console.log(r.jenis, r.ref, '|', r.nama.slice(0, 46), '|', r.km, 'km of', all.toFixed(1), '| breaks', r.putus, r.putar ? 'loop' : '', '| stops', r.h.length, '|', r.jeda ?? '-', 'min'); }
+console.log(out.filter(r => r.jenis === 'train').length, 'train routes,', out.filter(r => r.jenis === 'bus').length, 'bus lines');

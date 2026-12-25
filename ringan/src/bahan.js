@@ -26,6 +26,7 @@ float bayang(vec3 s){ // four hardware-filtered taps; light everywhere outside t
   vec2 b = abs(s.xy - .5) * 2.; return mix(a * .25, 1., smoothstep(.9, 1., max(b.x, b.y))); }
 vec3 lin(vec3 c){ return c * c * (c * .305306 + .682171) + c * .012523; }
 vec3 hijau(vec3 a){ float k = clamp((a.g - max(a.r, a.b)) / (a.g + .001) * 2.2, 0., 1.); return mix(a, dot(a, vec3(.32, .58, .1)) * vec3(.93, 1., .56), k * .55); } // map colours for plants are purer than real leaves
+float merahBata(vec3 a, vec3 n, float y){ return step(.22, abs(n.y)) * max(step(abs(n.y), .9995), step(3., y)) * step(a.g * 1.75, a.r) * step(a.b * 1.9, a.r) * step(.05, a.r); } // clay roofs of the landmarks, which carry only a plain colour
 vec3 debu(vec3 a, float n, vec2 p){ return uAbu < .01 ? a : mix(a, vec3(.29, .28, .27) * (.85 + .3 * vn(p * .8)), uAbu * smoothstep(.15, .7, n) * (.72 + .28 * vn(p * .21))); } // volcanic ash on whatever faces up
 float mega(vec2 p){ return uAwan < .01 ? 1. : 1. - uAwan * smoothstep(.48, .74, vn(p * .0012 + uTime * vec2(.0045, .002))); }
 vec3 akhir(vec3 c, float d){ c = mix(c, uFog, 1. - exp(-pow(d * uFogD, 1.6))); c *= uExp; c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
@@ -50,7 +51,7 @@ void main(){ vec4 p = vec4(aPos.xyz, 1.), v = modelViewMatrix * p, w = modelMatr
   vV = v.xyz; vW = w.xyz; vC = aCol.rgb; vAo = aCol.a; vK = aLook.xyz; vA = aLook.w / 255.; vU = (aPos.w < 0. ? aPos.w + 65536. : aPos.w) * .05; vS = (uShM * w).xyz; gl_Position = projectionMatrix * v; }`;
 
 const F_KOTA = /* glsl */`${SAMA}
-in vec3 vV, vC, vS, vW; in vec4 vR; in float vU, vAo, vA; flat in vec3 vK; out vec4 o;
+in vec3 vV, vC, vS, vW; in vec4 vR; in float vU, vAo, vA; flat in vec3 vK; out vec4 o; uniform sampler2D uTeduh; uniform vec4 uTeduhB;
 float kotak(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }
 void main(){
   vec3 n = normalize(cross(dFdx(vV), dFdy(vV))), N = normalize(n * mat3(viewMatrix)); float K = floor(vK.x + .5), H = vK.y * .5, S = vK.z, dist = length(vV) * uDekat, y = vW.y;
@@ -59,22 +60,38 @@ void main(){
   if (dinding && K >= 1. && K <= 3.) {
     float fu = max(fwidth(vU), 1e-4), fy = max(fwidth(y), 1e-4), n0 = max(1., floor(H / (K == 3. ? 3.7 : 3.3) + .45)), fh = H / n0, lv = floor(y / fh), Y = fract(y / fh), wy = fy / fh * .7;
     float bay = K == 3. ? 1.9 + mod(S, 5.) * .32 : K == 2. ? 3.6 : 2.5 + mod(S, 7.) * .22, c = floor(vU / bay), X = fract(vU / bay), wx = fu / bay * .7, near = 1. - smoothstep(.22, .75, max(wx, wy)), r = h2(vec2(c + S * 3.1, lv + S)), win, bingkai = 0.;
-    vec3 kaca = mix(vec3(.028, .036, .042), uSky * .34, .35 + .3 * r);
-    if (K == 3.) { win = kotak(X, .1, .9, wx) * kotak(Y, .24, .8, wy); a = mix(a, a * .86, kotak(Y, .9, 1.1, wy)); }
+    vec3 pantul = mix(uSky, uFog, .55); vec3 kaca = mix(vec3(.02, .025, .027), pantul * .13, .3 + .4 * r); float T = mod(S, 5.), teras = 0.;
+    if (K == 3.) { // five kinds of front: ribbon windows, curtain wall, balconies, pilasters, sun shades
+      if (T < .5) { float m = kotak(fract(vU / bay * 2.), .05, .95, wx * 2.); win = kotak(Y, .3, .8, wy) * mix(.55, 1., m); a = mix(a, a * .8, kotak(Y, .8, .86, wy)); }
+      else if (T < 1.5) { win = kotak(X, .035, .965, wx) * kotak(Y, .04, .97, wy); float tk = mod(S, 4.); kaca = mix(kaca, pantul * (tk < 1. ? vec3(.16, .25, .34) : tk < 2. ? vec3(.17, .27, .24) : tk < 3. ? vec3(.2, .22, .23) : vec3(.25, .2, .14)), .7) * mix(1., .5, kotak(Y, .74, 1.02, wy)) * (.8 + .4 * r); a *= .55; }
+      else if (T < 2.5) { win = kotak(X, .2, .8, wx) * kotak(Y, .1, .72, wy); a = mix(a, a * .5, kotak(Y, .86, 1.02, wy)); a = mix(a, a * 1.12, kotak(Y, -.02, .07, wy)); teras = kotak(X, .06, .94, wx) * kotak(Y, .07, .32, wy); }
+      else if (T < 3.5) { win = kotak(X, .22, .97, wx) * kotak(Y, .16, .84, wy); a = mix(a, a * .62, kotak(X, .17, .23, wx)); a = mix(a, a * .78, kotak(X, .23, 1., wx) * (1. - win)); }
+      else { win = kotak(X, .1, .9, wx) * kotak(Y, .24, .8, wy); kaca *= mix(1., .35, kotak(Y, .66, .8, wy)); a = mix(a, a * 1.12, kotak(Y, .8, .86, wy)); a = mix(a, a * .78, kotak(Y, .18, .24, wy)); }
+      if (lv < .5) { win = kotak(X, .04, .96, wx) * kotak(Y, .02, .86, wy); teras = 0.; } }
     else if (K == 2. && lv < .5) { // shop front: shutters, open shops with goods, and the sign board over them
       float m = kotak(X, .06, .94, wx) * kotak(Y, -.1, .74, wy), t = h1(c * 7. + S), papan = kotak(X, .03, .97, wx) * kotak(Y, .79, .985, wy);
-      vec3 toko = t < .42 ? vec3(.33, .36, .38) * (.82 + .18 * step(.5, fract(y * 5.)) * near) : t < .8 ? mix(vec3(.10, .07, .05), vec3(.42, .3, .18), h2(vec2(floor(vU * 1.6), floor(y * 2.2) + S))) : vec3(.05, .07, .08);
-      float p = h1(c * 3. + S * 1.7); vec3 wr = p < .2 ? vec3(.62, .07, .05) : p < .36 ? vec3(.04, .18, .5) : p < .5 ? vec3(.78, .5, .04) : p < .64 ? vec3(.05, .34, .16) : p < .8 ? vec3(.7, .68, .62) : vec3(.16, .13, .12);
-      wr = mix(wr, vec3(.85), .75 * kotak(X, .2, .8, wx) * kotak(Y, .85, .93, wy) * step(.35, h2(vec2(floor(vU * 3.2), S))) * near);
-      a = mix(a, toko, m); a = mix(a, wr, papan); glow += uNight * (m * step(.42, t) * vec3(1., .72, .38) * .85 + papan * wr * 1.5) * step(.3, h1(c + S * 5.)); win = 0.; }
-    else { float door = lv < .5 && K == 1. ? step(h1(c + S), .3) : 0.; win = kotak(X, .27, .73, wx) * mix(kotak(Y, .3, .74, wy), kotak(Y, -.05, .7, wy), door); bingkai = kotak(X, .22, .78, wx) * mix(kotak(Y, .25, .79, wy), kotak(Y, -.05, .75, wy), door); a = mix(a, a * 1.12 + .02, bingkai); kaca = mix(kaca, door > .5 ? vec3(.12, .06, .03) : kaca, .8); if (lv > .5) a = mix(a, a * .82, kotak(Y, -.02, .05, wy)); }
-    win *= mix(.62, 1., near); a = mix(a, kaca, win); kilap = win * .5;
-    glow += win * uNight * step(.62 - .2 * step(2.5, K), r) * mix(vec3(1., .67, .3), vec3(.8, .9, 1.), step(.85, h1(r * 77.))) * (.5 + .5 * r);
+      vec3 toko = t < .42 ? vec3(.24, .265, .28) * (.8 + .2 * step(.5, fract(y * 5.)) * near) : t < .8 ? mix(vec3(.07, .05, .035), vec3(.34, .24, .14), h2(vec2(floor(vU * 1.6), floor(y * 2.2) + S)) * smoothstep(.72, .3, Y)) : vec3(.035, .05, .06);
+      float p = h1(c * 3. + S * 1.7); vec3 wr = p < .2 ? vec3(.5, .055, .04) : p < .36 ? vec3(.035, .14, .4) : p < .5 ? vec3(.62, .4, .035) : p < .64 ? vec3(.04, .27, .13) : p < .8 ? vec3(.52, .5, .46) : vec3(.13, .11, .1);
+      wr = mix(wr, vec3(.72), .75 * kotak(X, .2, .8, wx) * kotak(Y, .85, .93, wy) * step(.35, h2(vec2(floor(vU * 3.2), S))) * near);
+      a = mix(a, toko, m); a = mix(a, wr, papan); glow += uNight * (m * step(.55, t) * vec3(1., .72, .38) * .8 + papan * wr * 1.3) * step(.42, h1(c + S * 5.)); win = 0.; }
+    else {
+      float door = lv < .5 && K == 1. ? step(h1(c + S), .3) : 0., G = K == 2. ? mod(S, 4.) : 4.; vec3 kusen = mod(S, 3.) < 1. ? vec3(.17, .085, .04) : mod(S, 3.) < 2. ? vec3(.5, .49, .46) : vec3(.1, .11, .12);
+      if (G < .5) { win = kotak(X, .08, .92, wx) * kotak(Y, .3, .78, wy) * mix(.5, 1., kotak(fract(X * 4.), .07, .93, wx * 4.)); bingkai = kotak(X, .05, .95, wx) * kotak(Y, .27, .81, wy); }
+      else if (G < 1.5) { float q = h1(S * 1.3); vec3 acp = q < .3 ? vec3(.33, .05, .04) : q < .55 ? vec3(.05, .13, .3) : q < .75 ? vec3(.42, .4, .37) : vec3(.4, .27, .05); a = mix(a, acp * (.9 + .12 * step(.03, fract(vU / 1.2))), kotak(Y, .1, .92, wy)); win = 0.; }
+      else if (G < 2.5) { win = kotak(X, .18, .82, wx) * kotak(Y, .06, .74, wy); a = mix(a, a * .55, kotak(Y, .86, 1.02, wy)); teras = kotak(X, .04, .96, wx) * kotak(Y, .06, .3, wy); }
+      else { win = kotak(X, .27, .73, wx) * mix(kotak(Y, .3, .74, wy), kotak(Y, -.05, .7, wy), door); bingkai = kotak(X, .235, .765, wx) * mix(kotak(Y, .265, .775, wy), kotak(Y, -.05, .74, wy), door); a = mix(a, a * 1.08, kotak(X, .19, .81, wx) * kotak(Y, .8, .85, wy)); a = mix(a, a * .6, kotak(X, .2, .82, wx) * kotak(Y, .765, .8, wy)); win *= mix(.6, 1., max(door, kotak(abs(X - .5), .012, 1., wx))); }
+      a = mix(a, kusen, bingkai * (1. - win) * near * .9); kaca = mix(kaca, door > .5 ? vec3(.1, .05, .025) : r > .7 ? vec3(.2, .185, .15) : kaca, .75); kaca *= mix(1., .45, kotak(Y, .64, .78, wy));
+      if (lv > .5) a = mix(a, a * .72, kotak(Y, -.02, .04, wy)); if (K == 1. && mod(S, 3.) < 1.) a = mix(a, vec3(.115, .095, .08) * (.8 + .4 * h2(floor(vec2(vU * 3., y * 5.)))), 1. - smoothstep(.58, .62, y)); }
+    win *= mix(.62, 1., near); a = mix(a, kaca, win); kilap = win * (K == 3. && T > .5 && T < 1.5 ? .9 : .5);
+    if (teras > 0.) a = mix(a, mix(vec3(.05), vec3(.3, .29, .27), step(.5, h1(S * 3.7))), teras * mix(.4, .55 + .45 * step(.45, fract(vU * 5.)), near));
+    glow += win * uNight * step(.76 - .1 * step(2.5, K), r) * mix(vec3(1., .67, .3), vec3(.8, .9, 1.), step(.85, h1(r * 77.))) * (.45 + .45 * r);
+    if (K == 2.) glow += uNight * a * vec3(1., .62, .27) * 1.5 * exp(-y * .3); if (K != 3.) a *= mix(.52, 1., smoothstep(.1, .75, H - y)); // street light on the shop fronts; shade under the eaves
+    a *= mix(1., .74, smoothstep(.5, .85, vn(vec2(vU * 1.7 + S, y * .16))) * (.4 + .6 * smoothstep(0., H, y))) * mix(.72, 1., smoothstep(0., .9, y)); // rain streaks and a dirty foot
     a *= mix(.93, 1.05, vn(vec2(vU * .35 + S, y * .3)));
   } else if (K == 4. || K == 5.) { // clay tiles or zinc: courses along the slope, weathering in patches
     float s = K == 4. ? vW.y * 4.6 : dot(vW.xz, vec2(-N.z, N.x)) * 2.4, f = fwidth(s), g = 1. - smoothstep(.25, .8, f), t = fract(s);
     a *= 1. - g * (K == 4. ? .26 * smoothstep(.55, 1., t) : .16 * abs(t - .5) * 2.); a *= mix(.78, 1.16, vn(vW.xz * .55 + S)) * mix(.9, 1.08, vn(vW.xz * 2.3)); if (K == 4.) a = mix(a, vec3(.075, .07, .055), .34 * smoothstep(.55, .95, vn(vW.xz * .23 + S * 2.))); kilap = K == 5. ? .25 : 0.;
-  } else if (K == 6.) a *= mix(.8, 1.1, vn(vW.xz * .6 + S)) * mix(.92, 1.05, vn(vW.xz * 3.));
+  } else if (K == 6.) { vec2 q = vW.xz, m = abs(fract(q / 6. + S) - .5); float f = fwidth(q.x) + fwidth(q.y), r = 1. - clamp(f * .8, 0., 1.); a *= mix(.8, 1., h1(S * 3.1)) * mix(.9, 1.05, vn(q * .9 + S)) * mix(1., mix(.86, 1.1, vn(q * 4.7)), r); a *= 1. - .22 * smoothstep(.485, .497, max(m.x, m.y)) * r; a = mix(a, vec3(.1, .095, .082), .34 * smoothstep(.62, .9, vn(q * .11 + S * 2.) * .6 + vn(q * .5) * .4)); } // slab in 6 m bays, with stains
   else if (K == 7.) { float w = vK.y * .1, x = (vA - .5) * w, f = fwidth(x) + .02, d = step(.5, fract(vU / 8.)); a *= .9 + .2 * vn(vW.xz * 2.); if (w > 1.) a = mix(a, vec3(.6), (1. - smoothstep(.07, .07 + f, abs(x))) * d * min(1., .12 / f)); }
   else if (K == 11.) { float x = abs(vA - .5) * 3.6, f = fwidth(x); a = mix(a * (.8 + .4 * vn(vW.xz * 6.)), vec3(.2, .15, .12), step(.35, fract(vU / .65)) * step(x, 1.05) * .6); a = mix(a, vec3(.5, .47, .44), kotak(x, .5, .57, f)); }
   else if (K == 12.) { a = mix(a * .35, uSky * .3, .45); kilap = .7; glow += uNight * vec3(1., .72, .38) * step(.45, h2(floor(vec2(vW.x + vW.z, vW.y) / 2.4))) * .55; }
@@ -83,13 +100,13 @@ void main(){
   else if (K == 20.) { // old lime plaster: patches, streaks below the ledges, damp at the foot
     vec2 q = abs(N.y) > .5 ? vW.xz : vec2(dot(vW.xz, vec2(-N.z, N.x)), y); float p = vn(q * .55 + 3.); a *= mix(.76, 1.12, p) * mix(.88, 1.06, vn(q * 3.3)); a = mix(a, a * vec3(.5, .47, .41), smoothstep(.52, .86, vn(vec2(q.x * 1.9, q.y * .23))) * .5); if (dinding) a = mix(a, vec3(.17, .17, .12), .5 * (1. - smoothstep(0., 1.1, y)) * p); }
   else if (K == 14.) a = hijau(a) * mix(.72, 1.22, vn(vW.xz * .8 + y));
-  else a = hijau(a) * mix(.95, 1.04, vn(vW.xz * 1.7 + y));
+  else { a = hijau(a) * mix(.95, 1.04, vn(vW.xz * 1.7 + y)); float sirap = smoothstep(.045, .02, dot(a, vec3(.333))) * step(.22, abs(N.y)) * step(3., y); if (sirap > 0.) { float s = y * 4.6, f = fwidth(s); a = mix(a, vec3(.074, .073, .075) * mix(.75, 1.2, vn(vW.xz * .6)) * (1. - (1. - smoothstep(.25, .8, f)) * .24 * smoothstep(.55, 1., fract(s))), sirap * .85); } if (merahBata(a, N, y) > .5) { float s = y * 4.6, f = fwidth(s); a = mix(a, vec3(.23, .105, .068), .62) * (1. - (1. - smoothstep(.25, .8, f)) * .26 * smoothstep(.55, 1., fract(s))) * mix(.74, 1.14, vn(vW.xz * .5)); a = mix(a, vec3(.07, .065, .05), .3 * smoothstep(.55, .95, vn(vW.xz * .21))); } }
   if (vR.x > .02) { float q = smoothstep(.2, .85, vR.x); a = mix(a, mix(vec3(.17, .14, .11), vec3(.36, .33, .29), vn(vW.xz * 1.9 + y * 2.)), q * .85); kilap *= 1. - q; }
   if (vR.y > .02) { a = mix(a, vec3(.022, .02, .019), vR.y * (.55 + .4 * vn(vW.xz * .7 + y))); kilap *= 1. - vR.y; } glow *= 1. - clamp(max(vR.x * 1.6, vR.z), 0., 1.); a = debu(a, N.y, vW.xz);
-  float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = nl > 0. ? bayang(vS + vec3(0., 0., -condong(nl))) : 0., ao = mix(vAo, 1., clamp(y * .22, 0., 1.)); if (dinding) ao *= mix(.72, 1., clamp(y * .3, 0., 1.));
+  float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = nl > 0. ? bayang(vS + vec3(0., 0., -condong(nl))) : 0., ao = mix(vAo, 1., clamp(y * .22, 0., 1.)); if (dinding) { ao *= mix(.72, 1., clamp(y * .3, 0., 1.)); ao *= mix(mix(.42, 1., texture(uTeduh, (vW.xz + N.xz * 2.6 - uTeduhB.xy) * uTeduhB.zw).r), 1., clamp(y * .09, 0., 1.)); } // walls in narrow lanes see little sky
   if (N.y > .5) a *= 1. - uWet * .3;
   vec3 c = a * (uSunC * nl * sh + mix(uGnd, uSky, N.y * .5 + .5) * ao);
-  if (kilap > 0.) { vec3 R = reflect(-E, N); float fr = .06 + .6 * pow(1. - max(0., dot(E, N)), 4.); c += kilap * (uSky * fr * 1.4 + uSunC * sh * pow(max(0., dot(R, uSun)), 60.) * 1.6); }
+  if (kilap > 0.) { vec3 R = reflect(-E, N); float fr = .06 + .6 * pow(1. - max(0., dot(E, N)), 4.); c += kilap * (mix(uSky, uFog, .5) * fr * 1.1 + uSunC * sh * pow(max(0., dot(R, uSun)), 60.) * 1.6); }
   o = vec4(akhir(c + glow, dist), 1.);
 }`;
 
@@ -98,8 +115,8 @@ const F_JAUH = /* glsl */`${SAMA}
 in vec3 vV, vC, vS, vW; in vec4 vR; in float vU, vAo, vA; flat in vec3 vK; out vec4 o;
 void main(){
   vec3 n = normalize(cross(dFdx(vV), dFdy(vV))), N = n * mat3(viewMatrix), a = lin(vC), glow = vec3(0.); float K = floor(vK.x + .5), S = vK.z, y = vW.y; bool dinding = abs(N.y) < .35;
-  if (dinding && K >= 1. && K <= 3.) { float m = K == 3. ? .42 : K == 2. ? .3 : .2; a = mix(a, uSky * .17 + .02, m); if (uNight > .02) glow = uNight * m * step(.62, h2(floor(vec2(vU / 3., y / 3.3)) + S)) * vec3(1., .7, .36) * .7; }
-  else if (K == 4. || K == 5.) a *= .84 + .18 * h1(S); else if (K == 6.) a *= .94; else if (K == 12.) a = mix(a * .35, uSky * .3, .45); else if (K == 13.) glow = a * (.12 + uNight * 2.6); else if (K != 7. && K != 11.) a = hijau(a);
+  if (dinding && K >= 1. && K <= 3.) { float m = K == 3. ? mod(S, 5.) > .5 && mod(S, 5.) < 1.5 ? .85 : .45 : K == 2. ? .3 : .22; a = mix(a * .9, uSky * .16 + .015, m); if (uNight > .02) glow = uNight * m * step(.74, h2(floor(vec2(vU / 3., y / 3.3)) + S)) * vec3(1., .7, .36) * .7; }
+  else if (K == 4. || K == 5.) a *= .84 + .18 * h1(S); else if (K == 6.) a *= mix(.8, 1., h1(S * 3.1)) * mix(.88, 1.02, vn(vW.xz * .5 + S)); else if (K == 12.) a = mix(a * .35, uSky * .3, .45); else if (K == 13.) glow = a * (.12 + uNight * 2.6); else if (K != 7. && K != 11.) { a = hijau(a); a = mix(a, vec3(.07), .85 * smoothstep(.045, .02, dot(a, vec3(.333))) * step(.22, abs(N.y)) * step(3., y)); if (merahBata(a, N, y) > .5) a = mix(a, vec3(.2, .095, .063), .62) * mix(.8, 1.1, vn(vW.xz * .5)); }
   if (vR.x > .02) { float q = smoothstep(.2, .85, vR.x); a = mix(a, mix(vec3(.17, .14, .11), vec3(.36, .33, .29), vn(vW.xz * 1.9 + y * 2.)), q * .85); }
   if (vR.y > .02) { a = mix(a, vec3(.022, .02, .019), vR.y * (.55 + .4 * vn(vW.xz * .7 + y))); } glow *= 1. - clamp(max(vR.x * 1.6, vR.z), 0., 1.); a = debu(a, N.y, vW.xz);
   float nl = max(0., dot(N, uSun)) * mega(vW.xz), sh = 1.; if (nl > 0. && uShOn > .5 && vS.x > .002 && vS.y > .002 && vS.x < .998 && vS.y < .998 && vS.z < 1.) { vec2 b = abs(vS.xy - .5) * 2.; sh = mix(texture(uShT, vS + vec3(0., 0., -condong(nl))), 1., smoothstep(.9, 1., max(b.x, b.y))); }
@@ -112,22 +129,27 @@ const F_DASAR = /* glsl */`${SAMA}
 in vec3 vV, vC, vS, vW; in vec4 vR; in float vU, vAo, vA; flat in vec3 vK; out vec4 o; uniform sampler2D uTeduh; uniform vec4 uTeduhB, uSlab, uHangus[6]; uniform float uRusak; uniform highp sampler2D uRusT; uniform vec3 uRusB;
 void main(){
   float K = floor(vK.x + .5), dist = length(vV) * uDekat, px = dist * .0011, alpha = 1., ses = 1.; vec2 p = vW.xz; vec3 a = lin(vC), glow = vec3(0.), E = normalize(-vV) * mat3(viewMatrix), N = vec3(0., 1., 0.); float kilap = uWet * .25;
-  vec2 t = (p - uTeduhB.xy) * uTeduhB.zw; float inside = step(0., t.x) * step(0., t.y) * step(t.x, 1.) * step(t.y, 1.); ses = mix(1., mix(.42, 1., texture(uTeduh, t).r), inside);
+  vec2 t = (p - uTeduhB.xy) * uTeduhB.zw; float inside = step(0., t.x) * step(0., t.y) * step(t.x, 1.) * step(t.y, 1.); float terbuka = texture(uTeduh, t).r; ses = mix(1., mix(.3, 1., terbuka), inside);
   float g1 = vn(p * .06), g2 = vn(p * .45 + 7.), g3 = px < .5 ? vn(p * 3.1) : .5;
   if (K == 8. && (p.x < uSlab.x || p.y < uSlab.y || p.x > uSlab.z || p.y > uSlab.w)) { // beyond the map: rice fields in plots
     vec2 q = p / vec2(62., 38.); q.x += .5 * mod(floor(q.y), 2.); q += .35 * vec2(vn(q * .31), vn(q * .27 + 9.)); vec2 c = floor(q), e = abs(fract(q) - .5); float r = h2(c), f = clamp(1.25 - px * .11, 0., 1.); vec3 b = r < .55 ? vec3(.075, .135, .035) : r < .8 ? vec3(.12, .15, .05) : vec3(.15, .12, .065); a = mix(vec3(.095, .135, .048), b, f) * (1. - .3 * smoothstep(.44, .49, max(e.x, e.y)) * clamp(1. - px * .15, 0., 1.)) * mix(.75, 1.2, vn(p * .0016)); K = 99.; }
-  if (K == 0.) a *= .93 + .1 * g3;
-  else if (K == 8. || K == 16.) { a *= mix(.8, 1.2, g1) * mix(.86, 1.12, g2) * mix(.9, 1.1, g3); if (K == 8.) a = mix(a, a * vec3(.74, .92, .58), smoothstep(.45, .75, vn(p * .11 + 31.)) * .6); a = hijau(a); }
+  if (K == 0.) a *= .8 + .28 * g2;
+  else if (K == 16.) a *= mix(.8, 1.2, g1) * mix(.86, 1.12, g2) * mix(.9, 1.1, g3);
+  else if (K == 8.) { // open spots carry grass, narrow ones paving or trodden soil
+    float lega = inside > .5 ? terbuka : 1., rumput = clamp((a.g - max(a.r, a.b)) * 14. + .5, 0., 1.), k = smoothstep(.5, .78, lega * .62 + g1 * .3 + g2 * .2 + rumput * .26 - .1), kasar = clamp(1.2 - px * 1.6, 0., 1.);
+    float g4 = px < .09 ? vn(p * 11.) * .6 + vn(p * 27.) * .4 : .5; vec3 hj = mix(vec3(.05, .083, .021), vec3(.112, .132, .042), g1 * .6 + g2 * .4) * mix(1., mix(.66, 1.26, g3 * .5 + .25), kasar) * mix(.55, 1.45, g4), tn = mix(vec3(.15, .118, .078), vec3(.205, .17, .12), g2) * mix(1., mix(.8, 1.15, g3), kasar) * mix(.86, 1.14, g4); vec2 e = abs(fract(p * vec2(1.7, 3.4) + vec2(.5 * mod(floor(p.y * 3.4), 2.), 0.)) - .5);
+    vec3 pv = mix(vec3(.185, .177, .162), vec3(.23, .205, .175), g1) * mix(.82, 1.08, g2) * (1. - .22 * smoothstep(.4, .5, max(e.x, e.y)) * clamp(1. - px * 9., 0., 1.)); a = mix(mix(tn, pv, px > 1.3 ? .5 : smoothstep(.42, .6, vn(p * .09 + 17.))), hj, k); a = mix(a, hj * 1.05, rumput * .55); }
   else if (K == 7.) {
     float w = vK.y * .1, S = vK.z, one = mod(S, 2.), L = max(1., floor(S * .5)), x = (vA - .5) * w, f = max(fwidth(x), .004), fu = fwidth(vU); a *= mix(.86, 1.1, g2) * mix(.93, 1.07, g3);
     if (w > 1.) { float m = 0., lw = w / L, near = min(1., .13 / f), dash = smoothstep(-.1, .1, abs(fract(vU / 9.) - .5) - .28); dash = mix(dash, .45, clamp(fu / 5., 0., 1.));
       float q = abs(fract(x / lw + L * .5 + .5) - .5) * lw, ends = step(abs(x), w * .5 - lw * .5); m = (1. - smoothstep(.06, .06 + f, q)) * ends * dash; if (one < .5) { float mid = L > 3. ? abs(abs(x) - .13) : abs(x); m = max(m, (1. - smoothstep(.055, .055 + f, mid)) * (L > 3. ? 1. : dash)); }
-      m = max(m, (1. - smoothstep(.06, .06 + f, abs(abs(x) - w * .5 + .28)))); a = mix(a, vec3(.62, .61, .57), m * near * .85);
+      m = max(m, (1. - smoothstep(.055, .055 + f, abs(abs(x) - w * .5 + .5)))); a = mix(a, vec3(.6, .59, .55), m * near * .85 * mix(.55, 1., g2));
+      float kb = smoothstep(w * .5 - .2 - f, w * .5 - .2 + f, abs(x)); a = mix(a, mix(vec3(.035), vec3(.55, .54, .5), mix(smoothstep(-.06, .06, abs(fract(vU / 1.2) - .5) - .25), .5, clamp(fu * 1.4, 0., 1.))), kb * min(1., .2 / f) * .92); // kerb stones, black and white
       float l = vU / 32., s = step(.5, fract(l * .5)) * 2. - 1.; vec2 d = vec2((fract(l) - .5) * 32., x - s * w * .42); glow += uNight * a * vec3(1., .62, .27) * 5.5 * exp(-dot(d, d) * .011); }
     else glow += uNight * a * vec3(1., .66, .32) * .7 * smoothstep(.62, .95, vn(p * .045)); }
   else if (K == 9. || K == 17.) {
     float s = K == 17. ? .05 : .22, tt = uTime * (K == 17. ? .5 : .35); vec2 q = p * s; float e = clamp(1. - px * s * .7, 0., 1.);
-    vec2 d = vec2(vn(q + vec2(tt, 0.)) - vn(q * 1.3 + vec2(5., -tt)), vn(q.yx * 1.1 + vec2(tt, 9.)) - vn(q + vec2(-tt * .8, 3.))) * e; N = normalize(vec3(d.x * .3, 1., d.y * .3)); kilap = 1.; ses = mix(ses, 1., .5); if (K == 17.) { a = mix(a, vec3(.02, .10, .16), .45 + .25 * g1); } }
+    vec2 d = vec2(vn(q + vec2(tt, 0.)) - vn(q * 1.3 + vec2(5., -tt)), vn(q.yx * 1.1 + vec2(tt, 9.)) - vn(q + vec2(-tt * .8, 3.))) * e; N = normalize(vec3(d.x * .3, 1., d.y * .3)); kilap = 1.; ses = mix(ses, 1., .5); if (K == 9.) a = mix(a, vec3(.03, .075, .08), .6) * mix(.75, 1.2, g1); if (K == 17.) { a = mix(a, vec3(.02, .10, .16), .45 + .25 * g1); } }
   else if (K == 18.) { float d = vU - 40.; float wob = vn(p * .016 + uTime * .02) * 20. + vn(p * .07 + 3.) * 5., f = 0.; for (int i = 0; i < 4; i++) { float k = fract(uTime * .035 + float(i) * .25), c = mix(150., -4., k) + wob * (.3 + k) - 8., w = d - c, gr = smoothstep(0., .45, k) * (1. - smoothstep(.93, 1., k)), torn = smoothstep(.46, .68, vn(p * .16 + float(i) * 7.) * .6 + vn(p * .37) * .4); f = max(f, gr * (smoothstep(-2.2, 0., w) * (1. - smoothstep(0., 3.5, w)) * .8 + .6 * torn * smoothstep(0., 2., w) * (1. - smoothstep(4., 26., w)))); }
     a = vec3(.86, .9, .9); alpha = f * smoothstep(-8., -3., d) * (1. - smoothstep(120., 150., d)) * .9; if (alpha < .01) discard; }
   else if (K == 10.) { float q = max(fwidth(p.x), fwidth(p.y)); vec2 e = abs(fract(p * 1.6) - .5); a *= mix(.9, 1.08, g2) * (1. - .14 * smoothstep(.42, .5, max(e.x, e.y)) * clamp(1. - q * 3., 0., 1.)); }
@@ -149,17 +171,24 @@ vec3 tumbang(vec3 q, vec3 o, out float g){ if (uB.w < .5) { g = 0.; return q; } 
 const V_BENDA = /* glsl */`
 precision highp float; precision highp int;
 in vec4 aPos; in vec4 aCol; in vec4 aLook; in vec3 iPos; in float iRot, iSc; in vec3 iCol; uniform mat4 modelMatrix, viewMatrix, projectionMatrix, uShM; uniform vec3 uQ; uniform vec4 uB; uniform vec3 uEye;${V_RUSAK}${V_TUMBANG}
-out vec3 vV, vC, vS, vN; out float vY, vK;
+out vec3 vV, vC, vS, vN, vP; out vec2 vT; out float vY, vK, vH;
 void main(){ float r = iRot * uB.x, s = sin(r), c = cos(r), k = iSc * uB.y; vec3 p = aPos.xyz * uB.z * k, q = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c), O = iPos * uQ; vK = aLook.x;
   if (uB.w > .5) { float m = p.y * .012; q.x += sin(uTime * 1.1 + O.x * .2 + p.y * .3) * m; q.z += cos(uTime * .9 + O.z * .2) * m; }
   vec3 dasar = (modelMatrix * vec4(O, 1.)).xyz; float gosong = 0.; if (uRusak > .5) q = tumbang(q, dasar, gosong);
-  vec3 w = dasar + q; vY = p.y; bool cat = vK > 18.5; vC = uB.w > .5 ? aCol.rgb * iCol * 2.0079 : cat ? iCol * 2.0079 : aCol.rgb; vC *= 1. - gosong * .88; vN = normalize(vec3(q.x, (p.y - 3.2 * k) * .9 + 1.2, q.z) + 1e-4);
+  vec3 w = dasar + q; vY = p.y; bool cat = vK > 18.5; vC = uB.w > .5 ? aCol.rgb * iCol * 2.0079 : cat ? iCol * 2.0079 : aCol.rgb; vC *= 1. - gosong * .88; vN = normalize(vec3(q.x, (p.y - 3.2 * k) * .9 + 1.2, q.z) + 1e-4); vP = q; vT = vec2(aPos.w > 1.5 && aPos.w < 3.5 ? 1. : 0., aPos.w > 2.5 ? 1. : 0.); vH = step(.5, aLook.y + aLook.z + aLook.w); if (vH > .5) { vec3 m = (aLook.yzw - 1.) / 127. - 1.; vN = vec3(m.x * c + m.z * s, m.y, -m.x * s + m.z * c); }
   vS = (uShM * vec4(w, 1.)).xyz; vV = mat3(viewMatrix) * (w - uEye); gl_Position = projectionMatrix * vec4(vV, 1.); }`;
 const F_BENDA = /* glsl */`${SAMA}
-in vec3 vV, vC, vS, vN; in float vY, vK; out vec4 o; uniform vec4 uB;
-void main(){ vec3 n = normalize(cross(dFdx(vV), dFdy(vV))), N = normalize(n * mat3(viewMatrix)), a = lin(min(vC, vec3(1.))), glow = vec3(0.); bool daun = uB.w > .5; if (daun) { N = normalize(mix(N, vN, .62)); a = hijau(a); }
-  a = debu(a, daun ? N.y * .8 : N.y, vec2(vY)); float nl = max(0., dot(N, uSun)), sh = bayang(vS + vec3(0., 0., -uShB * 1.6)); if (daun) nl = nl * .82 + .1; vec3 c = a * (uSunC * nl * mix(daun ? .25 : 0., 1., sh) + mix(uGnd, uSky, N.y * .5 + .5) * (daun ? mix(.55, 1.1, clamp(vY * .16, 0., 1.)) : mix(.7, 1., clamp(vY, 0., 1.))));
-  if (vK > 11.5 && vK < 12.5) { c = mix(c * .5, uSky * .5, .35); glow = uNight * vec3(1., .78, .5) * .35; } else if (vK > 12.5 && vK < 13.5) glow = a * (.15 + uNight * 3.); else if (vK > 18.5) { vec3 E = normalize(-vV) * mat3(viewMatrix), R = reflect(-E, N); c += uSky * .16 * pow(1. - max(0., dot(E, N)), 3.) + uSunC * sh * pow(max(0., dot(R, uSun)), 40.) * .5; }
+in vec3 vV, vC, vS, vN, vP; in vec2 vT; in float vY, vK, vH; out vec4 o; uniform vec4 uB;
+void main(){ vec3 n = normalize(cross(dFdx(vV), dFdy(vV))), N = normalize(n * mat3(viewMatrix)), a = lin(min(vC, vec3(1.))), glow = vec3(0.); bool daun = uB.w > .5, tajuk = daun && vH > .5 && vK > 13.5; float ao = 1.;
+  if (vH > .5) N = normalize(vN); else if (daun) N = normalize(mix(N, vN, .62));
+  if (tajuk) { // leaves: each card holds a spray of them, the clump behind shows light and dark patches
+    float far = length(vV) * uDekat, dkt = clamp(1.3 - far * .005, 0., 1.);
+    if (vK > 21.5) { vec2 g = vT * 3.4, c = floor(g), f = fract(g) - .5; float r = h2(c + floor(vC.r * 90.)), w = r * 6.28, s = sin(w), k = cos(w); f = mat2(k, s, -s, k) * f; if (abs(f.x) * 2.5 + f.y * f.y * 5. > .62 || distance(vT, vec2(.5)) > .52 + r * .12) discard; a *= .7 + .5 * r; N = normalize(N + vec3(0., .35, 0.)); }
+    else { float n1 = vn(vP.xz * 3.1 + vP.y * .7), n2 = vn(vP.xy * 3.7 + 5.) , n3 = vn(vP.zy * 3.3 + 9.), n = (n1 + n2 + n3) / 3.; if (abs(dot(N, normalize(vV))) < (.75 - n * 1.2) * dkt) discard; a *= mix(.86, .58, dkt) * mix(1., mix(.42, 1.1, smoothstep(.34, .64, n)), clamp(1.6 - far * .003, .3, 1.)); vec3 b = floor(vP * 7.); a *= mix(1., .55 + .9 * h2(b.xz + b.y * 17.3), dkt * .55); N = normalize(N + (vec3(n2, n1, n3) - .5) * .8 * dkt); }
+    ao = mix(.45, 1.05, clamp(N.y * .5 + .5, 0., 1.)); }
+  if (daun) a = hijau(a);
+  a = debu(a, daun ? N.y * .8 : N.y, vec2(vY)); float nl = max(0., dot(N, uSun)), sh = bayang(vS + vec3(0., 0., -uShB * 1.6)); if (daun) nl = nl * .86 + .07; vec3 c = a * (uSunC * nl * mix(daun ? .16 : 0., 1., sh) + mix(uGnd, uSky, N.y * .5 + .5) * ao * (daun ? mix(.55, 1.1, clamp(vY * .16, 0., 1.)) : mix(.7, 1., clamp(vY, 0., 1.))));
+  if (daun) ; else if (vK > 11.5 && vK < 12.5) { c = mix(c * .5, uSky * .5, .35); glow = uNight * vec3(1., .78, .5) * .35; } else if (vK > 12.5 && vK < 13.5) glow = a * (.15 + uNight * 3.); else if (vK > 20.5) { c = a * .25; glow = a * mix(2.2, 3.2, uNight); } else if (vK > 18.5) { vec3 E = normalize(-vV) * mat3(viewMatrix), R = reflect(-E, N); c += uSky * .16 * pow(1. - max(0., dot(E, N)), 3.) + uSunC * sh * pow(max(0., dot(R, uSun)), 40.) * .5; }
   o = vec4(akhir(c + glow, length(vV) * uDekat), 1.); }`;
 
 const V_BAYANG = `precision highp float; precision highp int; in vec4 aPos, aLook; uniform mat4 modelMatrix, viewMatrix, modelViewMatrix, projectionMatrix;${V_RUSAK} void main(){ if (uRusak > .5) { vec4 w = modelMatrix * vec4(aPos.xyz, 1.); float q = rusakB(w.xz, aLook.z).r; w.xyz = runtuh(w.xyz, q); if (q > .995) w.y = -80.; gl_Position = projectionMatrix * viewMatrix * w; } else gl_Position = projectionMatrix * modelViewMatrix * vec4(aPos.xyz, 1.); }`;
@@ -172,6 +201,12 @@ in vec3 vD; out vec4 o; uniform vec3 uZen, uBulan; uniform float uFase;
 void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0., 1.); vec3 c = mix(uFog, uZen, pow(h, .55)); float s = max(0., dot(d, uSun)); c += uSunC * (pow(s, 900.) * 6. + pow(s, 12.) * .07) * (1. - uNight); if (d.y > .02) { vec2 q = d.xz / (d.y + .12) * 1.4 + uTime * .002; float k = vn(q) * .55 + vn(q * 2.3) * .3 + vn(q * 5.1) * .15; c = mix(c, uSunC * .32 + uSky * .75, smoothstep(.5, .8, k) * .6 * smoothstep(.02, .25, d.y)); } if (uNight > .05 && uBulan.y > .02) { float m = dot(d, uBulan); if (m > .99984) { vec3 r = normalize(cross(uBulan, vec3(0., 1., 0.))), u = cross(r, uBulan); vec2 q = vec2(dot(d, r), dot(d, u)) / .0179; float z = sqrt(max(0., 1. - dot(q, q))), l = smoothstep(-.06, .12, q.x * sin(uFase) - z * cos(uFase)); c = mix(c, vec3(.95, .93, .86) * (.8 + .3 * vn(q * 3. + 9.)), l * uNight * .95); } c += vec3(.5, .56, .7) * pow(max(0., m), 900.) * .12 * uNight; }
   if (uNight > .2) c += step(.9975, h2(floor(d.xz / (d.y + .2) * 260.))) * uNight * .6; c = c * uExp; c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.); }`;
 
+/** Trees beyond half a kilometre: no leaves to cut out, one shadow tap. */
+const F_TAJUK_JAUH = /* glsl */`${SAMA}
+in vec3 vV, vC, vS, vN, vP; in vec2 vT; in float vY, vK, vH; out vec4 o; uniform vec4 uB;
+void main(){ vec3 N = normalize(vN), a = hijau(lin(min(vC, vec3(1.)))) * mix(.62, 1.02, vn(vP.xz * 1.7 + vP.y)); float ao = mix(.45, 1.05, clamp(N.y * .5 + .5, 0., 1.)), sh = 1.; a = debu(a, N.y * .8, vec2(vY));
+  if (uShOn > .5 && vS.x > .002 && vS.y > .002 && vS.x < .998 && vS.y < .998 && vS.z < 1.) { vec2 b = abs(vS.xy - .5) * 2.; sh = mix(texture(uShT, vS + vec3(0., 0., -uShB * 1.6)), 1., smoothstep(.9, 1., max(b.x, b.y))); }
+  o = vec4(akhir(a * (uSunC * (max(0., dot(N, uSun)) * .86 + .07) * mix(.16, 1., sh) + mix(uGnd, uSky, N.y * .5 + .5) * ao * mix(.55, 1.1, clamp(vY * .16, 0., 1.))), length(vV) * uDekat), 1.); }`;
 const buat = (vertexShader, fragmentShader, more = {}, extra = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...U, ...extra }, side: THREE.DoubleSide, ...more });
 export const MAT = {
   kota: buat(V_KOTA, F_KOTA), jauh: buat(V_KOTA, F_JAUH),
@@ -184,7 +219,7 @@ export const uEye = { value: new THREE.Vector3() };
 /** Material pair of one kind of instanced shape. q: metres per unit of iPos; rot, scale: units of iRot and iSc; unit: metres per unit of aPos. */
 export function bahanBenda({ q = [1, 1, 1], rot = 1, skala = 1, unit = 1, daun = false }) {
   const e = { uQ: { value: new THREE.Vector3(...q) }, uB: { value: new THREE.Vector4(rot, skala, unit, daun ? 1 : 0) }, uEye };
-  return { gambar: buat(V_BENDA, F_BENDA, {}, e), bayang: buat(V_BAYANG_BENDA, F_BAYANG, { colorWrite: false }, e) };
+  return { gambar: buat(V_BENDA, F_BENDA, {}, e), jauh: daun ? buat(V_BENDA, F_TAJUK_JAUH, {}, e) : null, bayang: buat(V_BAYANG_BENDA, F_BAYANG, { colorWrite: false }, e) };
 }
 
 const F_TAPAK = `precision highp float; in vec3 vC; in vec3 vV; out vec4 o; uniform float uNight; uniform vec4 uB; uniform float uSorot, uKuat; void main(){ vec2 p = vC.xy * 2. - 1.; if (uSorot > .5) { float a = pow(1. - vC.x, 1.6) * (1. - p.y * p.y) * uNight; o = vec4(vec3(1., .86, .6) * a * .34, 1.); } else { float a = (1. - smoothstep(.55, 1., abs(p.x))) * (1. - smoothstep(.45, 1., abs(p.y))); o = vec4(0., 0., 0., a * uKuat); } }`;

@@ -8,7 +8,7 @@ JogjaSim is a fork of [JakSim](https://github.com/alexandephilia/JakSim) by 0xNi
 
 ## Two engines
 
-JogjaSim now opens in a light engine written for this fork. It draws the whole city at full resolution on a laptop with integrated graphics. Since 25 December 2026 it also has the disasters, weather, kinds of day, sound, inspector and drawing styles of the JakSim engine. The JakSim engine is still included; it has finer materials and lighting, and people with daily trips.
+JogjaSim now opens in a light engine written for this fork. It draws the whole city at full resolution on a laptop with integrated graphics. Since 25 December 2026 it also has the disasters, weather, kinds of day, sound, inspector and drawing styles of the JakSim engine. The JakSim engine is still included; it has interiors and people with daily trips.
 
 ![The city around Tugu with the Now page and the day chart](docs/screenshots/ringan/dashboard.jpg)
 
@@ -28,7 +28,7 @@ The transport monitor:
 
 ![Lit streets and windows around Tugu at night](docs/screenshots/ringan/night.jpg)
 
-These positions are not GPS. Bus lines, stops, service hours and most intervals come from OpenStreetMap, and the page computes where each bus should be. Street traffic, delays and traffic light timing are simulated, and train times are estimates, not the KAI timetable. Where OpenStreetMap has gaps in a bus line, the order of its pieces is inferred, so some lines are longer than in reality.
+These positions are not GPS. Bus lines, stops, service hours and most intervals come from OpenStreetMap, and the page computes where each bus should be. Street traffic, delays and traffic light timing are simulated, and train times are estimates, not the KAI timetable. Buses and street traffic follow the one-way streets of OpenStreetMap, including rules that hold only at certain hours: Malioboro has no cars or motorcycles from 17:00 to 22:00. The path of a bus between two stops is computed, so it can differ from the real one. Sources and open points are in [docs/research/yogya-one-way.md](docs/research/yogya-one-way.md).
 
 Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 December 2026, other programs running). This was before the dashboard, when the map still filled the window:
 
@@ -41,7 +41,7 @@ Measured one after the other on the same laptop (AMD Vega 8 graphics, 25 Decembe
 | Memory of Chrome | 920 MB | 1,615 MB |
 | JavaScript memory | 147 MB | 562 MB |
 
-With the dashboard and the miniature lens, in a 1280 x 800 window where the map is 1166 x 616, the same laptop draws 60 fps at Tugu by day and in night rain, 56 fps with the whole city in view, 48 fps just after a large meteor and 38 fps in a nuclear explosion. Without the lens the last three are 60, 51 and 42 fps. [docs/ringan.md](docs/ringan.md) explains how it works.
+With the dashboard and the miniature lens, in a 1280 x 800 window where the map is 1166 x 616, the same laptop draws 60 fps at Tugu by day and in night rain, 55 fps in a low view over the whole city, 45 fps just after a large meteor and 35 fps in a nuclear explosion. Without the lens the last three are 60, 49 and 39 fps. [docs/ringan.md](docs/ringan.md) explains how it works.
 
 ## Landmarks
 

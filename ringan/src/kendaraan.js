@@ -32,6 +32,8 @@ function gerbong(badan, a, b, ujung) {
   const r = new Rakit().roda([-7.8, -5.8, 5.8, 7.8], 0.43, 2, 0.3), H = ujung ? 0.5 : 0; r.kotak(-9.7, 9.7, 0.6, 1.1, 2.5, 0x33373b).kotak(-9.8, 9.8, 1.1, 2.0, 2.9, badan).kotak(-9.81, 9.81, 1.5, 1.72, 2.93, a).kotak(-9.81, 9.81, 1.74, 1.86, 2.93, b).kotak(-9.78, 9.78 - H * 0.3, 2.0, 2.95, 2.88, GELAP, { a: H, ...K });
   for (const x of [-9.4, -6.2, -3.1, 0, 3.1, 6.2, 9.2]) r.kotak(x - 0.35, x + 0.35, 1.98, 2.97, 2.92, badan); r.kotak(-9.8, 9.6 - H, 2.95, 3.55, 2.86, badan, { a: H * 0.6, s: 0.42 }).kotak(-6.5, -2.5, 3.55, 3.8, 1.7, 0x9aa1a3).kotak(2.5, 6.5, 3.55, 3.8, 1.7, 0x9aa1a3); if (ujung) lampu(r, -9.8, 9.8, 1.2, 2.6); return r.geo();
 }
+/** Lit lamp of a traffic signal: a small disc that shines in the colour of the instance. */
+export const geoLampu = () => new Rakit().kotak(-0.02, 0.02, -0.12, 0.12, 0.24, 0xffffff, { k: 21 }).geo();
 /** Flat quad for soft shadows and lamp light; its colour carries the position inside the quad. */
 export function geoTapak(x0, x1, w) { const g = new THREE.BufferGeometry(), h = w * 50; g.setAttribute('aPos', new THREE.BufferAttribute(Int16Array.from([x0 * 100, 0, -h, 0, x1 * 100, 0, -h, 0, x1 * 100, 0, h, 0, x0 * 100, 0, h, 0]), 4)); const ib = new THREE.InterleavedBuffer(Uint8Array.from([0, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0, 255, 0, 0, 0, 0, 255, 255, 0, 255, 0, 0, 0, 0, 0, 255, 0, 255, 0, 0, 0, 0]), 8); g.setAttribute('aCol', new THREE.InterleavedBufferAttribute(ib, 4, 0, true)); g.setAttribute('aLook', new THREE.InterleavedBufferAttribute(ib, 4, 4, false)); g.setIndex([0, 2, 1, 0, 3, 2]); return g; }
 /** A shape of the JakSim-era kit as an instanced shape. */

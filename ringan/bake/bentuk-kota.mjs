@@ -38,19 +38,22 @@ const susut = (r, d) => r.map((p, i) => {
   return [p[0] + (n1[0] + n2[0]) / k * d, p[1] + (n1[1] + n2[1]) / k * d];
 });
 
-const DINDING = [0xf0e8d6, 0xe9dcc0, 0xf4f0e6, 0xdfe4df, 0xe8d2b4, 0xd8e2e0, 0xf1e3c4, 0xe4d8cc, 0xcfd9c6, 0xf2ead9, 0xe2c9a6, 0xeceae4].map(rgb);
-const GENTENG = [0x8f4e33, 0x9a5a3c, 0x84452d, 0xa1684a, 0x7a4431, 0x8d563f, 0x6c4234, 0xa87356, 0x80503b, 0x614439].map(rgb);
-const SENG = [0x8d9498, 0xa7adae, 0x5f7f86, 0x7c4a3a, 0x6f8a72, 0x9aa3a6].map(rgb), DAK = [0xb9b5ab, 0xa9a59b, 0xc7c3b8, 0x9d9a92].map(rgb);
+// Rendered walls after some rainy seasons: cream, grey-white, mint, ochre, a few brick and blue ones
+const DINDING = [0xd9cfb8, 0xcfc1a3, 0xdcd8cc, 0xbfc7bf, 0xcdb48f, 0xb7c4c1, 0xd6c49e, 0xc4b6a8, 0xaebb9f, 0xd4cab4, 0xbf9f74, 0xcac8c1, 0xa5b3bd, 0xb98a6c, 0xe2dccb, 0xc9b9a0].map(rgb);
+const KANTOR = [0xc3beb2, 0xa8aaa8, 0xcdc6b6, 0x8f979c, 0xb8a68c, 0xd3cfc4, 0x9d9184, 0xaeb5b8].map(rgb);
+const KANOPI = [0x7b2b26, 0x2c5b46, 0x2d4a72, 0x8f9698, 0x6d6f70, 0xa06a2c, 0xb9b4a6, 0x4c5356].map(rgb), PAPAN = [0x9d1f1c, 0x1c4d8e, 0xc18a1d, 0x1f6b3c, 0xd8d3c6, 0x2b2b2e, 0xb4551f].map(rgb);
+const GENTENG = [0x7d4a38, 0x86543f, 0x6f3f30, 0x93634c, 0x5f3d33, 0x7a5344, 0x54403a, 0x9b735f, 0x6b4a3e, 0x4e3c35, 0x8a4636, 0x5c5550, 0x74625a, 0x81513d].map(rgb);
+const SENG = [0x7c8387, 0x92989a, 0x4f6b72, 0x6b4338, 0x5c7560, 0x858d90, 0x6e6259].map(rgb), DAK = [0x8f8b82, 0x7f7c75, 0x9c978b, 0x6f6e6a, 0x86806f, 0x77756f].map(rgb);
 const USAHA = /shop|retail|commercial|mall|department|convenience|supermarket|restaurant|cafe|food|bank|office|marketplace|pharmacy|laundry|copyshop|guest_house/, BESAR = /university|college|hospital|government|hotel|office|apartments|dormitory|school|library|research|laborator/;
 
-/** One footprint. `ramai`: it faces a main street. Returns the box used for picking. */
-export function bangunan(J, D, rec, rings, seed, ramai) {
+/** One footprint. `ramai`: it faces a main street; `jalan(x, z)`: that spot lies beside one. Returns the box used for picking. */
+export function bangunan(J, D, rec, rings, seed, ramai, jalan = () => false) {
   rings = arah(rings); const r = rings[0]; if (r.length < 3) return null;
   const A = Math.abs(luas(r)), o = kotak(r); if (!o || A < 5) return null;
   const s = seed & 255, k1 = acak(seed), k2 = acak(seed + 77), k3 = acak(seed + 991), k4 = acak(seed + 4021), t = rec.t || '', toko = USAHA.test(t) || (ramai && k3 < 0.75), besar = BESAR.test(t);
   let h = rec.h; if (rec.hs === 0 || !rec.lv) h = A < 260 && !besar ? (k2 < 0.7 ? 3.3 + k1 * 0.7 : 6.2 + k1 * 0.8) : h; if (toko && h < 6 && k4 < 0.55) h = 6.8 + k1; h = Math.max(2.6, h);
   const kind = h > 13 || (besar && h > 9) ? JENIS.kantor : toko ? JENIS.ruko : JENIS.rumah;
-  const wall = goyang(DINDING[Math.floor(k1 * DINDING.length)], 0.9 + k2 * 0.14), rect = A / Math.max(1, o.s) > 0.78 && rings.length === 1;
+  const W0 = kind === JENIS.kantor ? KANTOR : DINDING, wall = goyang(W0[Math.floor(k1 * W0.length)], 0.86 + k2 * 0.18), rect = A / Math.max(1, o.s) > 0.78 && rings.length === 1;
   const low = h < 13.5 && o.W < 15 && rec.rf !== 0 && !(kind === JENIS.ruko && k4 > 0.62), top = h * 2;
   J.room(rings.reduce((n, q) => n + q.length * 8 + 12, 40));
   const walls = (ring, y0, y1, c, kd, ao0 = 130, H = top) => { let u = 0, a = J.vert(ring[0][0], y0, ring[0][1], c, kd, { u, ao: ao0, h: H, seed: s }), b = J.vert(ring[0][0], y1, ring[0][1], c, kd, { u, h: H, seed: s }); for (let i = 1; i <= ring.length; i++) { const p = ring[i - 1], q = ring[i % ring.length]; u += Math.hypot(q[0] - p[0], q[1] - p[1]); const d = J.vert(q[0], y0, q[1], c, kd, { u, ao: ao0, h: H, seed: s }), e = J.vert(q[0], y1, q[1], c, kd, { u, h: H, seed: s }); J.quad(a, d, e, b); a = d; b = e; } };
@@ -76,6 +79,20 @@ export function bangunan(J, D, rec, rings, seed, ramai) {
     if (Math.abs(luas(inn)) < A * 1.02 && r.length < 60) { a = r.map((p, i) => [J.vert(p[0], h, p[1], wall, JENIS.polos, { seed: s }), J.vert(inn[i][0], h, inn[i][1], wall, JENIS.polos, { seed: s }), J.vert(inn[i][0], y, inn[i][1], wall, JENIS.polos, { ao: 170, seed: s })]); for (let i = 0; i < r.length; i++) { const p = a[i], q = a[(i + 1) % r.length]; J.quad(p[0], q[0], q[1], p[1]); J.quad(p[1], q[1], q[2], p[2]); } }
     cap(a ? [inn, ...rings.slice(1)] : rings, a ? y : h, c, JENIS.dak);
     if (A > 60) { D.room(60); const n = Math.min(7, 1 + Math.floor(A / 160)); for (let i = 0; i < n; i++) { const a1 = (acak(seed + i * 13) - 0.5) * o.L * 1.3, b1 = (acak(seed + i * 29) - 0.5) * o.W * 1.3, x = o.x + o.ux * a1 - o.uz * b1, z = o.z + o.uz * a1 + o.ux * b1; if (dalam(x, z, inn)) balok(D, x, y, z, 0.5 + acak(seed + i) * 0.9, 0.7 + acak(seed + i * 3) * 0.7, 0.45 + acak(seed + i * 5) * 0.5, o.ux, o.uz, i % 3 ? [205, 207, 204] : [120, 124, 126]); } }
+  }
+  // Street fronts: awnings over the shop doors, blade signs, and air conditioners under the windows
+  if (kind !== JENIS.rumah || k3 < 0.3) for (let i = 0; i < r.length; i++) {
+    const p = r[i], q = r[(i + 1) % r.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 2.6 || l > 90) continue; const ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l, nx = -uz, nz = ux, mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2, depan = jalan(mx + nx * 2, mz + nz * 2), kk = seed + i * 97;
+    if (depan && kind === JENIS.ruko && h > 3) for (let u = 0.2, n = 0; u < l - 2 && n < 14; n++) { const w = Math.min(l - u - 0.1, 3 + acak(kk + n * 7) * 2.4), a = u, b = u + w - 0.12; u += w; if (acak(kk + n * 13) < 0.3) continue; D.room(40); const y = 2.95 + acak(kk + n) * 0.25, d = 1.1 + acak(kk + n * 3) * 0.6, c = KANOPI[Math.floor(acak(kk + n * 17) * KANOPI.length)], V = (t, o, yy) => D.vert(p[0] + ux * t + nx * o, yy, p[1] + uz * t + nz * o, c, JENIS.polos), v = [V(a, 0, y), V(b, 0, y), V(b, d, y - 0.34), V(a, d, y - 0.34), V(b, d, y - 0.5), V(a, d, y - 0.5)]; D.quad(v[0], v[1], v[2], v[3]); D.quad(v[3], v[2], v[4], v[5]);
+      if (h > 6 && acak(kk + n * 23) < 0.3) { const t = a + 0.3, c2 = PAPAN[Math.floor(acak(kk + n * 29) * PAPAN.length)]; balok(D, p[0] + ux * t + nx * 0.62, 3.7, p[1] + uz * t + nz * 0.62, 0.07, 1 + acak(kk + n * 31) * 1.1, 0.5, ux, uz, c2); } }
+    if (h > 5.5 && l > 4 && !(kind === JENIS.kantor && s % 5 % 2 === 1)) for (let n = 0; n < Math.min(4, 1 + Math.floor(l * h / 240)); n++) { if (acak(kk + n * 41) < (depan ? 0.7 : 0.5)) continue; const lt = Math.max(1, Math.round(h / 3.4)), t = 0.9 + acak(kk + n * 43) * (l - 1.8), y = (1 + Math.floor(acak(kk + n * 47) * (lt - 1))) * h / lt + 0.3; if (y > h - 1.2) continue; balok(D, p[0] + ux * t + nx * 0.2, y, p[1] + uz * t + nz * 0.2, 0.4, 0.55, 0.17, ux, uz, [196, 198, 195]); balok(D, p[0] + ux * t + nx * 0.385, y + 0.07, p[1] + uz * t + nz * 0.385, 0.2, 0.4, 0.012, ux, uz, [74, 78, 80]); }
+  }
+  // Flat roofs carry a stair house, water tanks and, on bigger buildings, a plant room
+  if (!low && A > 55 && h > 5.5) {
+    const di = (a, b, w) => { const x = o.x + o.ux * a - o.uz * b, z = o.z + o.uz * a + o.ux * b; return [[w, w], [w, -w], [-w, w], [-w, -w]].every(([s1, s2]) => dalam(x + o.ux * s1 - o.uz * s2, z + o.uz * s1 + o.ux * s2, r)) ? [x, z] : null; }, y = h - 0.9, sb = goyang(wall, 0.94); let q = di((k3 < 0.5 ? -1 : 1) * o.L * 0.62, (k4 < 0.5 ? -1 : 1) * o.W * 0.45, 1.5);
+    if (q && k2 < 0.8) { balok(D, q[0], y, q[1], 1.5, 3.3, 1.35, o.ux, o.uz, sb, JENIS.polos); balok(D, q[0], y + 3.3, q[1], 1.75, 0.14, 1.6, o.ux, o.uz, [168, 164, 154]); }
+    if (A > 500 && (q = di(o.L * 0.1, 0, 3))) { balok(D, q[0], y, q[1], Math.min(6, o.L * 0.3), 2.6, Math.min(3, o.W * 0.4), o.ux, o.uz, sb); for (let i = 0; i < 4; i++) if ((q = di(-o.L * 0.5 + i * 2.6, o.W * 0.5, 1))) { balok(D, q[0], y, q[1], 0.95, 1.15, 0.8, o.ux, o.uz, [188, 190, 187]); balok(D, q[0], y + 1.15, q[1], 0.5, 0.06, 0.5, o.ux, o.uz, [60, 64, 66]); } }
+    for (let i = 0; i < 1 + (A > 200) + (A > 700); i++) if ((q = di((acak(seed + i * 59) - 0.5) * o.L * 1.5, (acak(seed + i * 61) - 0.5) * o.W * 1.4, 0.8))) { D.room(120); balok(D, q[0], y, q[1], 0.75, 1.3, 0.75, o.ux, o.uz, [140, 136, 128]); tabung(D, q[0], y + 1.3, q[1], 0.62, 1.35, [[198, 106, 44], [58, 98, 150], [176, 180, 180]][Math.floor(acak(seed + i * 67) * 3)]); }
   }
   // Water tank on a stand, the orange or blue "toren" behind many Indonesian houses
   if (A > 45 && A < 420 && k4 < 0.09) { D.room(90); const x = o.x + o.ux * (o.L + 0.9), z = o.z + o.uz * (o.L + 0.9), y = h + 0.6; balok(D, x, 0, z, 0.2, y, 0.2, o.ux, o.uz, [122, 116, 108]); balok(D, x, y - 0.12, z, 0.7, 0.12, 0.7, o.ux, o.uz, [122, 116, 108]); tabung(D, x, y, z, 0.6, 1.3, k2 < 0.7 ? [198, 106, 44] : [58, 98, 150]); }

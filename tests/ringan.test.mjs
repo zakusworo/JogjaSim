@@ -8,6 +8,8 @@ import { Lalin, ramai } from '../ringan/src/lalin.js';
 import { buka } from '../ringan/src/muat.js';
 import { kontras } from '../ringan/src/unsur.js';
 import { JENIS, pack } from '../ringan/bake/jala.mjs';
+import { ruteBus } from '../ringan/bake/rute-bus.mjs';
+import { aturan } from '../ringan/bake/searah.mjs';
 import { haluskanPasir } from '../ringan/bake/tengara.mjs';
 import { YOGYA_MAPS } from '../src/data/yogya-maps.js';
 
@@ -57,6 +59,28 @@ test('street traffic keeps flowing, stops at red and at closed crossings, and ke
     }
   }
   assert.equal(langgar, 0, 'nobody passes a red light'); assert.equal(masuk, 0, 'nobody enters a closed crossing'); assert.ok(kiri / lurus > 0.99, `on the left: ${kiri}/${lurus}`); const kmh = v / n * 3.6; assert.ok(kmh > 12, `mean speed ${kmh.toFixed(1)} km/h`); assert.ok(L.A.length > 100); assert.ok(ramai(3) < ramai(7));
+});
+
+test('a bus line follows one-way streets even when the map lists its streets and stops out of order', () => {
+  // A one-way block, driven clockwise from above, with a two-way arm to the terminal in the west
+  const m = [110.37, -7.79], N = { 1: [0, 0], 2: [600, 0], 3: [600, 500], 4: [0, 500], 5: [-700, 0] }, el = Object.entries(N).map(([id, [x, z]]) => ({ type: 'node', id: +id, lon: m[0] + x / 110290, lat: m[1] - z / 110594 }));
+  const jalan = (id, nodes, oneway) => el.push({ type: 'way', id, nodes, tags: { highway: 'primary', name: `J${id}`, ...(oneway ? { oneway } : {}) } }); jalan(11, [1, 2], 'yes'); jalan(12, [3, 2], '-1'); jalan(13, [3, 4], 'yes'); jalan(14, [4, 1], 'yes'); jalan(15, [1, 5]);
+  const H = [['Timur', 607, 250], ['Terminal', -690, -7], ['Selatan', 300, 507], ['Utara', 300, -7]].map(([name, x, z], i) => { el.push({ type: 'node', id: 100 + i, lon: m[0] + x / 110290, lat: m[1] - z / 110594, tags: { name } }); return { type: 'node', ref: 100 + i, role: 'platform' }; });
+  el.push({ type: 'relation', id: 9, tags: { type: 'route', route: 'bus', ref: '9', from: 'Terminal' }, members: [...[14, 12, 15, 11, 13].map(ref => ({ type: 'way', ref, role: '' })), ...H] });
+  const [r] = ruteBus({ elements: el }), P = r.titik.map(([a, b]) => [(a - m[0]) * 110290, -(b - m[1]) * 110594]); assert.equal(r.periksa.putus, 0); assert.equal(r.periksa.lawan, 0); assert.deepEqual(P.at(0).map(Math.round), P.at(-1).map(Math.round), 'the trip closes');
+  for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]]; if (a[0] < -1 || b[0] < -1) continue; const dx = b[0] - a[0], dz = b[1] - a[1], tengah = [(a[0] + b[0]) / 2 - 300, (a[1] + b[1]) / 2 - 250]; assert.ok(tengah[0] * dz - tengah[1] * dx > 0, 'never against the block'); }
+  const urut = r.henti.map(h => h[1]), i = urut.indexOf('Utara'); assert.deepEqual([...urut.slice(i), ...urut.slice(0, i)], ['Utara', 'Timur', 'Selatan', 'Terminal']); assert.throws(() => ruteBus({ elements: el.map(e => (e.type === 'way' ? { ...e, tags: undefined } : e)) }), /directions are unknown/);
+});
+
+test('direction rules of a street are read from its map tags', () => {
+  assert.equal(aturan({ highway: 'residential', oneway: 'yes' }), null, 'a plain one-way street needs no extra rule'); assert.deepEqual(aturan({ 'oneway:motorcar': 'yes' }), { a: 1, m: 1 }); assert.deepEqual(aturan({ oneway: 'yes', 'oneway:conditional': 'no @ (18.00-21.00)' }), { a: 1, off: [[18, 21]] });
+  assert.deepEqual(aturan({ 'oneway:motorcar': 'yes @ (06:00-07:30,14:00-16:00)' }), { a: 1, m: 1, on: [[6, 7.5], [14, 16]] }); assert.deepEqual(aturan({ oneway: 'yes', 'motor_vehicle:conditional': 'no @ (17:00-22:00)' }), { tutup: [[17, 22]] }); assert.deepEqual(aturan({ junction: 'roundabout' }), { a: 1 });
+});
+
+test('traffic keeps the hour of a one-way rule and of a street without motor vehicles', () => {
+  const lurus = at => new Lalin({ simpul: [0, 0, 0, 2000, 0, 0], ruas: [[0, 1, 6, 50, 1, 0, 1, [], 0, at]], jalan: ['', 'Jalan Malioboro'] }), uji = (L, jam) => { L.aturJam(jam); const e = L.E[0]; return ['mobil', 'motor', 'becak'].map(j => [0, 1].map(d => +L.boleh(e, j, d)).join('')).join(' '); };
+  const M = lurus({ a: 1, m: 1 }); assert.equal(uji(M, 9), '10 11 11', 'cars one way, motorcycles both'); const D = lurus({ a: 1, on: [[21, 18]] }); assert.equal(uji(D, 23), '10 10 11'); assert.equal(uji(D, 3), '10 10 11'); assert.equal(uji(D, 19), '11 11 11');
+  const T = lurus({ tutup: [[17, 22]] }); assert.equal(uji(T, 16.9), '11 11 11'); assert.equal(uji(T, 17), '00 00 11'); assert.ok(T.malamBebas); assert.equal(uji(T, 22), '11 11 11'); assert.ok(!T.malamBebas);
 });
 
 test('a packed file opens to the same bytes', () => {
@@ -145,4 +169,14 @@ test('the text on a line code is readable on every line colour', () => {
   const L = h => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, n = parseInt(h.slice(1), 16); return 0.2126 * f(n >> 16) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255); };
   const { rute } = JSON.parse(fs.readFileSync(new URL('../ringan/data/rute-osm.json', import.meta.url))), warna = new Set(rute.map(r => r.warna).filter(c => /^#[0-9a-f]{6}$/i.test(c || '')));
   assert.ok(warna.size > 8); for (const c of warna) { const a = L(c), b = L(kontras(c)); assert.ok((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5, c); }
+});
+
+test('no bus line on the baked city map drives against a one-way street', { skip: !fs.existsSync(new URL('kota/peta.json.gz', PETA)) }, () => {
+  const k = JSON.parse(baca('kota', 'peta.json.gz')), N = k.simpul, q = 0.5, petak = new Map(), kunci = (x, z) => Math.floor(x / 40) * 65536 + Math.floor(z / 40), lawan = {};
+  for (const [a, b, , , , o, n, p] of k.ruas) { const P = [N[a * 3], N[a * 3 + 1], ...p, N[b * 3], N[b * 3 + 1]].map(v => v * q); for (let i = 2; i < P.length; i += 2) { const s = [P[i - 2], P[i - 1], P[i], P[i + 1], o, k.jalan[n]], L = Math.hypot(s[2] - s[0], s[3] - s[1]) || 1; for (let t = 0; t <= L; t += 20) { const c = kunci(s[0] + (s[2] - s[0]) * t / L, s[1] + (s[3] - s[1]) * t / L); (petak.get(c) || petak.set(c, new Set()).get(c)).add(s); } } }
+  for (const r of k.rute.filter(r => r.jenis === 'bus')) for (let i = 2; i < r.p.length; i += 2) {
+    const [ax, az, bx, bz] = r.p.slice(i - 2, i + 2), L = Math.hypot(bx - ax, bz - az); if (L < 1) continue; const ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (let t = 4; t < L; t += 8) { const x = ax + ux * t, z = az + uz * t; let m = null; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const s of petak.get(kunci(x + a * 40, z + b * 40)) || []) { const dx = s[2] - s[0], dz = s[3] - s[1], l = Math.hypot(dx, dz) || 1, f = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / l / l)), d = Math.hypot(s[0] + dx * f - x, s[1] + dz * f - z), c = (dx * ux + dz * uz) / l; if (d < 6 && Math.abs(c) > 0.8 && (!m || d < m.d - 0.3 || (Math.abs(d - m.d) <= 0.3 && c > m.c))) m = { d, c, s }; } if (m && m.s[4] && m.c < 0) { const w = `${r.ref} on ${m.s[5] || 'an unnamed street'}`; lawan[w] = (lawan[w] || 0) + 8; } }
+  }
+  assert.deepEqual(Object.entries(lawan).filter(([, m]) => m > 40), []); assert.ok(k.rute.filter(r => r.jenis === 'bus').every(r => r.putar), 'every line is a round trip');
 });
