@@ -21,7 +21,7 @@ APA, KELUAR = A[0], A[1]
 UK = int(next((a[1:] for a in A if a.startswith('u') and a[1:].isdigit()), 2048))
 FOTO = next((a[5:] for a in A if a.startswith('foto=')), None)
 P.siap()
-rng = np.random.default_rng({'piring': 5, 'induk': 8, 'tripod': 3, 'meteor': 6}[APA])
+rng = np.random.default_rng({'piring': 5, 'induk': 8, 'tripod': 3, 'meteor': 6}.get(APA, 1))
 
 
 # a shell built from quads whose corners carry panel coordinates, a paint number and a glow number
@@ -656,5 +656,6 @@ def meteor():
         P.potret_semua(FOTO, 'meteor', [low], {'1': ([1.6, 1.2, 2.6], [0, 0, 0], 50)}, ukuran=(640, 560), contoh=24, tanah=False)
 
 
-{'piring': lambda: kapal(False), 'induk': lambda: kapal(True), 'tripod': tripod, 'meteor': meteor}[APA]()
-catat('done')
+if __name__ == '__main__':  # robot.py borrows the tools above
+    {'piring': lambda: kapal(False), 'induk': lambda: kapal(True), 'tripod': tripod, 'meteor': meteor}[APA]()
+    catat('done')

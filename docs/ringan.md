@@ -41,6 +41,8 @@ The monsters, tripods, saucers, the mothership and the meteor rock are modelled 
 | `induk.glb`, `piring.glb` | `mesin.py induk`, `mesin.py piring` | Mothership and scouts; the file holds one slice, repeated around the axis |
 | `meteor.glb` | `mesin.py meteor` | All three meteors |
 
+| `robot.glb` | `robot.py` | Jagabaya, the giant robot: 25 motions, and a keris as a mesh of its own |
+
 A whirlwind or tornado has no mesh to look at. Its funnel is a volume of dust that the shader walks through, with sunlight falling off inside it.
 
 Blender 4.5 makes the files again. Only this is needed after a change to a script:
@@ -50,9 +52,24 @@ node ringan/blender/tulang-kaiju.mjs tulang.json
 blender -b --python ringan/blender/kaiju.py -- tulang.json ringan/public/model/kaiju.glb v0.0026 u2048
 blender -b --python ringan/blender/kaiju.py -- tulang.json ringan/public/model/titan.glb titan v0.0026 u2048
 blender -b --python ringan/blender/mesin.py -- tripod ringan/public/model/tripod.glb u2048
+blender -b --python ringan/blender/robot.py -- robot ringan/public/model/robot.glb u2048 gerak
 ```
 
 `u2048` is the texture size (1024 for `piring` and `meteor`). Add `foto=FOLDER` for preview pictures.
+
+## The robot battle
+
+Jagabaya is a giant robot in the manner of tokusatsu series. Its shape, name and music were made for JogjaSim and copy no existing robot or tune. It fights one of six attackers, chosen on the Disasters page or already walking through the city. It is built as tall as the opponent asks for, from 62 m against the saucers to 386 m against the 450 m tripod.
+
+`ringan/src/laga.js` is the director. A battle is one generator that yields once a frame: the attacker shows itself, five machines join in the sky, four or five exchanges follow, the robot draws its keris, and one of 17 endings closes the story. Seven endings let the robot win, seven let the enemy win and three are a draw. `ringan/src/akhir.js` lists them with the opponents that can play them. Endings not seen yet come first, and the same one never comes twice in a row. The browser remembers which ones were seen, and those can be played again.
+
+The camera is directed too. Dragging the map or following a vehicle takes it back; the camera button returns it. A shot is framed in the room below the board, stands on the sunny side of a face and stays above the roofs. With reduced motion set in the system there are no cuts.
+
+The theme, the closing music and the blows are rendered by `ringan/bake/musik.mjs` into `ringan/public/audio/laga/`. They have a switch of their own on the board, so they play while the city sound is off. The mix was checked by measurement, not by ear.
+
+A battle can be opened by address: `?bencana=robot&lawan=titan&hasil=kalah`, or `&akhir=kepala` for one ending. Blows, falls and explosions damage the city like any other attack.
+
+To add an ending: a line in `AKHIR`, a method `a_name` in `Laga`, and the words `a-name` in both languages. `tests/ringan.test.mjs` checks that all three are there, and `node ringan/uji/halaman.mjs akhir` plays every ending to its last frame.
 
 ## Miniature lens
 
@@ -87,8 +104,11 @@ Loops are fetched when first heard and dropped after 30 s of silence, because on
 | `ringan/src/label.js`, `peta-kecil.js`, `periksa.js` | Names on the map, overview map, inspector |
 | `ringan/src/jadwal.js` | Kinds of day, Javanese calendar, simulated weather and wind |
 | `ringan/src/bencana.js`, `rusak.js`, `zarah.js`, `tripod.js`, `gunung.js` | Disasters, damage store, smoke and fire, tripods, Merapi and Merbabu |
+| `ringan/src/laga.js`, `akhir.js`, `petarung.js` | Robot battle: director and camera; opponents and endings; what each fighter can do |
+| `ringan/src/papan-laga.js`, `suara-laga.js` | Board over the map during a battle; its music and blows |
 | `ringan/src/udara.js`, `hujan.js` | Aircraft, birds, wind and lightning; rain |
 | `ringan/src/suara.js`, `tempat-suara.js` | Sound mixer; what is heard at each place, by hour and day |
+| `ringan/bake/bunyi.mjs`, `musik.mjs` | Shared synthesis tools; the music and blows of the robot battle |
 | `ringan/bake/suara.mjs` | Renders the synthesised loops into `ringan/public/audio/jogja/` (needs ffmpeg; run it only after a change) |
 | `ringan/src/bahasa.js` | All words, in English and Indonesian |
 
@@ -145,5 +165,5 @@ node ringan/bake/searah.mjs                            # reads the raw map tiles
 ```bash
 node --test tests/ringan.test.mjs   # timetable, traffic, file format, words, baked maps
 node ringan/uji/halaman.mjs         # clicks every control in Chrome; needs a served build
-node ringan/uji/halaman.mjs URL bencana   # one part only: ringkas, angkutan, tempat, bencana, tampilan, lensa, telepon, ukuran
+node ringan/uji/halaman.mjs URL bencana   # one part only: ringkas, angkutan, tempat, bencana, jenis, tampilan, lensa, suara, laga, akhir, telepon, ukuran
 ```

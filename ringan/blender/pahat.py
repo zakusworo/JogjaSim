@@ -403,14 +403,14 @@ def paket(nama, h, tajam=1.35, nyala=(1.0, 0.24, 0.03)):
     orm = np.ones_like(t)
     orm[:, :, 0], orm[:, :, 1], orm[:, :, 2] = np.clip(ao[:, :, 0] ** tajam, 0, 1), t[:, :, 0], t[:, :, 1]
     e = np.ones_like(t)
-    e[:, :, :3] = t[:, :, 2:3] * np.array(nyala)
+    e[:, :, :3] = nyala(t[:, :, 2:3]) if callable(nyala) else t[:, :, 2:3] * np.array(nyala)
     h['normal'].pack()
     return bahan(nama, gambar(f'{nama}_warna', c, 'sRGB'), h['normal'], gambar(f'{nama}_orm', orm), gambar(f'{nama}_nyala', e, 'sRGB') if t[:, :, 2].max() > 0.02 else None)
 
 
-def simpan(berkas, O, mutu=86, tangen=False):
+def simpan(berkas, O, mutu=86, tangen=False, **k):
     pilih(*O)
-    bpy.ops.export_scene.gltf(filepath=berkas, export_format='GLB', use_selection=True, export_apply=False, export_yup=True, export_image_format='WEBP', export_image_quality=mutu, export_animations=False, export_tangents=tangen, export_extras=True, export_influence_nb=4)
+    bpy.ops.export_scene.gltf(filepath=berkas, export_format='GLB', use_selection=True, export_apply=False, export_yup=True, export_image_format='WEBP', export_image_quality=mutu, export_tangents=tangen, export_extras=True, export_influence_nb=4, **{'export_animations': False} | k)
     catat('saved', berkas, f'{os.path.getsize(berkas) / 1e6:.2f} MB')
 
 

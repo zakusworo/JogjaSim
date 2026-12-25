@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import zlib from 'node:zlib';
+import { AKHIR, cocok, HASIL, LAWAN, pilihAkhir } from '../ringan/src/akhir.js';
 import { berikutnya, berjalan, jamTeks, kedatangan, Lintasan, posisi, susunLayanan } from '../ringan/src/angkutan.js';
 import { Lalin, ramai } from '../ringan/src/lalin.js';
 import { buka } from '../ringan/src/muat.js';
 import { berkasSuara } from '../ringan/src/suara.js';
 import { TEMPAT_SUARA, deruJalan, isiTempat, racik, waktuSalat } from '../ringan/src/tempat-suara.js';
 import { kontras } from '../ringan/src/unsur.js';
+import { MULAI_TEMA, NAMA_LAGA } from '../ringan/bake/musik.mjs';
 import { JENIS, pack } from '../ringan/bake/jala.mjs';
 import { ruteBus } from '../ringan/bake/rute-bus.mjs';
 import { aturan } from '../ringan/bake/searah.mjs';
@@ -168,7 +170,7 @@ const terbalik = (m, p) => {
 };
 
 test('no piece of an attacker is turned inside out', () => { // such pieces are baked black
-  for (const id of ['kaiju', 'titan', 'tripod', 'meteor']) { const m = glb(id); for (const { name, primitives: [p] } of m.j.meshes) { const [salah, semua] = terbalik(m, p); assert.ok(salah <= semua * 0.02, `${id} ${name}: ${salah} of ${semua} pieces`); } }
+  for (const id of ['kaiju', 'titan', 'tripod', 'meteor', 'robot']) { const m = glb(id); for (const { name, primitives: [p] } of m.j.meshes) { const [salah, semua] = terbalik(m, p); assert.ok(salah <= semua * 0.02, `${id} ${name}: ${salah} of ${semua} pieces`); } }
 });
 
 test('the text on a line code is readable on every line colour', () => {
@@ -214,4 +216,24 @@ test('gamelan, market and bedug keep their hours', () => {
   assert.ok(isiTempat(P, 20, 2)['gamelan-ramayana']); assert.ok(!isiTempat(P, 20, 5)['gamelan-ramayana']); assert.ok(!isiTempat(P, 12, 2)['gamelan-ramayana']); assert.ok(isiTempat(TEMPAT_SUARA.kalasan['Candi Sambisari'], 2, 1).sawah); assert.ok(!isiTempat(TEMPAT_SUARA.kalasan['Candi Sambisari'], 12, 1).sawah);
   // Published table for Kota Yogyakarta, 25 December 2026: 03:58 11:42 15:08 17:59 19:15
   waktuSalat(Date.UTC(2026, 11, 25, 5)).forEach((t, i) => assert.ok(Math.abs(t - [3 + 58 / 60, 11.7, 15 + 8 / 60, 17 + 59 / 60, 19.25][i]) < 0.06, `${i}: ${t}`)); assert.deepEqual(Object.entries(K).filter(q => q[1].bedug).map(q => q[0]), ['Kotagede']);
+});
+
+const sumber = f => fs.readFileSync(new URL(`../ringan/src/${f}.js`, import.meta.url), 'utf8');
+
+test('every opponent of the robot can win, lose and draw in several ways', () => {
+  assert.ok(Object.keys(AKHIR).length >= 15); for (const l of Object.keys(LAWAN)) for (const h of HASIL.slice(1)) { const L = Object.keys(AKHIR).filter(k => AKHIR[k].h === h && cocok(k, l)); assert.ok(L.length >= 3, `${l} ${h}: ${L}`); }
+  for (const { h, l = [] } of Object.values(AKHIR)) { assert.ok(HASIL.includes(h)); for (const j of l) assert.ok(Object.values(LAWAN).some(q => q.jenis === j), j); }
+});
+
+test('an ending fits the opponent and the chosen result, and new endings come first', () => {
+  for (const l of Object.keys(LAWAN)) for (const h of HASIL) { const sudah = [], n = Object.keys(AKHIR).filter(k => (h === 'acak' || AKHIR[k].h === h) && cocok(k, l)).length; let r = 1; const acak = () => (r = r * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 60; i++) { const k = pilihAkhir(l, h, sudah, acak); assert.ok(cocok(k, l), `${l} ${k}`); if (h !== 'acak') { assert.equal(AKHIR[k].h, h); if (i < n) assert.ok(!sudah.includes(k), `${k} came again before all ${n} were seen`); } assert.notEqual(k, sudah.at(-1)); sudah.splice(0, sudah.length, ...sudah.filter(q => q !== k), k); } if (h === 'acak') assert.equal(new Set(sudah).size, n); }
+});
+
+test('the battle has its words, its scenes and its sounds', async () => {
+  const { KATA } = await import('../ringan/src/bahasa.js'), laga = sumber('laga'); for (const b of ['en', 'id']) for (const k of [...Object.keys(AKHIR).map(k => `a-${k}`), ...HASIL.map(k => `p-${k}`), ...HASIL.slice(1).map(k => `h-${k}`), ...['datang', 'gabung', 'laga', 'keris', 'puncak'].map(k => `l-${k}`)]) assert.ok(KATA[b][k], `${b} ${k}`); for (const k of Object.keys(AKHIR)) assert.ok(laga.includes(`*a_${k}(`), k);
+  const ada = fs.readdirSync(new URL('../ringan/public/audio/laga/', import.meta.url)).map(f => f.replace('.mp3', '')).sort(); assert.deepEqual(ada, [...NAMA_LAGA].sort()); for (const m of laga.matchAll(/bunyi\.(?:efek|dengung)\('(\w+)'/g)) assert.ok(ada.includes(m[1]), m[1]); assert.ok(sumber('suara-laga').includes('AWAL = 20 / 3')); assert.ok(Math.abs(MULAI_TEMA - 20 / 3) < 1e-9);
+});
+
+test('the robot has every motion and joint the battle asks for', () => {
+  const m = glb('robot'), gerak = m.j.animations.map(a => a.name), ada = m.j.nodes.map(n => n.name), kode = sumber('laga') + sumber('petarung'); assert.ok(m.besar < 5e6, `${m.besar} bytes`); let n = 0; for (const q of kode.matchAll(/\bR\.main\(([^,)]+)/g)) for (const [, k] of q[1].matchAll(/'(\w+)'/g)) { n++; assert.ok(gerak.includes(k), k); } assert.ok(n > 30, `${n} motions found`); for (const k of ['Jagabaya', 'Keris', 'keris', 'kepala', 'bahuKa', 'bahuKi', 'pahaKa', 'pahaKi', 'tanganKa', 'tanganKi']) assert.ok(ada.includes(k), k);
 });

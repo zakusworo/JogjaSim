@@ -4,14 +4,15 @@ import { U, bahanAktor, bahanPusaran, jariPusaran } from './bahan.js';
 import { rangkaKaiju } from './kulit.js';
 
 /** Actors modelled in Blender (ringan/blender/). Each file is fetched when its disaster is first started, then kept. */
-const FILE = { kaiju: 'kaiju', kaijuTitan: 'titan', scouts: 'piring', mothership: 'induk', colossus: 'tripod', titan: 'tripod', incursion: 'tripod', meteor: 'meteor', meteorBesar: 'meteor' }, janji = new Map();
+const FILE = { kaiju: 'kaiju', kaijuTitan: 'titan', scouts: 'piring', mothership: 'induk', colossus: 'tripod', titan: 'tripod', incursion: 'tripod', meteor: 'meteor', meteorBesar: 'meteor', robot: 'robot' }, janji = new Map();
 
 export function muatModel(id) {
-  const f = FILE[id]; if (!f) return Promise.resolve(null); if (!janji.has(f)) janji.set(f, import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().loadAsync(`./model/${f}.glb`)).then(g => siapkan(g.scene)).catch(e => { janji.delete(f); console.error(`model ${f}: ${e.message}`); return null; })); // without its model the plain actor still walks
+  const f = FILE[id]; if (!f) return Promise.resolve(null); if (!janji.has(f)) janji.set(f, import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new GLTFLoader().loadAsync(`./model/${f}.glb`)).then(g => siapkan(g.scene, g.animations)).catch(e => { janji.delete(f); console.error(`model ${f}: ${e.message}`); return null; })); // without its model the plain actor still walks
   return janji.get(f);
 }
-function siapkan(akar) {
-  const M = {}; akar.updateMatrixWorld(true); akar.traverse(o => { if (!o.isMesh) return; const g = o.geometry; for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap']) { const t = o.material[k]; if (t) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; } } if (!g.attributes.tangent) g.computeTangents(); M[o.name] = { g, m: o.material, tulang: o.skeleton?.bones.map(b => b.name), data: { ...o.parent?.userData, ...o.userData } }; });
+function siapkan(akar, klip) {
+  const M = {}; if (klip.length) Object.defineProperty(M, '$', { value: { adegan: akar, klip } }); // rigged in Blender: the whole scene is used, not only its meshes
+  akar.updateMatrixWorld(true); akar.traverse(o => { if (!o.isMesh) return; const g = o.geometry; for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap']) { const t = o.material[k]; if (t) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; } } if (!g.attributes.tangent) g.computeTangents(); M[o.name] = { g, m: o.material, tulang: o.skeleton?.bones.map(b => b.name), data: { ...o.parent?.userData, ...o.userData } }; });
   return M;
 }
 const jala = (g, m, order = 7) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; return o; };

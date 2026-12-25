@@ -16,9 +16,15 @@ export class Suara {
   /** Finds the places of the table on this map, by name or by a point. */
   cari(P) { const o = [], T = TEMPAT_SUARA[P.map] || {}; for (const [n, q] of Object.entries(T)) { const a = P.tempat.find(t => t[0] === n), b = a ? null : P.bangunan.find(t => t[0] === n), c = a || b ? null : P.area.find(t => t[0] === n), [x, z] = a ? [a[1], a[2]] : b || c ? [(b || c)[2], (b || c)[3]] : []; if (x === undefined) console.warn(`no place for the sound of ${n}`); else o.push({ ...q, n, x, z }); } return o; }
   async nyala(v) {
-    this.on = v; if (!v) { this.dengar = []; this.utama?.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => { if (!this.on) this.c?.suspend(); }, 700); return; }
-    if (!this.c) { const c = this.c = new AudioContext(); this.utama = c.createGain(); this.utama.gain.value = 0; const k = c.createDynamicsCompressor(); this.utama.connect(k).connect(c.destination); this.alam = c.createGain(); this.alam.gain.value = 1.9; this.alam.connect(this.utama); const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.06; d[i] = b * 3; } this.desau = n; this.jangkrik(); }
-    await this.c.resume(); this.utama.gain.setTargetAtTime(0.8, this.c.currentTime, 0.4);
+    this.on = v; if (!v) { this.dengar = []; this.utama?.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => this.tidur(), 700); return; }
+    this.buat(); await this.c.resume(); this.utama.gain.setTargetAtTime(0.8, this.c.currentTime, 0.4);
+  }
+  tidur() { if (!this.on && !this.tahan) this.c?.suspend(); }
+  /** The battle music has ended; without the city sound nothing needs the sound system. */
+  lepas() { if (this.app.bencana.laga) return; this.tahan = false; this.tidur(); }
+  buat() {
+    if (!this.c) { const c = this.c = new AudioContext(); this.utama = c.createGain(); this.utama.gain.value = 0; const k = this.kompres = c.createDynamicsCompressor(); this.utama.connect(k).connect(c.destination); this.alam = c.createGain(); this.alam.gain.value = 1.9; this.alam.connect(this.utama); const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.06; d[i] = b * 3; } this.desau = n; this.jangkrik(); }
+    return this.c;
   }
   muat(f) { if (!this.buf.has(f)) this.buf.set(f, fetch(`./audio/${f}`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); }).then(a => this.c.decodeAudioData(a)).catch(e => { this.gagal++; console.warn(e.message); return null; })); return this.buf.get(f); }
   /** Keeps a loop at a level and a speed. It is fetched when first heard and let go after half a minute of silence. */

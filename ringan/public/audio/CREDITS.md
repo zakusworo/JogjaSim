@@ -24,6 +24,10 @@ All audio assets in `public/audio/` are processed excerpts of open-licensed real
 - People and work: `gumam`, `perak`, `sapu`, `andong`, `jeep`, `perahu`, `apron`.
 - Instruments: `gamelan-keraton`, `gamelan-ramayana`, `angklung`, `bedug`, `genta`. The tunes were made for this project and quote no existing piece.
 
+## Robot Battle Music and Effects (Project-Owned Composition, light engine)
+
+`ringan/public/audio/laga/*.mp3`: **original composition and synthesis, no samples**. Made for JogjaSim by `ringan/bake/musik.mjs` (seeded; needs ffmpeg), MIT like the code.
+
 ## Indonesia Verified Recordings
 
 - `station_pa_indo.mp3` — **Indonesia Verified** — Wikimedia Commons: *Train Announcement in Indonesia - Kereta Api Argo Muria.ogg* by Germartin1 (CC BY-SA 4.0) — https://commons.wikimedia.org/wiki/File:Train_Announcement_in_Indonesia_-_Kereta_Api_Argo_Muria.ogg

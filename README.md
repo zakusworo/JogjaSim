@@ -193,6 +193,18 @@ In the light engine the attackers and the meteor are modelled in Blender for thi
 
 ![A burning rock falling towards the city](docs/screenshots/ringan/meteor.jpg)
 
+### The giant robot
+
+In the light engine you can send Jagabaya, a giant robot in the manner of tokusatsu series, against the kaiju, the tripods, the saucers or the mothership. Five machines join in the sky, the fight damages the city, and the battle has its own theme music. Choose who wins or leave it open: there are 17 endings, and new ones come first. If an attacker is already in the city, "Send the robot" starts the fight where it stands.
+
+![The robot fires a beam at the kaiju over the roofs around Tugu](docs/screenshots/ringan/robot-beam.jpg)
+
+| | |
+|---|---|
+| ![Head, arms and legs fly towards the body of the robot](docs/screenshots/ringan/robot-joining.jpg)<br>Five machines join | ![Beam against fire above lit windows](docs/screenshots/ringan/robot-night.jpg)<br>Against the Kaiju Titan at dusk |
+
+The robot, its keris and its music are original work for JogjaSim.
+
 ## Rebuild the data
 
 ```bash

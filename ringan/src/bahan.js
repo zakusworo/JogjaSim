@@ -239,8 +239,9 @@ uniform mat4 modelMatrix, viewMatrix, projectionMatrix, uShM; uniform vec3 uEye;
 void main(){ mat4 m = modelMatrix; ${kulit ? 'm = modelMatrix * bindMatrixInverse * (tulang(skinIndex.x) * skinWeight.x + tulang(skinIndex.y) * skinWeight.y + tulang(skinIndex.z) * skinWeight.z + tulang(skinIndex.w) * skinWeight.w) * bindMatrix;' : ''}
   vec4 w = m * vec4(position, 1.); vN = normalize(mat3(m) * normal); vT = normalize(mat3(m) * tangent.xyz); vB = cross(vN, vT) * tangent.w; vW = w.xyz; vU = uv; vS = (uShM * vec4(w.xyz + vN * uBias, 1.)).xyz; vV = w.xyz - uEye; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const F_AKTOR = /* glsl */`${SAMA}
-in vec3 vV, vS, vW, vN, vT, vB; in vec2 vU; out vec4 o; uniform sampler2D uTW, uTN, uTO, uTE; uniform float uNyala, uLogam; uniform vec3 uCorak;
+in vec3 vV, vS, vW, vN, vT, vB; in vec2 vU; out vec4 o; uniform sampler2D uTW, uTN, uTO, uTE; uniform float uNyala, uLogam, uPotong; uniform vec3 uCorak;
 void main(){
+  if (vW.y < uPotong) discard;
   vec3 a = lin(texture(uTW, vU).rgb) * uCorak, r = texture(uTO, vU).rgb, n = texture(uTN, vU).xyz * 2. - 1., N = normalize(vT * n.x + vB * n.y + vN * n.z), G = normalize(vN), E = normalize(-vV); if (!gl_FrontFacing) { N = -N; G = -G; }
   a = debu(a, N.y, vW.xz * .2); float ao = r.r, g = clamp(r.g, .08, 1.), m = r.b * uLogam, nl = max(0., dot(N, uSun)), ne = max(.001, dot(N, E)), sh = nl > 0. ? bayang(vS + vec3(0., 0., -condong(nl))) * smoothstep(-.05, .12, dot(G, uSun)) : 0.;
   vec3 F0 = mix(vec3(.04), a, m), D = a * (1. - m), H = normalize(uSun + E); float nh = max(0., dot(N, H)), k = g * g, q = nh * nh * (k * k - 1.) + 1., kil = min(9., k * k / (3.1416 * q * q) * .25 / mix(ne * nl + .02, 1., .5 * k));
@@ -250,7 +251,7 @@ void main(){
   o = vec4(akhir(c, length(vV) * uDekat), 1.); }`;
 const putih = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
 export function bahanAktor(asal, { kulit = false, bias = 0.4, nyala = 1.6, corak = 0xffffff, logam = 1 } = {}) {
-  return buat(V_AKTOR(kulit), F_AKTOR, { side: THREE.FrontSide }, { uEye, uTW: { value: asal.map }, uTN: { value: asal.normalMap }, uTO: { value: asal.roughnessMap }, uTE: { value: asal.emissiveMap || putih() }, uNyala: { value: nyala }, uLogam: { value: logam }, uCorak: { value: new THREE.Color(corak) }, uBias: { value: bias } });
+  return buat(V_AKTOR(kulit), F_AKTOR, { side: THREE.FrontSide }, { uEye, uTW: { value: asal.map }, uTN: { value: asal.normalMap }, uTO: { value: asal.roughnessMap }, uTE: { value: asal.emissiveMap || putih() }, uNyala: { value: nyala }, uLogam: { value: logam }, uCorak: { value: new THREE.Color(corak) }, uBias: { value: bias }, uPotong: { value: -1e6 } });
 }
 
 /** Noise block that repeats in every direction; one small texture for every storm. */

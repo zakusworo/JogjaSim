@@ -15,6 +15,7 @@ import { Lalin } from './lalin.js';
 import { Lensa } from './lensa.js';
 import { Mesin } from './mesin.js';
 import { Cctv, Ikut, judul, Pantau, susunPerhentian } from './pantau.js';
+import { PapanLaga } from './papan-laga.js';
 import { Periksa } from './periksa.js';
 import { PetaKecil } from './peta-kecil.js';
 import { Suara } from './suara.js';
@@ -30,7 +31,7 @@ class App {
   constructor(M, P) {
     this.M = M; this.peta = P; this.bidang = document.getElementById('bidang'); this.K = new Kamera(M.r.domElement, P.slab, tanah(P)); this.K.max = Math.min(16000, Math.max(P.slab[2] - P.slab[0], P.slab[3] - P.slab[1]) * 1.7); this.lalin = new Lalin(P); this.layanan = susunLayanan(P.rute || []); this.perhentian = susunPerhentian(this.layanan, P, this.lalin); this.armada = new Armada(M, this.lalin, this.layanan, P); this.armada.muatRinci('./peta/kendaraan.bin.gz').catch(e => console.error(e)); this.hujan = new Hujan(M.scene); this.ukuran();
     const jam = Q.get('jam'); this.live = jam === null; this.laju = 1; this.detik = this.live ? wib() : +jam * 3600; this.cuaca = { auto: 'otomatis' }[Q.get('cuaca')] || Q.get('cuaca') || 'cerah'; this.jenisHari = Q.get('hari') || 'otomatis'; this.tema = ingat('tema') || 'ikut'; this.ikut = null; this.naik = false; this.memeriksa = false; this.tampilAngin = Q.has('angin'); this.bidik = null; this.kc = new THREE.PerspectiveCamera(46, 1.8, 2, 1500);
-    this.lensa = M.lensa = new Lensa(this); this.lensa.on = Q.has('miniatur') ? Q.get('miniatur') !== '0' : ingat('miniatur') !== 'mati'; this.suara = new Suara(this); this.udara = new Udara(this); this.bencana = new Bencana(this); this.label = new Label(this); this.periksa = new Periksa(this); this.pantau = new Pantau(this); this.kartu = new Ikut(this); this.cctv = new Cctv(this, this.kc); this.kecil = new PetaKecil(this); this.bidang.append(this.label.e, this.cctv.e, this.kartu.e); this.hitungHari(); this.antar = new Antarmuka(this); this.K.onGeser = () => this.lepas(); this.K.onKlik = (x, y) => this.klik(x - this.kiri, y - this.atas); M.r.domElement.addEventListener('pointermove', e => { if (this.bidik) this.letakCincin(e.clientX, e.clientY); });
+    this.lensa = M.lensa = new Lensa(this); this.lensa.on = Q.has('miniatur') ? Q.get('miniatur') !== '0' : ingat('miniatur') !== 'mati'; this.suara = new Suara(this); this.udara = new Udara(this); this.bencana = new Bencana(this); this.label = new Label(this); this.periksa = new Periksa(this); this.pantau = new Pantau(this); this.kartu = new Ikut(this); this.cctv = new Cctv(this, this.kc); this.kecil = new PetaKecil(this); this.bidang.append(this.label.e, this.cctv.e, this.kartu.e); this.hitungHari(); this.antar = new Antarmuka(this); this.papanLaga = new PapanLaga(this); this.K.onGeser = () => this.lepas(); this.K.onKlik = (x, y) => this.klik(x - this.kiri, y - this.atas); M.r.domElement.addEventListener('pointermove', e => { if (this.bidik) this.letakCincin(e.clientX, e.clientY); });
     const a = P.tempat[+(Q.get('at') ?? Q.get('t') ?? 0)] || P.tempat[0], q = k => (Q.get(k) === null ? undefined : +Q.get(k)); if (Q.has('sejajar')) this.K.rata = true; if (Q.has('tinta')) M.gaya = true; this.K.pergi({ x: a[1], z: a[2], d: q('d') ?? Kamera.jarak(a[3]), yaw: q('yaw') ?? a[4], pitch: q('p') ?? 0.66 }, true); new ResizeObserver(() => { this.ubah = true; }).observe(this.bidang); this.cahaya(); this.terapkanTema();
     if (Q.has('polos')) document.body.classList.add('polos', 'bersih'); else { const laci = Q.get('laci'), p = Q.get('pantau'); if (TAB.includes(laci)) this.antar.buka(laci); else if (['bus', 'ka', 'halte', 'simpang'].includes(p)) this.pantau.buka(p); else if (LEBAR.matches && laci !== 'tutup') this.antar.buka(this.layanan.length ? 'ringkas' : 'tempat'); } this.ukuran();
   }
@@ -54,7 +55,7 @@ class App {
   anginkan(v) { this.tampilAngin = v; this.antar.ulangi('harian'); }
   modePeriksa(v) { this.memeriksa = v; document.body.classList.toggle('membidik', v || !!this.bidik); if (!v) this.periksa.tutup(); else this.bencana.rusak.muat().catch(e => console.error(e)); this.antar.ulangi('tampilan'); }
   bunyi(v) { this.suara.nyala(v).catch(e => console.error(e)); this.antar.ulangi('tampilan'); }
-  gantiBahasa() { this.periksa.tutup(); this.pantau.bahasa(); this.antar.bahasa(); this.kartu.segar(); if (this.cctv.S) this.cctv.segar(); }
+  gantiBahasa() { this.periksa.tutup(); this.pantau.bahasa(); this.antar.bahasa(); this.kartu.segar(); this.papanLaga.segar(); if (this.cctv.S) this.cctv.segar(); }
   /** Closes what lies on top: aiming, inspector, camera card, followed vehicle, drawer. */
   tutupTeratas() { if (document.body.classList.contains('polos')) this.antar.sembunyi(false); else if (this.bidik) this.batalBidik(); else if (this.periksa.on) this.periksa.tutup(); else if (this.cctv.S) this.cctv.buka(null); else if (this.ikut) this.lepas(); else this.antar.buka(null); }
   /** On small windows the drawer covers the map, so it makes room for a card. */
@@ -62,9 +63,14 @@ class App {
   // places
   pergi(x, z, d) { this.lepas(); this.K.pergi(d ? { x, z, d } : { x, z }); }
   keTempat(a) { this.lepas(); this.K.pergi({ x: a[1], z: a[2], d: Kamera.jarak(a[3]), yaw: a[4], pitch: 0.66 }); }
-  pindah(map, i) { const q = new URLSearchParams(location.search); for (const k of ['t', 'd', 'p', 'yaw', 'bencana']) q.delete(k); q.set('map', map); q.set('at', i); teks.textContent = T('muat'); muat.classList.remove('usai'); location.search = q; }
+  pindah(map, i) { const q = new URLSearchParams(location.search); for (const k of ['t', 'd', 'p', 'yaw', 'bencana', 'lawan', 'hasil', 'akhir']) q.delete(k); q.set('map', map); q.set('at', i); teks.textContent = T('muat'); muat.classList.remove('usai'); location.search = q; }
   // disasters
-  async mulaiBencana(id, x, z) { this.batalBidik(); this.lepas(); this.lipat(); this.gagalB = false; try { const j = this.bencana.mulai(id, x, z); this.antar.segarLaci(); await j; } catch (e) { console.error(e); this.bencana.menunggu = false; this.gagalB = true; } this.antar.segarLaci(); this.antar.hal.scrollTop = 0; }
+  async mulaiBencana(id, x, z, o = id === 'robot' ? this.pilihanLaga() : {}) { this.batalBidik(); this.lepas(); this.lipat(); this.gagalB = false; try { const j = this.bencana.mulai(id, x, z, o); this.antar.segarLaci(); await j; } catch (e) { console.error(e); this.bencana.menunggu = false; this.gagalB = true; } this.antar.segarLaci(); this.papanLaga.segar(); this.antar.hal.scrollTop = 0; }
+  /** Opponent and result chosen for the robot battle. */
+  pilihanLaga() { return { lawan: ingat('lawan') || 'kaiju', hasil: ingat('hasil') || 'acak' }; }
+  aturLaga(k, v) { simpan(k, v); }
+  /** Sends the robot against the attacker that is in the city now, or starts the last battle again in the same place. */
+  kirimRobot({ ulang = false, akhir = null } = {}) { const L = this.bencana.laga, [x, z] = ulang && L ? L.asal : [], o = { ...this.pilihanLaga(), akhir, kini: !ulang && !!this.bencana.penyerang }; if (ulang && L) o.lawan = L.lawan; return this.mulaiBencana('robot', x, z, o); }
   pulihkan() { this.bencana.pulih(); this.gagalB = false; this.antar.segarLaci(); this.M.dirty = true; }
   mulaiBidik(d) { this.bidik = d; this.lipat(); document.body.classList.add('membidik'); this.tulisBidik(); const r = this.bidang.getBoundingClientRect(); this.letakCincin(r.left + r.width / 2, r.top + r.height / 2); }
   tulisBidik() { const e = this.antar.bidikTeks; e.replaceChildren(el('b', { teks: T(this.bidik.id) }), el('p', { teks: T('klikPeta') }), tombol({ teks: T('batal'), onclick: () => this.batalBidik() })); e.hidden = false; }
@@ -91,13 +97,13 @@ class App {
     U.uTime.value += dtB; if (Math.abs(this.detik - this.sinar) > (this.laju > 60 ? 120 : 20)) this.cahaya(); if (this.ikut && !this.sasaran() && this.pernah) this.lepas(); this.pernah = !!this.ikut; bencana.maju(dtB, this.angin); K.maju(dt); M.alir(n.x, n.z); M.pasang(); udara.maju(dtB, this.detik, this.angin); M.nyala(Math.max(udara.terang, bencana.nyala), udara.terang > bencana.nyala ? [0.75, 0.85, 1] : bencana.rgb, bencana.gunung.abu); U.uAbu.value = bencana.gunung.abu;
     const F = M.frustum, V = this.v3 ||= new THREE.Vector3(), hujan = this.cuacaKini === 'hujan' || this.cuacaKini === 'badai'; armada.maju(this.detik, maju, Math.max(1, this.laju), K, (x, z) => Math.hypot(x - K.c.position.x, z - K.c.position.z) < 750 && F.containsPoint(V.set(x, 1, z)), this.cctv.S); M.r.info.reset(); M.bayangan(K); M.jalanJejak(U.uTime.value, n, n.d); this.lensa.maju(dt, K); this.hujan.atur(hujan, K.c, n.d, K.k); M.gambar(K.c, n, null, null, K.k);
     if (this.cctv.S && !document.body.classList.contains('polos')) { const k = this.cctv.kotak(); this.kc.aspect = k[2] / k[3]; this.kc.updateProjectionMatrix(); this.kc.updateMatrixWorld(); this.hujan.atur(hujan, this.kc, 60); M.gambar(this.kc, this.cctv.pusat, null, k); }
-    this.label.segar(t); this.periksa.segar(t); if (t - (this.t4 || 0) > 250) { this.t4 = t; this.antar.segar(); this.kecil.segar(); this.suara.segar(); if (this.ikut) this.kartu.segar(); if (this.cctv.S) this.cctv.segar(); } if (t - (this.t1 || 0) > 900) { this.t1 = t; if (this.pantau.tampak) this.pantau.segar(); else if (this.antar.tab === 'ringkas') this.antar.kini.segar(); }
+    this.label.segar(t); this.periksa.segar(t); if (t - (this.t4 || 0) > 250) { this.t4 = t; this.antar.segar(); this.papanLaga.segar(); this.kecil.segar(); this.suara.segar(); if (this.ikut) this.kartu.segar(); if (this.cctv.S) this.cctv.segar(); } if (t - (this.t1 || 0) > 900) { this.t1 = t; if (this.pantau.tampak) this.pantau.segar(); else if (this.antar.tab === 'ringkas') this.antar.kini.segar(); }
   }
 }
 
 async function mulai() {
   if (!document.createElement('canvas').getContext('webgl2')) { teks.textContent = T('tanpaGL'); batang.hidden = true; return; }
   const M = new Mesin(document.getElementById('kanvas')), P = await M.muat(MAP, './'), app = new App(M, P); window.__j = { M, K: app.K, P, U, app, berikutnya, judul, DAFTAR }; document.title = `${P.nama} | JogjaSim`; let last = performance.now(); const cukup = Math.min(6, M.petak.size), B = Q.get('bencana');
-  requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; app.bingkai(t, dt); if (!window.__awal) batang.value = M.siap / cukup; if (M.siap >= cukup && !window.__awal) { window.__awal = performance.now(); muat.classList.add('usai'); if (DAFTAR.some(d => d.id === B)) { app.antar.jenis = B; app.mulaiBencana(B); } } if (M.semua && !window.__siap) window.__siap = performance.now(); });
+  requestAnimationFrame(function f(t) { requestAnimationFrame(f); const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; app.bingkai(t, dt); if (!window.__awal) batang.value = M.siap / cukup; if (M.siap >= cukup && !window.__awal) { window.__awal = performance.now(); muat.classList.add('usai'); if (DAFTAR.some(d => d.id === B)) { app.antar.jenis = B; app.antar.ulangi('bencana'); app.mulaiBencana(B, undefined, undefined, B === 'robot' ? { ...app.pilihanLaga(), ...Object.fromEntries(['lawan', 'hasil', 'akhir'].filter(k => Q.has(k)).map(k => [k, Q.get(k)])) } : {}); } } if (M.semua && !window.__siap) window.__siap = performance.now(); });
 }
 mulai().catch(e => { console.error(e); batang.hidden = true; const ada = Object.hasOwn(YOGYA_MAPS, MAP); teks.replaceChildren(T(ada ? 'gagal' : 'petaSalah'), el('br'), tombol({ teks: T(ada ? 'ulang' : 'bukaKota'), onclick: () => (ada ? location.reload() : location.assign(location.pathname)) })); });
