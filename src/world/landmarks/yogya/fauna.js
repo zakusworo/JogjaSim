@@ -1,5 +1,4 @@
 import { BENDA, HEWAN, ORANG } from './benda.js';
-import { LITE } from '../../../city.js';
 import { lahanKit } from './lahan.js';
 
 /**
@@ -22,7 +21,7 @@ const acak = (k, i, c) => { const v = Math.sin(k * 12.9898 + i * 78.233 + c * 37
 
 /** Grazing animals of the villages (SIMULATED positions): each herd stands on open ground clear of roads, water and houses. */
 const KAWANAN = [['sapi', 4, 11, 0.95, [0xffffff, 0xe8d2b8, 0xf6efe2, 0x8a7568]], ['kambing', 7, 9, 1, [0xffffff, 0xb89a78, 0x6d5a4a, 0xf4ead8]], ['kuntul', 9, 16, 1, [0xffffff]], ['bebek', 14, 7, 1, [0xffffff, 0xd9c09a, 0xb08a5c]]];
-export function ternak(ctx, L, area, want = LITE ? 14 : 26) {
+export function ternak(ctx, L, area, want = 26) {
   const [x0, z0, x1, z1] = area, { rnd } = L, jalan = dekatJalan(ctx), herds = KAWANAN.map(() => []);
   const open = (x, z, r) => { for (let i = 0; i < 9; i++) { const a = i * 0.785, k = i ? r : 0, px = x + Math.cos(a) * k, pz = z + Math.sin(a) * k; if (ctx.inBld?.(px, pz) || jalan(px, pz) || ctx.isInOpenWater?.(px, pz, 2) || (ctx.DIY?.clear || []).some(c => Math.hypot(c[0] - px, c[1] - pz) < c[2]) || (ctx.DIY?.beach || []).some(b => ctx.inRing(px, pz, ctx.pts2(b.r)))) return false; } return Math.abs(L.y(x + r, z) - L.y(x - r, z)) + Math.abs(L.y(x, z + r) - L.y(x, z - r)) < r * 0.5; };
   for (let n = 0, tries = 0; n < want && tries < want * 30; tries++) {

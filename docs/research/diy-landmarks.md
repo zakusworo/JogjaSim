@@ -4,7 +4,7 @@
 - **Maps**: `src/data/yogya-maps.js`, twelve separate maps opened with `?map=<key>`, each with its own origin at world (5450, 0)
 - **Fidelity Tier**: A for the landmarks below, C for every other building (real footprint, procedural facade)
 
-Status tags follow `_TEMPLATE.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`. `SIMULATED` marks invented positions of people, animals, boats, carts, stalls and plants.
+Status tags are explained in `yogya-landmarks.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`. `SIMULATED` marks invented positions of people, animals, boats, carts, stalls and plants.
 
 ## Source Ledger
 

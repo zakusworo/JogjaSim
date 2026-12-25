@@ -1,4 +1,3 @@
-import { IS_YOGYA } from '../city.js';
 import { buildBecak } from './becak-models.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -896,6 +895,6 @@ export function buildExtraVehicleGeometries(H) {
 
     angkot: buildAngkot(),
     _angkotBox: vehGeo([[3.96, 1.54, 1.58, 0, 1.12, 0, [1, 1, 1], 0, 1], [3.98, 0.16, 1.62, 0, 0.96, 0, [0.96, 0.80, 0.12], 0], [3.26, 0.52, 1.62, -0.26, 1.44, 0, DK, 0, 0, 1], [0.10, 0.56, 1.44, 1.94, 1.42, 0, DK, 0, 0, 1], [0.20, 0.16, 0.76, 1.46, 1.96, 0, [0.96, 0.80, 0.12], 3], [0.08, 0.16, 0.28, 2.00, 0.78, 0.54, HEAD, 1], [0.08, 0.16, 0.28, 2.00, 0.78, -0.54, HEAD, 1], [0.08, 0.26, 0.24, -2.00, 0.84, 0.60, TAIL, 2], [0.08, 0.26, 0.24, -2.00, 0.84, -0.60, TAIL, 2], ...boxWheels([1.26, -1.24], 0.70, 0.28, 0.18)]),
-    ...(IS_YOGYA ? buildBecak({ stampWheelPivot, box, ext, cyl, cap, ball, addRider, vehGeo, merge: mergeGeometries, CHRM, TRIM, HEAD, TAIL, SKIN }) : {}),
+    ...buildBecak({ stampWheelPivot, box, ext, cyl, cap, ball, addRider, vehGeo, merge: mergeGeometries, CHRM, TRIM, HEAD, TAIL, SKIN }),
   };
 }

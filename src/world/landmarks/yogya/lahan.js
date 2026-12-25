@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { LITE } from '../../../city.js';
 import { TUMBUHAN } from './tetumbuhan.js';
 
 /**
@@ -132,7 +131,7 @@ export function lahanKit(ctx, kit) {
     for (let i = 0; i < land.b.length; i += 6) mark(land.b[i], land.b[i + 1], land.b[i + 3] / 2 + 3);
     for (const r of land.r) for (let i = 0; i + 3 < r.p.length; i += 2) { const n = Math.ceil(Math.hypot(r.p[i + 2] - r.p[i], r.p[i + 3] - r.p[i + 1]) / 7) || 1; for (let k = 0; k <= n; k++) mark(r.p[i] + (r.p[i + 2] - r.p[i]) * k / n, r.p[i + 1] + (r.p[i + 3] - r.p[i + 1]) * k / n, r.w > 4 ? 8 : 5); }
     for (const [x, z, r] of ctx.DIY.clear || []) mark(x, z, r);
-    const total = Math.round(want * (LITE ? 0.8 : 1));
+    const total = Math.round(want);
     for (let n = 0, tries = 0; n < total && tries < total * 40; tries++) {
       const x = SX0 + rnd() * SW, z = SZ0 + rnd() * SD, h = y(x, z), grove = noise(x / 85 + 3, z / 85) + 0.4 * noise(x / 23, z / 23); if (h < 5 || (grove < 0.12 && rnd() < 0.86) || blocked.has(`${Math.round(x / 8)},${Math.round(z / 8)}`)) continue;
       const s = Math.hypot(y(x + 9, z) - y(x - 9, z), y(x, z + 9) - y(x, z - 9)) / 18, kind = pick(h, s, rnd(), x, z); if (!kind) continue;
@@ -142,7 +141,7 @@ export function lahanKit(ctx, kit) {
       const x = cx + a + (rnd() - 0.5) * st * 0.7, z = cz + b + (rnd() - 0.5) * st * 0.7, d = Math.hypot(x - cx, z - cz) / r; if (d > 1 - 0.25 * rnd() || blocked.has(`${Math.round(x / 8)},${Math.round(z / 8)}`)) continue;
       const g = 0.82 + rnd() * 0.36; (rows[kind] ||= []).push([x, y(x, z) - 0.6, z, rnd() * 6.28, 0.95 + rnd() * 0.45, new THREE.Color(g, g, g * 0.94).getHex()]);
     }
-    for (const k in rows) tanam(k, rows[k], { shadow: !LITE });
+    for (const k in rows) tanam(k, rows[k], { shadow: true });
   };
 
   /** Coast line in metres, west to east, resampled to `step`. Each point: [x, z, seaward normal x, z]. */

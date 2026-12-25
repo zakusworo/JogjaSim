@@ -1,5 +1,4 @@
 import { KG_FRAME, KG_GATES, KG_GRAVES, KG_POOL, KG_SCREENS, KG_TREES, KG_WALLS } from './kotagede-data.js';
-import { inLiteCore, LITE } from '../../../city.js';
 import { registerParcelExclusion } from '../../arch/parcel-ledger.js';
 import { put3DText } from '../text-3d.js';
 
@@ -149,7 +148,6 @@ function gate(ctx, { M, put, keep, frame }, { p, dir, n }, i) {
 
 /** Brick walls with a plaster coping and tiered finials, screen walls, bathing pool, graves and trees. */
 export function buildKotagedeCourts(ctx, kit) {
-  if (LITE && !inLiteCore(KG_FRAME.c)) return;
   const { LK, addFeat, box, cyl, ext, orient } = ctx, { M, put, keep, frame } = kit;
   const finial = (x, z, y, ry, fid) => {
     const f = frame(x, z, ry);

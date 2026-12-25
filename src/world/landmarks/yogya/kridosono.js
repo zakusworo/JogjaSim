@@ -1,4 +1,4 @@
-import { inLiteCore, IS_KOTA, LITE } from '../../../city.js';
+import { IS_KOTA } from '../../../city.js';
 
 /**
  * Stadion Kridosono, 1938. The oval wall and pitch follow OSM; wall height, stand, painted panels, pool and sports hall
@@ -53,7 +53,6 @@ function stand(ctx, { M, put, frame }, b, p) {
 
 /** Painted wall, goals, light mast and the pool behind the stand. */
 export function buildKridosono(ctx, { M, put, keep, frame }) {
-  if (LITE && !inLiteCore(KRIDO_RING.flat())) return;
   const { LK, LMK, addFeat, box, cyl, ext, orient } = ctx, H = 2.9;
   const fid = addFeat('b', { id: 'yogya_kridosono', n: 'Stadion Kridosono', t: 'stadium', h: H, hs: 1, r: [] }, [6248, 540], 5);
   const ring = LK.offR(orient([KRIDO_RING])[0], -2.6);

@@ -1,4 +1,3 @@
-import { LITE_KOTAGEDE } from '../../../city.js';
 import { put3DText } from '../text-3d.js';
 import { PLATFORMS, RAIL_RAMPS, yogyaRailY } from './rail-plan.js';
 
@@ -152,7 +151,6 @@ function lempuyangan(ctx, kit, b, p) {
 /** Walled ramps and plate girders that carry both main tracks over Jalan Tentara Rakyat Mataram and at Kewek. */
 export function buildRailBridges(ctx, { M, put, frame }) {
   const { addFeat, box, tris, quad } = ctx, HALF = 2.6;
-  if (LITE_KOTAGEDE) return;
   RAIL_RAMPS.forEach((r, i) => {
     const tracks = ctx.RAILPL.filter(t => t.pl.p.some(q => q[0] > r.from && q[0] < r.to));
     /** Outermost track centres at world x. */

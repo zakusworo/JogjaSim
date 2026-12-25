@@ -1,6 +1,6 @@
 /**
- * Runs the existing landmark builders of src/world/landmarks/yogya in Node and collects what they make as plain
- * triangles and instance lists. The builders stay the single source of the landmarks for both engines.
+ * Runs the landmark builders of src/world/landmarks/yogya in Node and collects what they make as plain
+ * triangles and instance lists.
  * One process per map: city.js reads the map from the address.
  */
 import * as THREE from 'three';
@@ -18,7 +18,7 @@ export class Kisi {
 }
 const KOSONG = [];
 
-/** Page globals that the old engine reads while its modules load. */
+/** Page globals that src/city.js and the JakSim modules read while they load. */
 export function pasangHalaman(map) {
   globalThis.window = { location: { search: map === 'kota' ? '?' : `?map=${map}`, href: 'http://localhost/' }, addEventListener() {} }; globalThis.location = window.location;
   globalThis.document = { createElement: () => ({ getContext: () => null, style: {} }), getElementById: () => null, documentElement: { classList: { add() {} } } };

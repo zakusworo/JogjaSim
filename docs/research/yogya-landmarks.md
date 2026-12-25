@@ -5,7 +5,7 @@
 - **World frame**: `scripts/yogya/area.json`. 1 unit = 1 m, +X east, +Z south, Tugu Pal Putih at (5451, 3.5)
 - **Status of this file**: geometry written from the sources below. See the README for what has been inspected on screen.
 
-Status tags follow `_TEMPLATE.md`: `VERIFIED`, `OBSERVED`, `INFERRED`, `UNKNOWN`.
+Status tags: `VERIFIED` (a record says so), `OBSERVED` (seen in a photograph), `INFERRED` (worked out from proportions or neighbours, a guess), `UNKNOWN` (not seen).
 
 ## Source Ledger
 
@@ -113,10 +113,10 @@ Photographs were used for proportions only. None is copied into the repository o
 City-wide rules that are guesses, not evidence:
 
 - Buildings without a height or level tag use low-rise defaults (6.2, 7 or 9 m by plot size) in `scripts/yogya/compile-osm.py`.
-- Clay tile leads on generated roofs, in `src/world/buildings/osm-buildings.js`.
+- Clay tile leads on generated roofs, in `ringan/bake/bentuk-kota.mjs`.
 - Sawo trees in Kotagede use the engine's mahogany model; it has no sawo species.
 - Train routes, number of trains and stopping times (`src/world/landmarks/yogya/rail-plan.js`). The Commuter Line ends at Yogyakarta, and overhead wires start there. Train models come from JakSim.
-- Buses, coaches and container trucks are fewer than in Jakarta, motorbikes are more, and there are no bajaj (`src/city.js`).
+- The mix of vehicles: motorbikes lead, trucks are few, and becak and andong are added (`ringan/src/lalin.js`).
 
 Walls are opened automatically where a mapped road crosses them (`scripts/yogya/compile-heritage.py`).
 
@@ -144,7 +144,7 @@ Not built, because the place or the footprint could not be confirmed: the UGM bo
 
 ## Icons With a Shape of Their Own (25 December 2026)
 
-Builders: `ikon-sumbu.js` and `ikon-lain.js`. Footprints are OSM (`VERIFIED`) and unchanged. State of every row: rendered in the light engine and compared by eye with the listed photographs; not measured against them. In the JakSim engine, which uses the same builders, Taman Sari, Sumur Gumuling, Plengkung Gading, a corner bastion and the towers of the bank were looked at from one side; the others were not.
+Builders: `ikon-sumbu.js` and `ikon-lain.js`. Footprints are OSM (`VERIFIED`) and unchanged. State of every row: rendered in the light engine and compared by eye with the listed photographs; not measured against them.
 
 | Building | OSM | Elevation | Open questions |
 |---|---|---|---|

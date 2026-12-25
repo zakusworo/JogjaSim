@@ -1,14 +1,14 @@
-# The light engine
+# The engine
 
-The folder `ringan/` (Indonesian for "light") holds a second engine for JogjaSim. It shows the same maps and the same hand-built landmarks as the JakSim engine, but does the heavy work before the page is opened. It has its own page, server port (8099) and build folder (`dist-ringan/`). Nothing in `src/` depends on it.
+The engine of JogjaSim is in the folder `ringan/` (Indonesian for "light"). It does the heavy work before the page is opened. The page is served on port 8099 and built into `dist-ringan/`. The landmark builders and the registry of maps are in `src/`. Until 26 December 2026 the JakSim engine was here as well; [jaksim.md](jaksim.md) lists the files of it that are still used.
 
 ## Why it is faster
 
-The JakSim engine reads map data in the browser, builds every mesh there, compiles about 110 shader programs and draws several passes per frame. The idea to bake the city into tiles beforehand came from studying [Dijawa](https://dijawa.github.io/), another project based on JakSim. Its repository has no licence, so nothing was copied from it: no code, models or map files. The tile format, shaders, simulation and interface here were written for JogjaSim.
+The JakSim engine read map data in the browser, built every mesh there, compiled about 110 shader programs and drew several passes per frame. The idea to bake the city into tiles beforehand came from studying [Dijawa](https://dijawa.github.io/), another project based on JakSim. Its repository has no licence, so nothing was copied from it: no code, models or map files. The tile format, shaders, simulation and interface here were written for JogjaSim.
 
 | Step | What is done |
 |---|---|
-| Bake | Node builds all meshes once and writes compressed tiles of 500 m. The landmark builders in `src/world/landmarks/yogya` run unchanged, so both engines share them. |
+| Bake | Node builds all meshes once and writes compressed tiles of 500 m. The landmark builders in `src/world/landmarks/yogya` run here. |
 | Loading | The browser undoes the gzip compression and hands the bytes to the graphics card. No mesh is decoded or built. |
 | Vertices | 16 bytes each, without normals; the shader derives flat normals. |
 | Shaders | About ten small programs. Windows, roof tiles, shop signs and lane lines are drawn by the shader, not by textures. |
@@ -26,7 +26,7 @@ The JakSim engine reads map data in the browser, builds every mesh there, compil
 | Disasters | Four earthquakes, Merapi, two whirlwinds, three meteors, two nuclear explosions, and seven invented attacks |
 | View | Miniature lens, perspective or parallel projection, natural or inked drawing, names, an inspector for buildings, vehicles and walkers, day and night colours, sound, English and Indonesian |
 
-Damage is kept in one texture over the map, one cell for about 2.8 m. A cell holds collapse, burning, fallen plants, power cut and a six-bit code of the building, so a house never takes over the damage of its neighbour. The shader reads it and sinks, tilts, burns or removes the building; no mesh is built again. Streets in a crater are cut, vehicles turn around, and people run. The walking and flying attackers move like the ones of the JakSim engine (`src/disaster/`), driven through a small adapter; the tripods were written for this engine.
+Damage is kept in one texture over the map, one cell for about 2.8 m. A cell holds collapse, burning, fallen plants, power cut and a six-bit code of the building, so a house never takes over the damage of its neighbour. The shader reads it and sinks, tilts, burns or removes the building; no mesh is built again. Streets in a crater are cut, vehicles turn around, and people run. The movement of the attackers is in `src/disaster/` and is driven through a small adapter; the tripods have their own.
 
 The earthquake of 27 May 2006 uses the position (7.955° S, 110.430° E), depth (10 km) and magnitude (6.3) published by the [USGS](https://earthquake.usgs.gov/product/poster/20060526/us/1461770047809/poster.pdf). Shaking and damage are computed from distance and are not a record of what happened.
 
@@ -104,7 +104,7 @@ Loops are fetched when first heard and dropped after 30 s of silence, because on
 | `ringan/bake/panggang.mjs` | Bakes one map: ground, streets, railway, buildings, trees, road graph, routes |
 | `ringan/bake/tengara.mjs` | Runs the landmark builders in Node and collects their triangles |
 | `ringan/bake/bentuk-kota.mjs`, `jala.mjs` | Shapes of ordinary buildings and streets; mesh writer and file format |
-| `ringan/bake/pohon.mjs`, `perabot.mjs`, `kendaraan.mjs` | Trees; street furniture (signals, arrows, one-way signs, power lines, parked vehicles); the vehicle models of the JakSim engine in the light format |
+| `ringan/bake/pohon.mjs`, `perabot.mjs`, `kendaraan.mjs` | Trees; street furniture (signals, arrows, one-way signs, power lines, parked vehicles); the vehicle models of JakSim and the becak, in the format of this engine |
 | `ringan/bake/rute.mjs`, `rute-bus.mjs` | Turn Overpass answers into `ringan/data/rute-osm.json`; the second one builds the bus trips |
 | `ringan/bake/searah.mjs` | Reads the raw map tiles and writes `ringan/data/searah.json`, the direction rules by hour and vehicle |
 | `ringan/src/mesin.js`, `bahan.js` | Renderer and shaders |
@@ -165,13 +165,13 @@ node ringan/bake/searah.mjs                            # reads the raw map tiles
 
 - **Fronts:** offices use one of five patterns (curtain wall, ribbon windows, pilasters and others) and shops one of four, chosen by the building's number. Awnings, blade signs, air conditioners, stair houses and tanks are real triangles and are drawn up to 1 km away.
 - **Trees:** six kinds with crowns of uneven clumps. Cards on the clumps carry leaves that the shader cuts out. Beyond 520 m a tree is a simple ball with smooth shading.
-- **Vehicles:** within 170 m of the camera the models of the JakSim engine are drawn (`kendaraan.bin.gz`, made by `npm run bake`), beyond that simple ones. A vehicle keeps its model and paint.
+- **Vehicles:** within 170 m of the camera the vehicle models of JakSim are drawn (`kendaraan.bin.gz`, made by `npm run bake`), beyond that simple ones. A vehicle keeps its model and paint.
 - **Signals:** poles stand at the stop line on the left, and the lit lamp is the one the traffic obeys.
 - **Light:** the sun has its true place for the date and hour. In December it stands south of the city at noon, so a view from the south-east in the morning shows few shadows; turn the map or change the hour to see the relief.
 
 ## Limits
 
-- No interiors. People are walkers on the pavement; they have no homes, jobs or trips, as in the JakSim engine.
+- No interiors. People are walkers on the pavement; they have no homes, jobs or trips.
 - The damage shader works per building, so walls do not break into pieces.
 - Large clouds of dust cost time. On the laptop used here (AMD Vega 8, window 1280 x 800, map 1166 x 616) the picture drops to 45 fps after a large meteor and 35 fps in a nuclear explosion; the lens costs about 4 fps of that. Other views measured, by day and night, hold 55 to 60 fps.
 - Merapi and Merbabu are fitted curves at the true place and height, not survey data. On the Merapi map the real terrain is used.

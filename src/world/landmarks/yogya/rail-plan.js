@@ -1,4 +1,4 @@
-import { IS_KOTA, IS_YOGYA } from '../../../city.js';
+import { IS_KOTA } from '../../../city.js';
 
 /**
  * Yogyakarta railway: heights, services and platforms on top of the OSM tracks.
@@ -13,7 +13,7 @@ export const RAIL_RAMPS = [
 
 /** Height of the rail bed above the ground at world x; all tracks in a ramp's range rise together. */
 export function yogyaRailY(x) {
-  if (IS_YOGYA && !IS_KOTA) return 0; // the ramps belong to the city map
+  if (!IS_KOTA) return 0; // the ramps belong to the city map
   for (const r of RAIL_RAMPS) if (x > r.from && x < r.to) {
     const t = x < r.x0 ? (x - r.from) / (r.x0 - r.from) : x > r.x1 ? (r.to - x) / (r.to - r.x1) : 1;
     return r.h * t * t * (3 - 2 * t);

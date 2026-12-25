@@ -1,49 +1,32 @@
 {
-  "name": "jogjasim-diorama",
+  "name": "jogjasim",
   "version": "2.0.0",
-  "author": "0xNihilist",
+  "description": "Yogyakarta in 3D in the browser: traffic, buses, trains, weather, day and night, disasters.",
+  "author": "zakusworo",
+  "contributors": [
+    "0xNihilist (JakSim)"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/alexandephilia/JakSim.git"
+    "url": "https://github.com/zakusworo/JogjaSim.git"
   },
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/compile-world.mjs --yogya --if-stale && node scripts/yogya/compile-maps.mjs && node scripts/compile-world.mjs --if-stale && node scripts/compile-sites.mjs --check",
-    "dev": "vite --host 127.0.0.1 --port 8098",
-    "fetch:enrichment": "uv run --with duckdb python3 scripts/fetch-overture-enrichment.py",
-    "fetch:gapfill": "uv run --with duckdb --with shapely python3 scripts/fetch-overture-gapfill.py",
-    "compile:world": "node scripts/compile-world.mjs",
-    "compile:yogya": "node scripts/compile-world.mjs --yogya",
-    "compile:maps": "node scripts/yogya/compile-maps.mjs",
-    "compile:roads": "node scripts/compile-road-network.mjs",
-    "compile:sites": "node scripts/compile-world.mjs --if-stale && node scripts/compile-world.mjs --canonical --if-stale && node scripts/compile-sites.mjs",
-    "compile:parcels": "node scripts/compile-parcels.mjs",
-    "prebuild": "node scripts/compile-world.mjs --yogya --if-stale && node scripts/yogya/compile-maps.mjs && node scripts/compile-world.mjs --if-stale && node scripts/compile-sites.mjs --check",
-    "build": "vite build",
-    "bake": "node ringan/bake/semua.mjs",
-    "dev:ringan": "node ringan/bake/semua.mjs && vite -c ringan/vite.config.js ringan",
-    "build:ringan": "node ringan/bake/semua.mjs && vite build -c ringan/vite.config.js ringan",
     "play": "node scripts/yogya/play.mjs",
-    "preview": "vite preview --host 127.0.0.1 --port 8098",
-    "pretest": "node scripts/compile-world.mjs --if-stale && node scripts/compile-world.mjs --canonical --if-stale && node scripts/compile-sites.mjs --check",
+    "dev": "node ringan/bake/semua.mjs && vite -c ringan/vite.config.js ringan",
+    "bake": "node ringan/bake/semua.mjs",
+    "build": "node ringan/bake/semua.mjs && vite build -c ringan/vite.config.js ringan",
+    "preview": "vite preview -c ringan/vite.config.js ringan",
     "test": "node --test tests/*.test.mjs",
-    "audit:perf": "node scripts/audit-invariants.mjs --strict",
-    "audit:geo": "node scripts/audit-world-geometry.mjs",
-    "e2e": "node scripts/e2e/run.mjs",
-    "e2e:architecture": "node scripts/e2e/run.mjs --dist dist --architecture --browsers chrome --profiles desktop,iphone --warm --label architecture",
-    "check": "npm test && npm run audit:perf && npm run audit:geo && npm run build"
+    "test:page": "node ringan/uji/halaman.mjs",
+    "check": "npm run build && npm test"
   },
   "dependencies": {
-    "@dimforge/rapier3d-compat": "0.21.0",
-    "martinez-polygon-clipping": "0.9.1",
-    "motion": "12.43.0",
-    "polyclip-ts": "0.16.8",
     "three": "0.180.0"
   },
   "devDependencies": {
-    "ajv": "8.20.0",
     "playwright": "1.65.1",
     "vite": "^6.3.5"
   }

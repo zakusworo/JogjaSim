@@ -344,11 +344,6 @@ def build(key, m):
 
     dst = os.path.join(ROOT, f"public/data/yogya-{key}.json.gz")
     out = write(dst, osm, slab, stamp, got, extra, city=key)
-    # Coarse grid in the format of fetch-dem.mjs, for the ground compiler
-    DW, DH = 32, 39
-    e = [asl[round(j / (DH - 1) * (gh - 1)) * gw + round(i / (DW - 1) * (gw - 1))] for j in range(DH) for i in range(DW)]
-    json.dump({"source": "Terrain Tiles on AWS (Mapzen, terrarium)", "slab": slab, "w": DW, "h": DH, "minASL": round(min(e), 2), "maxASL": round(max(e), 2),
-               "monasASL": round(e[DH // 2 * DW + DW // 2], 2), "elevDm": [round(v * 10) for v in e]}, open(os.path.join(ROOT, f"public/data/yogya-{key}-dem.json"), "w"), separators=(",", ":"))
     n = collections.Counter(r["k"] for r in out)
     hill = next((max(r["d"]) / 10 for r in out if r["k"] == "land"), 0)
     print(f"{key}: {n['b']} buildings, {n['r']} roads, {n['a']} areas, {len(keep) // 4} trees, {min(asl):.0f}..{max(asl):.0f} m, hills up to {hill:.0f} m, {os.path.getsize(dst) / 1e3:.0f} kB", flush=True)

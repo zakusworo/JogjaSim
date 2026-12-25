@@ -139,13 +139,3 @@ export function initMath(ctx) {
     FT, PL, R, addFeat, areaR, centroid, colorize, hj, inRing, mulberry, orient, pick, rr, sanitizeGeometry,
   });
 }
-
-/** Sorted x of every place where the ring crosses the line z. A point (x, z) is inside, as `inRing` says, when an odd number of them lies above x. */
-export function ringCrossings(ring, z, out = []) {
-  out.length = 0;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i][0], zi = ring[i][1], zj = ring[j][1];
-    if (zi > z !== zj > z) out.push((ring[j][0] - xi) * (z - zi) / (zj - zi) + xi);
-  }
-  return out.sort((a, b) => a - b);
-}
